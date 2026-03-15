@@ -1,0 +1,44 @@
+R-AD-01	A trait models::plugin::ModelPlugin MUST define exactly the members listed in §9.11: model_name, task_kind_supported, default_hyperparams, search_space (optional), fit(), predict(), predict_proba() (classification only), score(), requirements
+R-AD-02	Each concrete model (LinearRegression, RidgeRegression, DecisionTree, LogisticRegression) MUST be wrapped in an Adapter struct implementing ModelPlugin
+R-AD-03	If a concrete model’s requirements are not met for a given dataset, the Adapter MUST return a ModelPlugin::skip() result (not a panic)
+R-AD-04	predict_proba() MUST be exposed only for classification tasks
+R-AD-05	The Adapter MUST enforce the probability constraints of §9.11: Binary predict_proba returns exactly one value in [0,1]; Multiclass returns a vector whose row-wise sum equals 1 ± 1e−6
+R-AD-06	model_name returned by the Adapter MUST be the stable string identifier registered in ModelRegistry
+R-AD-07	Adding a new model to ARAMIS MUST require only: (1) implement ModelPlugin, (2) write an Adapter, (3) register in ModelRegistry
+R-AF-01	A trait models::sets::ModelSetFactory MUST be the single entry point for constructing the model ensemble M for any phase
+R-AF-02	ModelSetFactory::build(search_level, task_kind) MUST return the exact ensemble M defined in §9.2 (one model for light, two for standard, four for advanced) with the hyperparameter grids from Annex D
+R-AF-03	For search_level=light, ModelSetFactory MUST return a single-element ensemble with no grid (grid search logged as GRID_SEARCH SKIPPED per §9.12)
+R-AF-04	ModelSetFactory MUST use the ModelRegistry (models/registry.rs) as its source of model implementations
+R-AF-05	ModelSetFactory MUST enforce task_kind gating: LogisticRegression MUST only be included in the ensemble when task_kind=Binary AND search_level=advanced
+R-AF-06	The factory MUST be called once per pipeline run, at the start of Phase 1, and the resulting ensemble MUST be reused by Phases 1, 2, 3, and 4 without re-instantiation
+R-AF-07	ModelSetFactory MUST NOT perform any computation on training data; it only constructs typed structs
+R-CM-01	The ARAMIS entry point (main.rs) MUST parse CLI arguments into exactly one of three variants: Command::FormA { config_path }, Command::FormB { config_path }, or Command::Invalid { reason }
+R-CM-02	Command::Invalid MUST be executed by raising FeError::ForbiddenParam and exiting with exit_code=64 before any TOML is read
+R-CM-03	Command::FormA::execute() MUST invoke the PipelineRunner template method (§16.2) and return the pipeline exit code (0, 1, or 2 per §2.5)
+R-CM-04	Command::FormB::execute() MUST validate the TOML configuration file against the 39-key schema (Annex A) and write the result to <config>.validate.txt (artefact
+R-CM-05	Command::FormB::execute() MUST return exit_code=0 for valid TOML, exit_code=2 for invalid TOML
+R-CM-06	No Command variant MUST write to stdout or stderr
+R-CM-07	The Command enum MUST be exhaustive and match-covered at the call site in main.rs so that adding a new invocation form in the future requires an explicit code change (compiler-enforced)
+R-FA-01	A type app::facade::PipelineFacade MUST be the sole object passed to each phase hook by the PipelineRunner template method
+R-FA-02	PipelineFacade MUST expose artefact writing only through ArtefactProxy (§16.3), ensuring Proxy enforcement applies automatically to all phase code
+R-FA-03	PipelineFacade MUST expose dataset access through a typed DatasetView that enforces block-access restrictions: a Phase 1 DatasetView MUST NOT allow reads from the Validation or Test blocks
+R-FA-04	PipelineFacade MUST expose the ModelSetFactory (§16.4) and ModelRegistry so that phases can obtain the model ensemble without duplicating selection logic
+R-FA-05	PipelineFacade MUST expose contract::determinism helpers (stable sort, BTreeMap wrappers, float serialisation with {:.15e}) so that phases use a single, shared implementation of all determinism rules
+R-FA-06	PipelineFacade MUST expose the error-logging and audit-logging interfaces so that phases produce consistently formatted 7-field error records and STEP_NAME audit tokens
+R-FA-07	PipelineFacade MUST NOT expose raw file handles or std::fs primitives to phase code
+R-FA-08	PipelineFacade MUST be constructed once per run by PipelineRunner and MUST NOT be cloneable or passable across thread boundaries (to prevent uncontrolled parallelism at the phase level)
+R-PX-01	A type io::fs_policy::ArtefactProxy MUST be the sole entry point through which pipeline code creates or writes files inside output_path/ and output_path/log/
+R-PX-02	ArtefactProxy MUST maintain an internal registry initialised from contract::artefacts (Annex B, artefact IDs #1–#17)
+R-PX-03	Every call to ArtefactProxy::write(artefact_id, content) MUST internally execute the write-then-rename procedure: write to <path>.tmp, then std::fs::rename, with three retry attempts at 100/200/400 ms
+R-PX-04	On retry exhaustion, ArtefactProxy MUST raise FeError::DiskWrite(AtomicRenameFailed) and the pipeline MUST halt with exit=1
+R-PX-05	External artefacts (
+R-PX-06	ArtefactProxy MUST apply the PII policy check (contract::pii) before writing any artefact: any content containing an original (pre-sanitization) column name MUST be rejected with FeError::PIIViolation
+R-PX-07	ArtefactProxy MUST NOT buffer writes across multiple calls to the same artefact_id
+R-PX-08	After a successful run, ArtefactProxy MUST record the SHA-256 of each written artefact in-memory so that run_manifest.txt can include hashes of all Annex B artefacts
+R-TM-01	The type app::run::PipelineRunner MUST implement a single run() method that executes the eight ordered steps of §5.1 in the exact sequence defined there
+R-TM-02	The abstract hook methods execute_phase0(), execute_prefilter(), execute_phase1(), execute_phase2(), execute_phase3(), execute_phase4(), execute_exclusion(), execute_tnr() MUST each be called by the template run() method in that order
+R-TM-03	The gating invariant MUST be enforced inside the template method: if any mandatory phase returns PhaseResult::Fatal, the template MUST call contract::errors::FeError and halt with the appropriate exit_code before invoking any subsequent hook
+R-TM-04	Optional phases (pre-filter, Phase 4, Exclusion, TNR Runner) MUST be represented as enabled/skipped hooks inside the same template method
+R-TM-05	The template run() method MUST NOT perform any computation directly
+R-TM-06	The implementation of each phase hook MUST NOT modify the execution order of any other phase hook
+R-TM-07	The template method MUST enforce the Exploration-only restriction: no phase hook before phase2 MAY read the Validation or Test blocks

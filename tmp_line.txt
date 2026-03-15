@@ -1,0 +1,2 @@
+'| CHK_DF_001 | Contrôle contractuel CHK_DF_001 | ❌ Absent | Aucune occurrence dans src/. |'
+['CHK_DF_001', 'Contrôle contractuel CHK_DF_001', '❌ Absent', 'Aucune occurrence dans src/.']

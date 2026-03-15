@@ -1,0 +1,132 @@
+CHK_DF_001	(Df contains zero Test Block rows) and
+CHK_DF_002	(row_count(Df) = n_exploration + n_validation), as defined in §7.4.4.
+CHK_DF_003	Integration order determinism (ERROR)
+CHK_DF_004	Freeze enforcement (ERROR)
+CHK_FR_001	Required fields present (ERROR)
+CHK_FR_002	Hash determinism (ERROR)
+CHK_FR_003	Write-then-rename (ERROR)
+CHK_P0_001	Input CSV readable (ERROR): data.input_csv MUST être accessible ; sinon DataValidation(FileNotFound) et exit_code=1.
+CHK_P0_002	id_col présent (ERROR): data.id_col MUST être présent dans l'en-tête CSV.
+CHK_P0_003	Intégrité de déduplication (ERROR) : après déduplication §4.5, aucune valeur dupliquée id_col ne DOIT subsister.
+CHK_P0_004	Split déterministe (ERROR) : le split DOIT être disjoint et calculé exactement selon §4.9 (aucune tolérance supplémentaire non spécifiée en §4.9).
+CHK_P0_005	Seeds présents (ERROR) : data.split.seed ET repro.seed DOIVENT être présents ; sinon exit_code=2.
+CHK_P0_006	Chemins externes hors output_path (ERROR) : les chemins de fichiers externes DOIVENT satisfaire les contraintes de §8.1/Annex B.
+CHK_P0_007	log/ accessible en écriture (ERROR) : output_path/log/ DOIT être accessible ; sinon DiskWrite(LogDirInaccessible), exit_code=1.
+CHK_P0_008	Exclusions de colonnes tracées (ERROR si activé) : si exclusion.enabled=true, la Phase 0 DOIT émettre des EXCLUSION_RECORD pour les colonnes exclues.
+CHK_P0_009	Sorties Phase 0 écrites (ERROR) : la Phase 0 DOIT écrire : splits_audit.txt, dataset_hash.txt, config_effective.toml, aramis_exclusions.txt (chemins selon Annex B).
+CHK_P1_001	Accès aux blocs (ERROR) : l'accès aux blocs Validation et Test DOIT être INTERDIT.
+CHK_P1_002	Faisabilité CV (ERROR) : cv.kfold DOIT être ≥ 2 et chaque fold DOIT avoir ≥ 1 ligne ; le traitement des séries temporelles DOIT suivre la règle time-series si applicable.
+CHK_P1_003	Couverture delta_cv (ERROR) : delta_cv(m) DOIT être calculé pour TOUS les m ∈ M(search_level, task_kind) selon §9.2.
+CHK_P1_004	Sélection de model* (ERROR) : model* DOIT être sélectionné selon §9.7 (argmax + ε_model tie-break).
+CHK_P1_005	Schéma phase1_candidates.txt (ERROR) : phase1_candidates.txt DOIT contenir uniquement delta_cv(model*) et NE DOIT PAS contenir model_name.
+CHK_P1_006	Canal de propagation de model* (ERROR) : la propagation de model* DOIT suivre §9.7 (source unique de vérité).
+CHK_P1_007	Règle de rétention (ERROR) : un candidat DOIT être retenu si et seulement si delta_cv(model*) ≥ phase1.delta_min (Convention P3).
+CHK_P1_008	Interdictions (ERROR) : le calcul Wilcoxon DOIT être INTERDIT et aucune p-value NE DOIT apparaître dans phase1_candidates.txt.
+CHK_P1_009	Trace d'exclusion (ERROR si activé) : si exclusion.enabled=true, les candidats éliminés DOIVENT émettre EXCLUSION_RECORD(critere=PHAS
+CHK_P2_001	Accès au bloc Test INTERDIT (ERROR) : voir §5.4.1 et les règles d'accès aux blocs de la Partie IV/Partie V.
+CHK_P2_002	Aucune re-sélection de model* (ERROR) : voir §5.4 (et propagation de model* en §9.7).
+CHK_P2_003	Stricte conformité schéma phase2_results.csv (ERROR) : voir §6.1 (12 colonnes, ordre fixe).
+CHK_P2_004	Stricte conformité règle de décision (ERROR) : voir §6.2 (règle de décision unique).
+CHK_P2_005	Contenu minimum stats_audit.txt (ERROR) : voir §8.3.
+CHK_P2_PROBA_001	Disponibilité et validité des sorties de probabilité (ERROR) : voir §9.11 (contrat predict_proba) et §5.4.3 (définitions d'erreur par ligne).
+CHK_P3_001	Model propagation (ERROR)
+CHK_P3_002	No model re-selection (ERROR)
+CHK_P3_003	Score convention (ERROR)
+CHK_P3_010	sources_removed computed for each FINAL_REPLACE (ERROR)
+CHK_P3_011	Conflict graph built (ERROR)
+CHK_P3_012	Conflict resolution enforces one retained per component (ERROR)
+CHK_P3_013	Exclusion records for non-retained replacements (ERROR if enabled / INFO if disabled)
+CHK_P4_001	Df schema consistency (ERROR)
+CHK_P4_002	No leakage from Test (ERROR)
+CHK_P4_010	Training uses Df only (ERROR)
+CHK_P4_011	Model selection scope (ERROR)
+CHK_P4_012	Reproducibility controls (ERROR)
+CHK_P4_020	Evaluation dataset disclosure (ERROR)
+CHK_P4_021	Test block evaluation (optional, strictly isolated) (ERROR on misuse)
+E1	if applicable) whose hash differs and report its filename as first_diff_artifact=<filename>. The TNR Runner MUST NOT attempt to store diff content or artefact copies in any output path (the closed artefact list of Annex B is strictly respected; no additional files). The difference is reported solely through tnr.output_log and aramis_audit.txt.
+E2	| exclusion.output_csv | OUTSIDE output_path/ | Excl. Phase | If exclusion.enabled=true
+E3	) is written ONLY if tnr.output_log is a non-empty string in the TOML configuration. It MUST be written outside output_path/ (enforced at config validation time, exit=2 if violated). It MUST be written atomically using the Write-Then-Rename procedure (§8.2): write to <path>.tmp, then std::fs::rename. Three retry attempts (100/200/400 ms). Failure triggers FeError::DiskWrite(AtomicRenameFailed),?
+E4	, Annex B) MUST also be written through ArtefactProxy or through a dedicated ExternalArtefactProxy with equivalent atomic-write and PII-check enforcement. Source: Annex B, §13.1.
+INV_CAND_	*,
+INV_CAND_001	| Candidate count c ≤ max_candidates (else fallback/stop) | WARN/ERR | 1
+INV_CAND_002	| The set of feature candidates entering Phase 2 is a strict subset of Phase 1 output candidates; no feature may enter Phase 2 that was not produced by Phase 1 (§11.6) | ERROR | 1
+INV_DF_001	verification MUST be executed at the end of Phase 3 immediately after Df is constructed and before any Phase 4 action.
+INV_EXCL_	*, and any other INV_* flagged as statistical) is an assertion that MUST always hold if the pipeline is operating on coherent data with a correct implementation. A violation does not indicate a user error: it signals that ARAMIS is manipulating incoherent intermediate data. Continuing execution after such a violation would produce silently corrupt results. This section establishes the?
+INV_EXCL_001	| Row count in exclusion.output_csv with decision=CONFIRMED equals the number of CONFIRMED decisions recorded in the Phase 2 decision log; a mismatch indicates data corruption in the output pipeline (§11.6) | ERROR | 1
+INV_FEATURES_001	| At least p_min exploitable features after cleaning | ERROR | 1
+INV_INPUT_001	| INV | P0 | ERROR | 1 | §11.3 | aramis_errors.txt
+INV_LEAK_001	| No selection statistic reads Validation/Test | ERROR | 1
+INV_METRIC_001	| Requested metric compatible with target type | ERROR | 2
+INV_NUMERIC_001	| No NaN/Inf in final model input matrices | ERROR | 1
+INV_ONEHOT_001	| One-hot: cardinality ≤ onehot_max_unique (else TF-IDF) | WARN | —
+INV_OUTPUT_001	| Annex B artefacts written successfully + paths logged | ERROR | 1
+INV_PHASE1_001	| Phase 1 produces at least 1 candidate if expected | WARN | —
+INV_PHASE2_001	| Phase 2: sample size sufficient for Wilcoxon | ERROR | 1
+INV_ROWS_001	| INV | P0 | ERROR | 1 | §11.3 | aramis_errors.txt
+INV_SCHEMA_001	| Required columns present (id_col, target) | ERROR | 1
+INV_SCORE_	*,
+INV_SCORE_001	| All cross-validation scores produced during Phase 1 and Phase 2 are finite real numbers (no NaN, no +Inf, no -Inf); a non-finite score indicates a model training or metric computation failure (§11.6) | ERROR | 1
+INV_SPLIT_001	), a verifiable condition, an explicit message, and the observed values useful for diagnosis. On failure: immediate halt (fail-fast) + appropriate exit code + log entry (format §2.6).
+INV_SPLIT_002	| Proportions and sizes conform to §4.9 rules | ERROR | 1
+INV_STAT_	*,
+INV_STAT_001	); (b) a human-readable description of the expected condition; (c) the observed value(s) that violated it (e.g., p_value=-0.003, observed at feature_idx=42); (d) the pipeline phase and step where the violation was detected; (e) a concrete diagnostic HINT field explaining the most likely root cause and the corrective action. Context values MUST use sanitized names only — never original column?
+INV_STAT_002	| After BH correction, every adjusted p-value satisfies p_adj >= p_raw; a violation indicates a Benjamini-Hochberg implementation bug (§11.6) | ERROR | 1
+INV_TARGET_001	| Target without excessive missingness (configurable threshold) | ERROR | 1
+INV_TARGET_002	| Target not constant (k >= 2 distinct values) | ERROR | 1
+INV_TYPES_001	| Conversions (num/cat) without abnormal failure rate | WARN | —
+R-AD-01	A trait models::plugin::ModelPlugin MUST define exactly the members listed in §9.11: model_name, task_kind_supported, default_hyperparams, search_space (optional), fit(), predict(), predict_proba() (classification only), score(), requirements. No pipeline module MUST call any model-specific method outside this interface. Source: §9.11.
+R-AD-02	Each concrete model (LinearRegression, RidgeRegression, DecisionTree, LogisticRegression) MUST be wrapped in an Adapter struct implementing ModelPlugin. The Adapter MUST translate ModelPlugin calls to the concrete model’s native API without exposing internal types. Source: §9.11.
+R-AD-03	If a concrete model’s requirements are not met for a given dataset, the Adapter MUST return a ModelPlugin::skip() result (not a panic). The pipeline MUST log this as a SKIPPED model entry in aramis_audit.txt. Source: §9.11.
+R-AD-04	predict_proba() MUST be exposed only for classification tasks. For regression tasks, calling predict_proba() through the Adapter MUST return an immediate FeError::ContractViolation. Source: §9.11.
+R-AD-05	The Adapter MUST enforce the probability constraints of §9.11: Binary predict_proba returns exactly one value in [0,1]; Multiclass returns a vector whose row-wise sum equals 1 ± 1e−6. Source: §9.11.
+R-AD-06	model_name returned by the Adapter MUST be the stable string identifier registered in ModelRegistry. It MUST NOT vary between runs. Source: §9.11, §9.3.
+R-AD-07	Adding a new model to ARAMIS MUST require only: (1) implement ModelPlugin, (2) write an Adapter, (3) register in ModelRegistry. No pipeline core code MUST change. Source: §9.11.
+R-AF-01	A trait models::sets::ModelSetFactory MUST be the single entry point for constructing the model ensemble M for any phase. No phase module MUST hard-code a model list or grid. Source: §9.2, §9.7.
+R-AF-02	ModelSetFactory::build(search_level, task_kind) MUST return the exact ensemble M defined in §9.2 (one model for light, two for standard, four for advanced) with the hyperparameter grids from Annex D. Any deviation is a contractual violation. Source: §9.2, Annex D.
+R-AF-03	For search_level=light, ModelSetFactory MUST return a single-element ensemble with no grid (grid search logged as GRID_SEARCH SKIPPED per §9.12). Source: §9.12.
+R-AF-04	ModelSetFactory MUST use the ModelRegistry (models/registry.rs) as its source of model implementations. Adding a new model MUST require only registry registration, not factory code changes. Source: §9.11.
+R-AF-05	ModelSetFactory MUST enforce task_kind gating: LogisticRegression MUST only be included in the ensemble when task_kind=Binary AND search_level=advanced. Any violation MUST raise FeError::ConfigInvalid. Source: §9.2.
+R-AF-06	The factory MUST be called once per pipeline run, at the start of Phase 1, and the resulting ensemble MUST be reused by Phases 1, 2, 3, and 4 without re-instantiation. Source: §5.3, §9.7.
+R-AF-07	ModelSetFactory MUST NOT perform any computation on training data; it only constructs typed structs. Determinism of the factory output is guaranteed by the (search_level, task_kind) inputs being deterministic config values. Source: §9.2.
+R-CM-01	The ARAMIS entry point (main.rs) MUST parse CLI arguments into exactly one of three variants: Command::FormA { config_path }, Command::FormB { config_path }, or Command::Invalid { reason }. Any other flag combination MUST produce Command::Invalid. Source: §2.1.
+R-CM-02	Command::Invalid MUST be executed by raising FeError::ForbiddenParam and exiting with exit_code=64 before any TOML is read. No file MUST be created in this case. Source: §2.1, §2.5.
+R-CM-03	Command::FormA::execute() MUST invoke the PipelineRunner template method (§16.2) and return the pipeline exit code (0, 1, or 2 per §2.5). Source: §2.1, §2.5.
+R-CM-04	Command::FormB::execute() MUST validate the TOML configuration file against the 39-key schema (Annex A) and write the result to <config>.validate.txt (artefact
+R-CM-05	Command::FormB::execute() MUST return exit_code=0 for valid TOML, exit_code=2 for invalid TOML. Source: §2.2.
+R-CM-06	No Command variant MUST write to stdout or stderr. The Command execution result MUST be expressed solely through exit_code and files. Source: §1.2 (Non-Interactivity).
+R-CM-07	The Command enum MUST be exhaustive and match-covered at the call site in main.rs so that adding a new invocation form in the future requires an explicit code change (compiler-enforced). Source: §2.1.
+R-FA-01	A type app::facade::PipelineFacade MUST be the sole object passed to each phase hook by the PipelineRunner template method. Phases MUST obtain all subsystem access through PipelineFacade and MUST NOT hold direct references to subsystems. Source: §9.5.
+R-FA-02	PipelineFacade MUST expose artefact writing only through ArtefactProxy (§16.3), ensuring Proxy enforcement applies automatically to all phase code. Source: §8.2, Annex B.
+R-FA-03	PipelineFacade MUST expose dataset access through a typed DatasetView that enforces block-access restrictions: a Phase 1 DatasetView MUST NOT allow reads from the Validation or Test blocks. Source: §5.3, §5.10.
+R-FA-04	PipelineFacade MUST expose the ModelSetFactory (§16.4) and ModelRegistry so that phases can obtain the model ensemble without duplicating selection logic. Source: §9.7.
+R-FA-05	PipelineFacade MUST expose contract::determinism helpers (stable sort, BTreeMap wrappers, float serialisation with {:.15e}) so that phases use a single, shared implementation of all determinism rules. Source: §9.3.
+R-FA-06	PipelineFacade MUST expose the error-logging and audit-logging interfaces so that phases produce consistently formatted 7-field error records and STEP_NAME audit tokens. Source: §2.6, §10.5.
+R-FA-07	PipelineFacade MUST NOT expose raw file handles or std::fs primitives to phase code. Any filesystem operation outside ArtefactProxy is forbidden at the phase API level. Source: §8.2, §11.3.
+R-FA-08	PipelineFacade MUST be constructed once per run by PipelineRunner and MUST NOT be cloneable or passable across thread boundaries (to prevent uncontrolled parallelism at the phase level). Source: §9.4.
+R-PX-01	A type io::fs_policy::ArtefactProxy MUST be the sole entry point through which pipeline code creates or writes files inside output_path/ and output_path/log/. No pipeline module MUST directly call std::fs::File::create or std::fs::write for artefacts. Source: §8.2, Annex B.
+R-PX-02	ArtefactProxy MUST maintain an internal registry initialised from contract::artefacts (Annex B, artefact IDs #1–#17). Any write request for a path not in this registry MUST be rejected with FeError::ForbiddenArtefact, exit=1, before any byte is written. Source: Annex B, §11.3.
+R-PX-03	Every call to ArtefactProxy::write(artefact_id, content) MUST internally execute the write-then-rename procedure: write to <path>.tmp, then std::fs::rename, with three retry attempts at 100/200/400 ms. Source: §8.2.
+R-PX-04	On retry exhaustion, ArtefactProxy MUST raise FeError::DiskWrite(AtomicRenameFailed) and the pipeline MUST halt with exit=1. No .tmp file MAY persist after any run. Source: §8.2.
+R-PX-05	External artefacts (
+R-PX-06	ArtefactProxy MUST apply the PII policy check (contract::pii) before writing any artefact: any content containing an original (pre-sanitization) column name MUST be rejected with FeError::PIIViolation. Source: §13.1.
+R-PX-07	ArtefactProxy MUST NOT buffer writes across multiple calls to the same artefact_id. Each call produces a complete atomic file replacement. Source: §8.2.
+R-PX-08	After a successful run, ArtefactProxy MUST record the SHA-256 of each written artefact in-memory so that run_manifest.txt can include hashes of all Annex B artefacts. This MUST NOT introduce new artefacts. Source: §5.1 step 8, Annex B #17.
+R-TM-01	The type app::run::PipelineRunner MUST implement a single run() method that executes the eight ordered steps of §5.1 in the exact sequence defined there. No phase MAY be reordered or omitted by a caller. Source: §5.1.
+R-TM-02	The abstract hook methods execute_phase0(), execute_prefilter(), execute_phase1(), execute_phase2(), execute_phase3(), execute_phase4(), execute_exclusion(), execute_tnr() MUST each be called by the template run() method in that order. Each hook MUST return a PhaseResult that either allows progression or triggers a fail-fast halt. Source: §5.1, §11.5.
+R-TM-03	The gating invariant MUST be enforced inside the template method: if any mandatory phase returns PhaseResult::Fatal, the template MUST call contract::errors::FeError and halt with the appropriate exit_code before invoking any subsequent hook. Source: §11.5.
+R-TM-04	Optional phases (pre-filter, Phase 4, Exclusion, TNR Runner) MUST be represented as enabled/skipped hooks inside the same template method. A SKIPPED step MUST log one aramis_audit.txt entry per §10.5 (STEP_NAME SKIPPED). Source: §5.1, §5.10, §10.5.
+R-TM-05	The template run() method MUST NOT perform any computation directly. All computation MUST be delegated to the respective phase hook. The template is responsible only for ordering, gating, and resource setup/teardown (io::manifest start/end, audit_log start/end). Source: §5.1.
+R-TM-06	The implementation of each phase hook MUST NOT modify the execution order of any other phase hook. Phase hooks MUST be independent of one another except through the in-memory state explicitly permitted by the specification (e.g., BTreeMap<CandidateId, ModelName> for model* propagation). Source: §5.3, §9.7.
+R-TM-07	The template method MUST enforce the Exploration-only restriction: no phase hook before phase2 MAY read the Validation or Test blocks. Source: §5.3, §5.10.
+TNR-ARB-14	).
+TNR-ERR-02	verifies this format.
+TNR-WARN-09	.
+W-01	is emitted exactly once per run at the point of inference, regardless of whether it is triggered by the >20 unique values condition or by the continuity heuristic override.
+W-02	| Datetime column without timezone | Assumed UTC + WARN
+W-03	| N < 200 — reduced split ratios applied | Exploration=70%, Val=15%, Test=15%
+W-04	| Categorical column > onehot_max_unique → TF-IDF | WARN in aramis_audit.txt
+W-06	| Inf / -Inf detected in CSV | Converted to internal NaN + WARN
+W-07	is emitted in aramis_audit.txt, and an EXCLUSION_RECORD(critere=DATA_DUPLICATE_ID) is created if exclusion.enabled=true. If the BTreeSet exceeds 80% of available RAM, FeError::InsufficientMemory (exit=1) is raised. Deduplication occurs AFTER column sanitization, BEFORE partitioning.
+W-08	). All datetime values with explicit timezone information are converted to UTC before storage as f64. Datetime values without timezone are assumed UTC (WARN
+W-09	). The pipeline continues execution after a WARN. See §5.7 for the complete table.
+W-10	| pipeline.search_level=light AND n_exploration < 100 | WARN in aramis_audit.txt — emitted exactly once at Phase 1 start

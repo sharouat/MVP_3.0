@@ -1,0 +1,132 @@
+CHK_DF_001	True	aramis\spec_extract.txt; aramis\src\pipeline\phase3.rs
+CHK_DF_002	True	aramis\spec_extract.txt; aramis\src\pipeline\phase3.rs
+CHK_DF_003	True	aramis\spec_extract.txt
+CHK_DF_004	True	aramis\spec_extract.txt
+CHK_FR_001	True	aramis\spec_extract.txt
+CHK_FR_002	True	aramis\spec_extract.txt
+CHK_FR_003	True	aramis\spec_extract.txt
+CHK_P0_001	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\pipeline\phase0.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P0_002	True	aramis\spec_extract.txt
+CHK_P0_003	True	aramis\spec_extract.txt
+CHK_P0_004	True	aramis\spec_extract.txt
+CHK_P0_005	True	aramis\spec_extract.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\pipeline\phase0.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P0_006	True	aramis\spec_extract.txt; aramis\src\pipeline\phase0.rs
+CHK_P0_007	True	aramis\spec_extract.txt; aramis\src\pipeline\phase0.rs
+CHK_P0_008	True	aramis\spec_extract.txt
+CHK_P0_009	True	aramis\spec_extract.txt; aramis\src\pipeline\phase0.rs
+CHK_P1_001	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\facade.rs; aramis\src\pipeline\phase1.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P1_002	True	aramis\spec_extract.txt
+CHK_P1_003	True	aramis\spec_extract.txt; aramis\src\pipeline\phase1.rs
+CHK_P1_004	True	aramis\spec_extract.txt; aramis\src\pipeline\phase1.rs
+CHK_P1_005	True	aramis\spec_extract.txt; aramis\src\app\run.rs; aramis\src\pipeline\phase1.rs
+CHK_P1_006	True	aramis\spec_extract.txt
+CHK_P1_007	True	aramis\spec_extract.txt; aramis\src\pipeline\phase1.rs
+CHK_P1_008	True	aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\pipeline\phase1.rs
+CHK_P1_009	True	aramis\spec_extract.txt
+CHK_P2_001	True	aramis\spec_extract.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\facade.rs; aramis\src\pipeline\phase2.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P2_002	True	aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\pipeline\phase1.rs; aramis\src\pipeline\phase2.rs
+CHK_P2_003	True	aramis\spec_extract.txt; aramis\src\pipeline\phase2.rs
+CHK_P2_004	True	aramis\spec_extract.txt
+CHK_P2_005	True	aramis\spec_extract.txt; aramis\src\pipeline\phase2.rs
+CHK_P2_PROBA_001	True	aramis\spec_extract.txt
+CHK_P3_001	True	aramis\spec_extract.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\run.rs; aramis\src\pipeline\phase3.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P3_002	True	aramis\spec_extract.txt
+CHK_P3_003	True	aramis\spec_extract.txt
+CHK_P3_010	True	aramis\spec_extract.txt; aramis\src\pipeline\phase3.rs
+CHK_P3_011	True	aramis\spec_extract.txt
+CHK_P3_012	True	aramis\spec_extract.txt
+CHK_P3_013	True	aramis\spec_extract.txt
+CHK_P4_001	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P4_002	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P4_010	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P4_011	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P4_012	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P4_020	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+CHK_P4_021	True	aramis\spec_extract.txt; aramis\src\pipeline\phase4.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+E1	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\scripts\houses_blend.ps1; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\run.rs; aramis\src\contract\artefacts.rs; aramis\src\io\audit_log.rs; aramis\src\io\fs_policy.rs; aramis\src\io\profiler.rs; aramis\src\pipeline\phase1.rs; aramis\src\pipeline\phase4.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+E2	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\run.rs; aramis\src\contract\artefacts.rs; aramis\src\contract\pii.rs; aramis\src\io\audit_log.rs; aramis\src\io\fs_policy.rs; aramis\src\stats\wilcoxon.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+E3	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\run.rs; aramis\src\contract\artefacts.rs; aramis\src\io\audit_log.rs; aramis\src\tnr\runner.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+E4	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\app\run.rs; aramis\src\app\validate_config.rs; aramis\src\contract\artefacts.rs; aramis\src\io\audit_log.rs; aramis\src\io\fs_policy.rs; aramis\src\pipeline\phase4.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+INV_CAND_	True	aramis\CONTRACT_CHECKS.md; aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\pipeline\phase1.rs; aramis\src\pipeline\phase2.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+INV_CAND_001	True	aramis\spec_tables.txt; aramis\src\pipeline\phase1.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+INV_CAND_002	True	aramis\CONTRACT_CHECKS.md; aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\pipeline\phase2.rs
+INV_DF_001	True	aramis\CONTRACT_CHECKS.md; aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\pipeline\phase3.rs; aramis\src\pipeline\phase4.rs
+INV_EXCL_	True	aramis\spec_extract.txt; aramis\spec_tables.txt
+INV_EXCL_001	True	aramis\spec_extract.txt; aramis\spec_tables.txt
+INV_FEATURES_001	True	aramis\spec_tables.txt
+INV_INPUT_001	True	aramis\spec_tables.txt
+INV_LEAK_001	True	aramis\spec_tables.txt
+INV_METRIC_001	True	aramis\spec_tables.txt
+INV_NUMERIC_001	True	aramis\spec_tables.txt
+INV_ONEHOT_001	True	aramis\spec_tables.txt
+INV_OUTPUT_001	True	aramis\spec_tables.txt
+INV_PHASE1_001	True	aramis\spec_tables.txt; aramis\tests\tnr_golden\scenario_ref\log\aramis_audit.txt; aramis\src\pipeline\phase1.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+INV_PHASE2_001	True	aramis\spec_tables.txt; aramis\src\stats\wilcoxon.rs
+INV_ROWS_001	True	aramis\spec_tables.txt
+INV_SCHEMA_001	True	aramis\spec_tables.txt
+INV_SCORE_	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase1.rs; aramis\src\stats\cv.rs; aramis\src\stats\metrics.rs
+INV_SCORE_001	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase1.rs; aramis\src\stats\cv.rs; aramis\src\stats\metrics.rs
+INV_SPLIT_001	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\contract\errors.rs; aramis\src\pipeline\phase0.rs
+INV_SPLIT_002	True	aramis\spec_tables.txt; aramis\src\pipeline\phase0.rs
+INV_STAT_	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\pipeline\phase2.rs; aramis\src\stats\wilcoxon.rs
+INV_STAT_001	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\stats\wilcoxon.rs
+INV_STAT_002	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\pipeline\phase2.rs; aramis\src\stats\wilcoxon.rs
+INV_TARGET_001	True	aramis\spec_tables.txt
+INV_TARGET_002	True	aramis\spec_tables.txt
+INV_TYPES_001	True	aramis\spec_tables.txt
+R-AD-01	True	aramis\spec_extract.txt; aramis\src\models\plugin.rs
+R-AD-02	True	aramis\spec_extract.txt
+R-AD-03	True	aramis\spec_extract.txt; aramis\src\models\plugin.rs
+R-AD-04	True	aramis\spec_extract.txt; aramis\src\models\plugin.rs
+R-AD-05	True	aramis\spec_extract.txt; aramis\src\models\logreg.rs; aramis\src\models\plugin.rs; aramis\src\models\tree.rs
+R-AD-06	True	aramis\spec_extract.txt
+R-AD-07	True	aramis\spec_extract.txt
+R-AF-01	True	aramis\spec_extract.txt
+R-AF-02	True	aramis\spec_extract.txt; aramis\src\models\sets.rs
+R-AF-03	True	aramis\spec_extract.txt; aramis\src\models\sets.rs; aramis\src\pipeline\grid_search.rs; aramis\runs\russians\output\log\aramis_audit.txt
+R-AF-04	True	aramis\spec_extract.txt
+R-AF-05	True	aramis\spec_extract.txt; aramis\src\models\logreg.rs; aramis\src\models\sets.rs
+R-AF-06	True	aramis\spec_extract.txt; aramis\src\models\sets.rs
+R-AF-07	True	aramis\spec_extract.txt
+R-CM-01	True	aramis\spec_extract.txt
+R-CM-02	True	aramis\spec_extract.txt
+R-CM-03	True	aramis\spec_extract.txt
+R-CM-04	True	aramis\spec_extract.txt
+R-CM-05	True	aramis\spec_extract.txt
+R-CM-06	True	aramis\spec_extract.txt
+R-CM-07	True	aramis\spec_extract.txt
+R-FA-01	True	aramis\spec_extract.txt
+R-FA-02	True	aramis\spec_extract.txt
+R-FA-03	True	aramis\spec_extract.txt; aramis\src\app\facade.rs
+R-FA-04	True	aramis\spec_extract.txt
+R-FA-05	True	aramis\spec_extract.txt
+R-FA-06	True	aramis\spec_extract.txt
+R-FA-07	True	aramis\spec_extract.txt
+R-FA-08	True	aramis\spec_extract.txt
+R-PX-01	True	aramis\spec_extract.txt; aramis\src\io\fs_policy.rs
+R-PX-02	True	aramis\spec_extract.txt; aramis\src\io\fs_policy.rs
+R-PX-03	True	aramis\spec_extract.txt; aramis\src\io\fs_policy.rs
+R-PX-04	True	aramis\spec_extract.txt
+R-PX-05	True	aramis\spec_extract.txt; aramis\src\app\run.rs
+R-PX-06	True	aramis\spec_extract.txt; aramis\src\io\fs_policy.rs; aramis\src\pipeline\phase4.rs
+R-PX-07	True	aramis\spec_extract.txt; aramis\src\io\fs_policy.rs
+R-PX-08	True	aramis\spec_extract.txt; aramis\src\io\fs_policy.rs; aramis\src\pipeline\phase4.rs
+R-TM-01	True	aramis\spec_extract.txt; aramis\src\app\run.rs
+R-TM-02	True	aramis\spec_extract.txt
+R-TM-03	True	aramis\spec_extract.txt
+R-TM-04	True	aramis\spec_extract.txt
+R-TM-05	True	aramis\spec_extract.txt
+R-TM-06	True	aramis\spec_extract.txt
+R-TM-07	True	aramis\spec_extract.txt
+TNR-ARB-14	True	aramis\spec_extract.txt; aramis\spec_tables.txt
+TNR-ERR-02	True	aramis\spec_extract.txt
+TNR-WARN-09	True	aramis\spec_tables.txt
+W-01	True	aramis\CONTRACT_CHECKS.md; aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\app\run.rs; aramis\src\data\typing.rs; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase0.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt
+W-02	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\data\typing.rs; aramis\src\io\audit_log.rs; aramis\runs\russians\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt
+W-03	True	aramis\CONTRACT_CHECKS.md; aramis\CONTRACT_CHECKS_ASCII.md; aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\test\CONTRACT_CHECKS.md; aramis\test\CONTRACT_CHECKS_ASCII.md; aramis\src\app\run.rs; aramis\src\data\split.rs; aramis\src\data\typing.rs; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase0.rs; aramis\runs\test2\output\log\aramis_audit.txt
+W-04	True	aramis\spec_tables.txt; aramis\src\io\audit_log.rs; aramis\runs\test6\output\log\aramis_audit.txt; aramis\runs\test2\output\log\aramis_audit.txt; aramis\runs\insurance\output\log\aramis_audit.txt; aramis\runs\houses\output\log\aramis_audit.txt; aramis\runs\diabetes\output\log\aramis_audit.txt
+W-06	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\data\typing.rs; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase0.rs
+W-07	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\data\split.rs; aramis\src\data\typing.rs; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase0.rs
+W-08	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\data\typing.rs; aramis\src\io\audit_log.rs; aramis\src\pipeline\phase0.rs
+W-09	True	aramis\spec_extract.txt; aramis\spec_tables.txt; aramis\src\io\audit_log.rs
+W-10	True	aramis\spec_tables.txt

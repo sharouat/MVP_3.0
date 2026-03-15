@@ -1,0 +1,21 @@
+[data]
+input_csv = "C:/Perso/Data Science/DATASET/HOUSES/train.csv"
+id_col = "Id"
+target_col = "SalePrice"
+split_seed = 42
+separator = ";"
+encoding = "utf-8"
+decimal_separator = "."
+missing_value = ""
+
+[io]
+output_path = "out/houses_rmse"
+
+[repro]
+seed = 123
+
+[missingness]
+threshold = 0.5
+
+[onehot]
+max_unique = 10
