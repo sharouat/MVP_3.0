@@ -2,13 +2,17 @@
  * Run Routes
  * POST /create - Create a new run
  * GET /:projectId - List runs for a project
- * GET /:id - Get run details
+ * GET /detail/:id - Get run details
+ * POST /:id/events - Log a run event
+ * POST /:id/steps - Create a run step
+ * PATCH /:id/steps/:stepId - Update run step status
  */
 
 import { Hono } from 'hono';
 import { validateRunParameters } from '../domain/parameter-validation';
 import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
 import { enqueueRun } from '../services/queue-service';
+import { createRunStep, updateStepStatus, logRunEvent } from '../services/run-step-service';
 import { RunStatus } from '@aramis/shared';
 
 const runsRouter = new Hono();
@@ -177,6 +181,164 @@ runsRouter.get('/detail/:id', async (c) => {
           type: 'internal_server_error',
           code: 'RUN_FETCH_FAILED',
           message: 'Failed to fetch run',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// POST /:id/events - Log a run event
+runsRouter.post('/:id/events', async (c) => {
+  try {
+    const runId = c.req.param('id');
+    const body = await c.req.json();
+
+    const eventType = (body as any).event_type;
+    const message = (body as any).message;
+
+    if (!eventType || !message) {
+      return c.json(
+        {
+          error: {
+            type: 'validation_error',
+            code: 'INVALID_EVENT',
+            message: 'Missing event_type or message',
+            timestamp: new Date().toISOString(),
+          },
+        },
+        400
+      );
+    }
+
+    const event = await logRunEvent(runId, eventType, message);
+
+    return c.json(
+      {
+        id: event.id,
+        run_id: event.run_id,
+        event_type: event.event_type,
+        message: event.message,
+        created_at: event.created_at.toISOString(),
+      },
+      201
+    );
+  } catch (error) {
+    console.error('Error logging event:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'EVENT_LOG_FAILED',
+          message: 'Failed to log event',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// POST /:id/steps - Create a run step
+runsRouter.post('/:id/steps', async (c) => {
+  try {
+    const runId = c.req.param('id');
+    const body = await c.req.json();
+
+    const phaseCode = (body as any).phase_code;
+
+    if (!phaseCode) {
+      return c.json(
+        {
+          error: {
+            type: 'validation_error',
+            code: 'INVALID_STEP',
+            message: 'Missing phase_code',
+            timestamp: new Date().toISOString(),
+          },
+        },
+        400
+      );
+    }
+
+    const step = await createRunStep(runId, phaseCode);
+
+    return c.json(
+      {
+        id: step.id,
+        run_id: step.run_id,
+        phase_code: step.phase_code,
+        status: step.status,
+        created_at: step.created_at.toISOString(),
+        started_at: step.started_at ? step.started_at.toISOString() : null,
+        finished_at: step.finished_at ? step.finished_at.toISOString() : null,
+        duration_ms: step.duration_ms,
+      },
+      201
+    );
+  } catch (error) {
+    console.error('Error creating step:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'STEP_CREATION_FAILED',
+          message: 'Failed to create run step',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// PATCH /:id/steps/:stepId - Update run step status
+runsRouter.patch('/:id/steps/:stepId', async (c) => {
+  try {
+    const runId = c.req.param('id');
+    const stepId = c.req.param('stepId');
+    const body = await c.req.json();
+
+    const status = (body as any).status;
+
+    if (!status || !['running', 'completed', 'failed', 'skipped'].includes(status)) {
+      return c.json(
+        {
+          error: {
+            type: 'validation_error',
+            code: 'INVALID_STATUS',
+            message: 'Invalid step status',
+            timestamp: new Date().toISOString(),
+          },
+        },
+        400
+      );
+    }
+
+    const step = await updateStepStatus(stepId, status);
+
+    return c.json(
+      {
+        id: step.id,
+        run_id: step.run_id,
+        phase_code: step.phase_code,
+        status: step.status,
+        created_at: step.created_at.toISOString(),
+        started_at: step.started_at ? step.started_at.toISOString() : null,
+        finished_at: step.finished_at ? step.finished_at.toISOString() : null,
+        duration_ms: step.duration_ms,
+      },
+      200
+    );
+  } catch (error) {
+    console.error('Error updating step:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'STEP_UPDATE_FAILED',
+          message: 'Failed to update run step',
           timestamp: new Date().toISOString(),
         },
       },

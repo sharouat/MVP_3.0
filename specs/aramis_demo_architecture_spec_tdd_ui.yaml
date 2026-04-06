@@ -1,0 +1,676 @@
+spec_version: '1.2'
+spec_name: ARAMIS_DEMO_WEB_ARCHITECTURE
+context: Low-cost V1 web application for demos and prospect meetings
+delivery_methodology:
+  mandatory: true
+  summary: Implementation must be incremental, progressive, and delivered in waves.
+    Big-bang delivery is forbidden.
+  principles:
+  - Deliver in small vertical slices that leave the product in a usable state.
+  - Organize work into waves with explicit goals, boundaries, dependencies, and acceptance
+    criteria.
+  - Each wave must end with something demonstrable, testable, and reviewable.
+  - Prioritize risk reduction and proof of architecture before UX polish.
+  - Do not start later waves before the current wave has passing tests and stable
+    behavior.
+  forbidden_behaviors:
+  - Big-bang implementation.
+  - Building large untested subsystems before validating core flows.
+  - Postponing integration until the end.
+  - Treating TDD as optional.
+tdd_methodology:
+  mandatory: true
+  summary: Test-Driven Development is required for core backend logic, shared contracts,
+    state transitions, queue behavior, ETA calculations, and critical UI flows.
+  rules:
+  - Write failing tests before implementation for critical behavior.
+  - Prefer small red-green-refactor cycles.
+  - Define acceptance criteria as executable tests whenever possible.
+  - Protect regressions with contract tests, integration tests, and end-to-end tests.
+  - Any wave is incomplete if its critical tests are missing or unstable.
+  required_test_layers:
+  - unit_tests
+  - contract_tests
+  - integration_tests
+  - end_to_end_tests
+  - smoke_tests_for_deployments
+source_of_truth: true
+product_goal:
+  summary: Turn ARAMIS into a low-cost but credible web application for demos before
+    building the full enterprise platform.
+  non_goals:
+  - Full enterprise multi-tenant SaaS
+  - Complex RBAC
+  - Strict client isolation
+  - Heavy Kubernetes setup
+  - Production-grade broker on day one
+business_constraints:
+  primary_constraint: Minimize monthly cost while staying credible in demos
+  secondary_constraints:
+  - Avoid sleeping backend during live demos
+  - Keep architecture evolvable
+  - Preserve UI quality and robustness
+  - Make the UI highly friendly, visually polished, and attractive for prospects
+  - Keep aesthetic quality aligned with B2B clarity and credibility
+recommended_stack:
+  frontend:
+    provider: Cloudflare Pages
+    app_type: Next.js or React web app
+    responsibilities:
+    - Serve public marketing pages
+    - Serve authenticated web application
+    - Call backend API
+    - Deliver a visually polished, attractive, and highly friendly UI
+    - Implement a reusable design system with consistent components and states
+    - Render charts and tables that remain beautiful and readable in demos
+  api:
+    provider: Railway
+    service_type: Single HTTP API service
+    responsibilities:
+    - Authentication
+    - Run creation
+    - Run estimation
+    - Run read APIs
+    - Artefact access mediation
+    - Diagnostics and comparison endpoints
+  worker:
+    provider: Railway
+    service_type: Dedicated background worker service
+    responsibilities:
+    - Consume queued jobs
+    - Prepare run workspace
+    - Launch ARAMIS CLI
+    - Track progress and ETA
+    - Upload artefacts to object storage
+    - Persist run state and errors
+  database:
+    provider: Neon
+    engine: Postgres
+    responsibilities:
+    - Application metadata
+    - Run state
+    - Job queue
+    - Artefact index
+    - ETA history
+    - Parameter snapshots
+  object_storage:
+    provider: Cloudflare R2
+    responsibilities:
+    - Store reports
+    - Store exports
+    - Store diagnostics
+    - Store logs and sidecars
+cost_strategy:
+  objective: Keep fixed monthly cost near the minimum while avoiding embarrassing
+    demo instability
+  target_monthly_budget_usd:
+    min: 5
+    max: 25
+  rules:
+  - Pay for backend reliability first
+  - Use free tiers for frontend, DB, and storage when reasonable
+  - Do not rely on sleeping web backends for live demos
+architecture_principles:
+- Frontend, API, worker, DB, and artefacts must be separated
+- No long-running job in HTTP request lifecycle
+- Run state must be persisted
+- The UI must never depend on raw local files
+- Progress and ETA must be visible for active runs
+- The UI must remain usable when a run fails
+- Standard configuration must use guided controls and defaults
+- Implementation must proceed in incremental waves
+- Every wave must preserve a working deployable baseline
+- Critical behavior must be introduced under TDD discipline
+- The interface must be highly friendly, polished, and attractive
+- Visual quality must support sales demos and first impressions
+- Beauty must not come at the expense of clarity, speed, or robustness
+- Charts, tables, and forms must be both beautiful and immediately readable
+monorepo_structure:
+  apps:
+  - name: web
+    purpose: Frontend
+  - name: api
+    purpose: HTTP API
+  - name: worker
+    purpose: Background execution
+  packages:
+  - name: shared
+    purpose: Shared schemas and types
+  - name: ui
+    purpose: Reusable UI components
+  - name: config
+    purpose: Shared config and environment validation
+  infra:
+  - name: sql
+    purpose: Database schema and migrations
+  - name: scripts
+    purpose: Deploy and ops scripts
+runtime_model:
+  execution_flow:
+  - User creates run request
+  - API validates parameters and dataset references
+  - API computes default values and pre-run ETA
+  - User confirms launch
+  - API creates run record
+  - API enqueues job in Postgres queue
+  - Worker locks next available job
+  - Worker creates isolated workspace
+  - Worker generates effective config
+  - Worker launches ARAMIS CLI
+  - Worker tracks phases, events, ETA, artefacts
+  - Worker uploads artefacts to R2
+  - Worker updates final run state in Postgres
+queue_strategy:
+  version: V1
+  type: Postgres-backed queue
+  rationale:
+  - Avoid extra broker cost
+  - Good enough for low concurrency
+  - Simple to operate
+  requirements:
+  - Polling loop
+  - Job locking
+  - Retry count
+  - Stale lock detection
+  - Dead-letter-like terminal failure state
+  limitations:
+  - Not ideal for high concurrency
+  - Not ideal for large-scale growth
+  - Migration to managed broker expected later
+security_model_v1:
+  scope: Reasonable demo security, not enterprise-grade security
+  mandatory_controls:
+  - HTTPS everywhere
+  - Authenticated access for private screens
+  - No public admin routes
+  - Secrets stored in environment variables
+  - Strict request validation
+  - Upload size limits
+  - Basic file type validation
+  - No direct browser access to private bucket paths
+  - Signed URLs or proxied download endpoints for artefacts
+  - Basic rate limiting on auth and run creation
+  recommended_auth_model:
+  - Admin account
+  - Optional demo_user accounts
+  - No public sign-up by default
+  non_goals:
+  - Enterprise SSO
+  - Private networking
+  - Advanced compliance
+  - True tenant isolation
+reliability_model_v1:
+  requirements:
+  - No UI auto-close on processing failure
+  - Preserve last known run state
+  - Preserve already uploaded artefacts
+  - Expose structured error states
+  - Expose retry and duplicate actions
+  error_cases:
+  - validation_error
+  - input_error
+  - runtime_error
+  - worker_timeout
+  - worker_crash
+  - database_unavailable
+  - missing_artefact
+  - lost_heartbeat
+eta_model:
+  pre_run_inputs:
+  - row_count
+  - column_count
+  - task_type
+  - metric
+  - enabled_model_families
+  - advanced_features_enabled
+  - historical_similar_runs
+  in_run_inputs:
+  - current_phase
+  - elapsed_time
+  - historical_phase_durations
+  - phase_completion_events
+  - live recalibration
+  display_rules:
+  - Show percent complete
+  - Show elapsed time
+  - Show estimated remaining time
+  - Show estimated total duration
+  - Show confidence
+  - Use range when confidence is low
+  - Never fake precision
+parameter_configuration_model:
+  standard_mode:
+    principles:
+    - Minimal required decisions
+    - Use dataset-derived defaults when possible
+    - Use dropdowns, checkboxes, toggles, and validated inputs
+    - No raw configuration text
+    required_fields:
+    - train_dataset
+    - test_dataset
+    - target_column
+    - id_column
+    - task_type
+    - metric
+    - cv_strategy
+    - model_families
+  expert_mode:
+    principles:
+    - Collapsed by default
+    - Advanced features only
+    - Manual overrides visible
+  parameter_origin_states:
+  - auto_detected
+  - recommended_default
+  - manual_override
+  ui_requirements:
+  - One-click restore recommended defaults
+  - Explain why a default is recommended when helpful
+  - Visually distinguish overrides
+frontend_pages:
+- id: login
+  purpose: Authenticate user
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: runs
+  purpose: List runs, active status, comparisons, shortcuts
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: new_run
+  purpose: Guided run creation
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: run_overview
+  purpose: Status, score, risks, shortcuts
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: run_progress
+  purpose: Phase, progress, ETA, recent artefacts, warnings
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: run_metrics
+  purpose: Readable performance charts and metric tables
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: run_diagnostics
+  purpose: Warnings, drift, errors, recommended actions
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: run_artefacts
+  purpose: Open outputs quickly
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+- id: compare_runs
+  purpose: Winner, delta, reasons, next actions
+  ui_goal: Be visually polished, friendly, and demo-ready while preserving clarity.
+api_contract:
+  required_endpoints:
+  - method: POST
+    path: /auth/login
+  - method: POST
+    path: /auth/logout
+  - method: GET
+    path: /projects
+  - method: POST
+    path: /projects
+  - method: GET
+    path: /runs
+  - method: GET
+    path: /runs/:id
+  - method: POST
+    path: /runs/estimate
+  - method: POST
+    path: /runs
+  - method: POST
+    path: /runs/:id/cancel
+  - method: POST
+    path: /runs/:id/duplicate
+  - method: GET
+    path: /runs/:id/events
+  - method: GET
+    path: /runs/:id/artefacts
+  - method: GET
+    path: /runs/:id/metrics
+  - method: GET
+    path: /runs/:id/diagnostics
+  - method: POST
+    path: /compare
+  - method: POST
+    path: /datasets/upload
+  key_requirements:
+  - /runs/estimate must return inferred defaults and ETA
+  - /runs must enqueue, not execute synchronously
+  - /runs/:id must expose structured state, ETA, errors, and summaries
+database_schema_min:
+  tables:
+  - name: users
+    key_fields:
+    - id
+    - email
+    - role
+    - created_at
+  - name: projects
+    key_fields:
+    - id
+    - name
+    - slug
+    - created_at
+  - name: datasets
+    key_fields:
+    - id
+    - project_id
+    - name
+    - storage_key
+    - row_count_estimate
+    - column_count_estimate
+    - schema_json
+  - name: runs
+    key_fields:
+    - id
+    - project_id
+    - created_by
+    - status
+    - task_type
+    - metric
+    - progress_percent
+    - eta_total_seconds
+    - eta_remaining_seconds
+    - eta_confidence
+    - started_at
+    - finished_at
+    - current_phase
+    - error_code
+    - error_message
+    - best_score
+    - config_snapshot_json
+  - name: run_steps
+    key_fields:
+    - id
+    - run_id
+    - phase_code
+    - status
+    - started_at
+    - finished_at
+    - duration_ms
+  - name: run_events
+    key_fields:
+    - id
+    - run_id
+    - ts
+    - event_type
+    - payload_json
+  - name: artefacts
+    key_fields:
+    - id
+    - run_id
+    - artefact_type
+    - storage_key
+    - content_type
+    - size_bytes
+    - created_at
+    - source_phase
+  - name: queued_jobs
+    key_fields:
+    - id
+    - run_id
+    - status
+    - attempts
+    - locked_by
+    - locked_at
+    - available_at
+    - payload_json
+environment_variables:
+  frontend:
+  - NEXT_PUBLIC_API_BASE_URL
+  - NEXT_PUBLIC_APP_NAME
+  - NEXT_PUBLIC_ENV
+  api:
+  - NODE_ENV
+  - PORT
+  - DATABASE_URL
+  - R2_ENDPOINT
+  - R2_BUCKET
+  - R2_ACCESS_KEY_ID
+  - R2_SECRET_ACCESS_KEY
+  - SESSION_SECRET
+  - APP_BASE_URL
+  - WORKER_HEARTBEAT_TTL_SECONDS
+  - MAX_UPLOAD_MB
+  - MAX_RUN_WALLCLOCK_MINUTES
+  worker:
+  - DATABASE_URL
+  - R2_ENDPOINT
+  - R2_BUCKET
+  - R2_ACCESS_KEY_ID
+  - R2_SECRET_ACCESS_KEY
+  - ARAMIS_BINARY_PATH
+  - WORKER_POLL_INTERVAL_MS
+  - WORKER_CONCURRENCY
+  - RUN_WORKDIR
+  - MAX_RUN_WALLCLOCK_MINUTES
+  - MAX_RUN_RAM_MB
+deployment_steps:
+  week_1:
+  - Create monorepo
+  - Create frontend skeleton
+  - Create API skeleton
+  - Create Neon database
+  - Create initial schema
+  - Connect Cloudflare Pages
+  - Deploy Railway API
+  week_2:
+  - Implement basic auth
+  - Implement dataset upload
+  - Implement run creation
+  - Implement Postgres queue
+  - Deploy worker
+  - Upload artefacts to R2
+  week_3:
+  - Implement progress page
+  - Implement ETA v1
+  - Implement diagnostics v1
+  - Implement compare v1
+  - Implement structured error handling
+  week_4:
+  - UX polish
+  - Demo data seeding
+  - Replay and reset scripts
+  - Prospect demo hardening
+  methodology_note:
+  - These steps must be executed incrementally by wave.
+  - Each wave must complete with passing automated tests before the next wave begins.
+  - No week should end with partially integrated untested critical behavior.
+migration_path:
+  next_steps_after_v1:
+  - Replace Postgres queue with managed broker
+  - Strengthen auth and role model
+  - Split services more cleanly
+  - Improve worker isolation
+  - Move to dedicated environment per client
+incremental_delivery_waves:
+  wave_0_foundations:
+    goal: Create the minimal skeleton, shared contracts, test harnesses, and deployment
+      plumbing.
+    must_deliver:
+    - Monorepo skeleton
+    - Environment validation
+    - Shared schema package
+    - Database migrations pipeline
+    - Basic CI with automated tests
+    - Frontend and API hello-world deployment
+    tdd_focus:
+    - schema_validation
+    - environment_validation
+    - basic_health_endpoints
+  wave_1_core_run_submission:
+    goal: Make run creation, persistence, and queueing work end-to-end.
+    must_deliver:
+    - Authentication baseline
+    - Create run flow
+    - Persist run records
+    - Queue job creation
+    - Worker polling and locking
+    - Visible run list with status
+    tdd_focus:
+    - run_creation_state_transitions
+    - queue_locking_rules
+    - idempotency_of_submission
+    - API_contracts
+  wave_2_execution_and_progress:
+    goal: Make worker execution observable with progress, phases, ETA v1, and error
+      persistence.
+    must_deliver:
+    - Worker launches ARAMIS CLI
+    - Run phase tracking
+    - Progress page v1
+    - ETA v1
+    - Structured error persistence
+    - Artefact upload and indexing
+    tdd_focus:
+    - phase_event_mapping
+    - progress_state_updates
+    - eta_estimation_rules
+    - error_fallback_behavior
+  wave_3_diagnostics_and_compare:
+    goal: Add the main prospect-facing analytical screens.
+    must_deliver:
+    - Diagnostics v1
+    - Compare runs v1
+    - Metrics summaries
+    - Artefact browsing v1
+    tdd_focus:
+    - comparison_logic
+    - diagnostic_render_contracts
+    - artefact_visibility_rules
+  wave_4_demo_hardening:
+    goal: Stabilize the demo environment and polish the user journey.
+    must_deliver:
+    - Demo dataset seeding
+    - Replay/reset scripts
+    - Smoke checks
+    - Error message hardening
+    - UX polish on critical paths
+    tdd_focus:
+    - smoke_tests
+    - critical_user_journeys
+    - non_regression_for_demo_flows
+testing_strategy:
+  mandatory: true
+  principles:
+  - Critical behavior is specified by tests before implementation.
+  - Tests must exist at the lowest effective level first, then be reinforced at higher
+    levels.
+  - APIs and shared schemas require contract tests.
+  - Queue and worker behaviors require integration tests.
+  - Critical prospect-facing flows require end-to-end tests.
+  - Every deployment candidate requires smoke validation.
+  minimum_coverage_targets:
+    backend_core_logic: high
+    shared_contracts: high
+    ui_critical_flows: medium_to_high
+    demo_smoke_paths: mandatory
+  must_test:
+  - run_submission
+  - queueing
+  - worker_locking
+  - state_transitions
+  - progress_updates
+  - eta_fallback_rules
+  - error_recovery_paths
+  - artefact_indexing
+  - compare_runs
+  - authentication_guardrails
+claude_analysis_request:
+  required_sections:
+  - Assumptions
+  - Spec Tensions and Open Decisions
+  - Information Architecture
+  - Route Map
+  - Component Architecture
+  - State Model
+  - Backend Contract Requirements
+  - Incremental Delivery Waves
+  - TDD Strategy and Test Pyramid
+  - Progress and ETA Strategy
+  - Error Handling and Anti-Crash Strategy
+  - Screen-by-Screen Implementation Plan
+  - Chart Strategy
+  - Accessibility and Clarity Risks
+  - Visual Design and Demo Attractiveness Strategy
+  - Acceptance Test Matrix
+  - Recommended Build Order
+  explicit_requirements:
+  - Implementation must be incremental, progressive, and wave-based.
+  - TDD must be treated as mandatory for core logic and critical user journeys.
+  - Each wave must define scope, dependencies, tests-first strategy, acceptance criteria,
+    and demoable outcomes.
+  - The analysis must distinguish frontend-only work from backend prerequisites and
+    contract dependencies.
+  explicit_requests:
+  - Explain how to make the UI highly friendly, visually polished, and attractive
+    without harming clarity.
+  - Define visual system expectations for charts, forms, tables, empty states, loading
+    states, and error states.
+design_experience_goals:
+  summary: The web application must feel highly friendly, visually polished, and attractive
+    while remaining clear, fast to understand, and credible in front of demanding
+    prospects.
+  mandatory_characteristics:
+  - Visually appealing screens
+  - Friendly and reassuring interaction patterns
+  - Clear hierarchy of information
+  - Modern and polished B2B design language
+  - Readable typography and spacing
+  - Consistent visual identity across pages
+  - Elegant charts with persistent legends
+  - Attractive UI that never looks amateurish or raw
+  forbidden_behaviors:
+  - Ugly or utilitarian developer-only screens
+  - Raw admin-looking forms as the default experience
+  - Inconsistent visual language between pages
+  - Overly futuristic gimmicks that hurt readability
+  - Dense screens with poor spacing and no hierarchy
+  - Charts that are technically correct but visually unpleasant or hard to parse
+  balance_rule: Attractiveness must reinforce clarity, trust, and perceived quality;
+    it must never reduce readability or interaction speed.
+ux_visual_design_model:
+  objective: Ensure the UI is not only functional and robust but also clearly attractive
+    and pleasant to use in prospect demos.
+  visual_principles:
+  - Modern but sober B2B aesthetics
+  - Strong visual hierarchy
+  - Comfortable spacing and alignment
+  - High contrast where needed
+  - Pleasant typography
+  - Consistent iconography
+  - Elegant cards, tables, and panels
+  - Subtle motion that supports understanding
+  screen_quality_requirements:
+  - Every core screen must look presentation-ready
+  - No screen should look like a raw developer tool
+  - Empty states, loading states, and error states must also be visually polished
+  - Primary actions must be obvious and visually inviting
+  - Forms must feel guided and approachable, not intimidating
+  - The UI should create immediate confidence during a live demo
+  chart_visual_requirements:
+  - Charts must be visually clean and attractive
+  - Legends must always be visible when useful
+  - Color use must be restrained and professional
+  - Annotations should help understanding without clutter
+  - A chart should look demo-ready without requiring hover interaction
+  form_visual_requirements:
+  - Use dropdowns, toggles, checkboxes, segmented controls, and validated inputs with
+    consistent styling
+  - Default values should feel pre-curated and reassuring
+  - Advanced options should be visually separated and collapsed
+  - Manual overrides must be visible but not alarming
+  - The standard path must feel simple, guided, and pleasant
+acceptance_criteria:
+- id: ACC-UI-01
+  rule: Core screens look presentation-ready and visually polished in live demos.
+- id: ACC-UI-02
+  rule: The standard run setup screen feels guided, intuitive, and non-intimidating
+    to a first-time prospect.
+- id: ACC-UI-03
+  rule: Charts and tables are both attractive and readable without hover dependence.
+- id: ACC-UI-04
+  rule: The application creates a strong first impression of quality, clarity, and
+    product maturity.
+forbidden_antipatterns:
+- Developer-looking raw screens in prospect-facing flows
+- Inconsistent UI styling between core screens
+- Visually harsh or amateurish charts
+- Forms that look technical and intimidating in standard mode
+- Aesthetic neglect on loading, empty, or error states

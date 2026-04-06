@@ -40,8 +40,7 @@ describe('Parameter Validation', () => {
     });
 
     it('accepts valid parameters without id_column', () => {
-      const params = { ...validParams };
-      delete params.id_column;
+      const { id_column, ...params } = validParams;
 
       const result = validateRunParameters(params);
       expect(result.success).toBe(true);
@@ -50,10 +49,9 @@ describe('Parameter Validation', () => {
 
   describe('Missing required fields', () => {
     it('rejects missing train_dataset_id', () => {
-      const params = { ...validParams };
-      delete params.train_dataset_id;
+      const { train_dataset_id, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'train_dataset_id')).toBeDefined();
@@ -61,10 +59,9 @@ describe('Parameter Validation', () => {
     });
 
     it('rejects missing test_dataset_id', () => {
-      const params = { ...validParams };
-      delete params.test_dataset_id;
+      const { test_dataset_id, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'test_dataset_id')).toBeDefined();
@@ -72,10 +69,9 @@ describe('Parameter Validation', () => {
     });
 
     it('rejects missing target_column', () => {
-      const params = { ...validParams };
-      delete params.target_column;
+      const { target_column, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'target_column')).toBeDefined();
@@ -83,10 +79,9 @@ describe('Parameter Validation', () => {
     });
 
     it('rejects missing task_type', () => {
-      const params = { ...validParams };
-      delete params.task_type;
+      const { task_type, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'task_type')).toBeDefined();
@@ -94,10 +89,9 @@ describe('Parameter Validation', () => {
     });
 
     it('rejects missing metric', () => {
-      const params = { ...validParams };
-      delete params.metric;
+      const { metric, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'metric')).toBeDefined();
@@ -105,10 +99,9 @@ describe('Parameter Validation', () => {
     });
 
     it('rejects missing cv_strategy', () => {
-      const params = { ...validParams };
-      delete params.cv_strategy;
+      const { cv_strategy, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'cv_strategy')).toBeDefined();
@@ -116,10 +109,9 @@ describe('Parameter Validation', () => {
     });
 
     it('rejects missing model_families', () => {
-      const params = { ...validParams };
-      delete params.model_families;
+      const { model_families, ...params } = validParams;
 
-      const result = validateRunParameters(params);
+      const result = validateRunParameters(params as any);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'model_families')).toBeDefined();

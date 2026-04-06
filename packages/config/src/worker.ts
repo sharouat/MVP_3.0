@@ -8,6 +8,7 @@ import { validateEnv } from './index.js';
 export const WorkerEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   DATABASE_URL: z.string().url('Invalid database URL'),
+  API_BASE_URL: z.string().url('Invalid API base URL').default('http://localhost:3001'),
   R2_ENDPOINT: z.string().url('Invalid R2 endpoint'),
   R2_BUCKET: z.string(),
   R2_ACCESS_KEY_ID: z.string(),

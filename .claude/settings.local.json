@@ -63,7 +63,18 @@
       "Bash(kaggle:*)",
       "Bash(export:*)",
       "Bash(wmic process:*)",
-      "Bash(tasklist:*)"
+      "Bash(tasklist:*)",
+      "Bash(taskkill:*)",
+      "Bash(cmd //c \"kaggle competitions list -s playground-series-s5e4\" 2>&1)",
+      "Bash(pip show:*)",
+      "Bash(rtk cargo:*)",
+      "Bash(cargo clippy:*)",
+      "Bash(cargo fmt:*)",
+      "Bash(1 head:*)",
+      "Bash(1 cat:*)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(sort -t'=' -k6 -rn)",
+      "Bash(sort -t'=' -k2 -rn)"
     ]
   }
 }

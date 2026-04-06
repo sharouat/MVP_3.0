@@ -4,6 +4,7 @@
  */
 
 import { getWorkerEnv } from '@aramis/config';
+import { startWorker } from './job-processor';
 
 const env = getWorkerEnv();
 
@@ -14,23 +15,8 @@ console.log(`Concurrency: ${env.WORKER_CONCURRENCY}`);
 console.log(`Work directory: ${env.RUN_WORKDIR}`);
 console.log(`ARAMIS binary: ${env.ARAMIS_BINARY_PATH}`);
 
-// TODO: Implement job queue polling
-// TODO: Implement CLI execution
-// TODO: Implement progress tracking
-// TODO: Implement artefact upload
-
-export async function startWorker() {
-  console.log('Worker started. Waiting for jobs...');
-  // Polling loop will be implemented in Wave 1
-
-  // Keep the worker running
-  await new Promise(() => {
-    // Infinite wait - worker runs forever until killed
-  });
-}
-
-// Start worker
-startWorker().catch((err) => {
+// Start the job processing loop
+startWorker(env.WORKER_POLL_INTERVAL_MS).catch((err) => {
   console.error('Worker failed:', err);
   process.exit(1);
 });

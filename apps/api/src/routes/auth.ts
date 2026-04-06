@@ -6,7 +6,6 @@
 
 import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
-import { LoginRequestSchema, LogoutRequestSchema } from '@aramis/shared';
 
 const authRouter = new Hono();
 
@@ -36,9 +35,11 @@ authRouter.post('/login', async (c) => {
       );
     }
 
-    const validation = LoginRequestSchema.safeParse(body);
+    const bodyObj = body as any;
+    const email = bodyObj?.email;
+    const password = bodyObj?.password;
 
-    if (!validation.success) {
+    if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
       return c.json(
         {
           error: {
@@ -51,8 +52,6 @@ authRouter.post('/login', async (c) => {
         400
       );
     }
-
-    const { email, password } = validation.data;
 
     // Verify credentials
     const correctPassword = DEMO_USERS[email as keyof typeof DEMO_USERS];
@@ -110,7 +109,6 @@ authRouter.post('/login', async (c) => {
 // POST /auth/logout
 authRouter.post('/logout', (c) => {
   try {
-    LogoutRequestSchema.parse({});
     deleteCookie(c, 'session');
 
     return c.json(

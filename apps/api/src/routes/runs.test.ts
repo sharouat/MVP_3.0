@@ -18,9 +18,16 @@ vi.mock('../services/queue-service', () => ({
   enqueueRun: vi.fn(),
 }));
 
+vi.mock('../services/run-step-service', () => ({
+  createRunStep: vi.fn(),
+  updateStepStatus: vi.fn(),
+  logRunEvent: vi.fn(),
+}));
+
 import runsRouter from './runs';
 import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
 import { enqueueRun } from '../services/queue-service';
+import { createRunStep, updateStepStatus, logRunEvent } from '../services/run-step-service';
 
 describe('Run Routes', () => {
   beforeEach(() => {
@@ -204,6 +211,149 @@ describe('Run Routes', () => {
       const data = await res.json() as any;
       expect(data.error).toBeDefined();
       expect(data.error.code).toBe('RUN_NOT_FOUND');
+    });
+  });
+
+  describe('POST /:id/events', () => {
+    it('logs a run event', async () => {
+      const mockEvent = {
+        id: 'event-123',
+        run_id: 'run-123',
+        event_type: 'execution_started',
+        message: 'Execution started',
+        created_at: new Date(),
+      };
+
+      (logRunEvent as any).mockResolvedValueOnce(mockEvent);
+
+      const res = await runsRouter.request('/run-123/events', {
+        method: 'POST',
+        body: JSON.stringify({
+          event_type: 'execution_started',
+          message: 'Execution started',
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(201);
+      const data = await res.json() as any;
+      expect(data.id).toBe('event-123');
+      expect(data.event_type).toBe('execution_started');
+      expect(logRunEvent).toHaveBeenCalledWith('run-123', 'execution_started', 'Execution started');
+    });
+
+    it('validates event_type and message are present', async () => {
+      const res = await runsRouter.request('/run-123/events', {
+        method: 'POST',
+        body: JSON.stringify({
+          // missing fields
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(400);
+      const data = await res.json() as any;
+      expect(data.error).toBeDefined();
+      expect(data.error.code).toBe('INVALID_EVENT');
+    });
+  });
+
+  describe('POST /:id/steps', () => {
+    it('creates a run step', async () => {
+      const mockStep = {
+        id: 'step-123',
+        run_id: 'run-123',
+        phase_code: 'data_loading',
+        status: 'pending' as const,
+        created_at: new Date(),
+        started_at: null,
+        finished_at: null,
+        duration_ms: null,
+      };
+
+      (createRunStep as any).mockResolvedValueOnce(mockStep);
+
+      const res = await runsRouter.request('/run-123/steps', {
+        method: 'POST',
+        body: JSON.stringify({
+          phase_code: 'data_loading',
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(201);
+      const data = await res.json() as any;
+      expect(data.id).toBe('step-123');
+      expect(data.status).toBe('pending');
+      expect(createRunStep).toHaveBeenCalledWith('run-123', 'data_loading');
+    });
+
+    it('validates phase_code is present', async () => {
+      const res = await runsRouter.request('/run-123/steps', {
+        method: 'POST',
+        body: JSON.stringify({}),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(400);
+      const data = await res.json() as any;
+      expect(data.error.code).toBe('INVALID_STEP');
+    });
+  });
+
+  describe('PATCH /:id/steps/:stepId', () => {
+    it('updates run step status', async () => {
+      const mockStep = {
+        id: 'step-123',
+        run_id: 'run-123',
+        phase_code: 'data_loading',
+        status: 'running' as const,
+        created_at: new Date(),
+        started_at: new Date(),
+        finished_at: null,
+        duration_ms: null,
+      };
+
+      (updateStepStatus as any).mockResolvedValueOnce(mockStep);
+
+      const res = await runsRouter.request('/run-123/steps/step-123', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: 'running',
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(200);
+      const data = await res.json() as any;
+      expect(data.status).toBe('running');
+      expect(updateStepStatus).toHaveBeenCalledWith('step-123', 'running');
+    });
+
+    it('validates status is valid', async () => {
+      const res = await runsRouter.request('/run-123/steps/step-123', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: 'invalid_status',
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(400);
+      const data = await res.json() as any;
+      expect(data.error.code).toBe('INVALID_STATUS');
     });
   });
 });

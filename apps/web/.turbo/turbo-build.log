@@ -1,0 +1,17 @@
+
+> @aramis/web@0.1.0 build C:\Perso\Data Science\MVP_3.0\apps\web
+> next build
+
+  ▲ Next.js 14.2.35
+
+   Creating an optimized production build ...
+Failed to compile.
+
+./src/app/runs/create/page.tsx
+Module not found: Can't resolve '@/components/RunForm'
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+> Build failed because of webpack errors
+ ELIFECYCLE  Command failed with exit code 1.
