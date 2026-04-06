@@ -31,6 +31,7 @@ export interface Run {
   cvStrategy: string;
   modelFamilies: string[];
   status: RunStatus;
+  best_score?: number | null;
   createdAt: Date;
   updatedAt: Date;
 }

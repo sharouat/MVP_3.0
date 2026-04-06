@@ -24,10 +24,17 @@ vi.mock('../services/run-step-service', () => ({
   logRunEvent: vi.fn(),
 }));
 
+vi.mock('../services/results-service', () => ({
+  getArtifacts: vi.fn(),
+  getArtifactsByType: vi.fn(),
+  registerArtifact: vi.fn(),
+}));
+
 import runsRouter from './runs';
 import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
 import { enqueueRun } from '../services/queue-service';
 import { createRunStep, updateStepStatus, logRunEvent } from '../services/run-step-service';
+import { getArtifacts, getArtifactsByType, registerArtifact } from '../services/results-service';
 
 describe('Run Routes', () => {
   beforeEach(() => {
@@ -354,6 +361,163 @@ describe('Run Routes', () => {
       expect(res.status).toBe(400);
       const data = await res.json() as any;
       expect(data.error.code).toBe('INVALID_STATUS');
+    });
+  });
+
+  describe('GET /:id/results', () => {
+    it('retrieves run results with artifacts', async () => {
+      const mockRun = {
+        id: 'run-123',
+        projectId: 'proj-123',
+        trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+        testDatasetId: '550e8400-e29b-41d4-a716-446655440001',
+        targetColumn: 'churn',
+        taskType: 'classification' as const,
+        metric: 'auc',
+        cvStrategy: 'stratified_kfold',
+        modelFamilies: ['logistic_regression'],
+        status: RunStatus.COMPLETED,
+        best_score: 0.95,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const mockArtifacts = [
+        {
+          id: 'art-1',
+          run_id: 'run-123',
+          artefact_type: 'report',
+          storage_key: 's3://bucket/run-123/report.html',
+          content_type: 'text/html',
+          size_bytes: 50000,
+          created_at: new Date(),
+          source_phase: 'phase3',
+        },
+      ];
+
+      (getRun as any).mockResolvedValueOnce(mockRun);
+      (getArtifacts as any).mockResolvedValueOnce(mockArtifacts);
+
+      const res = await runsRouter.request('/run-123/results', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const data = await res.json() as any;
+      expect(data.id).toBe('run-123');
+      expect(data.best_score).toBe(0.95);
+      expect(data.artifacts.length).toBe(1);
+      expect(data.artifacts[0].type).toBe('report');
+    });
+
+    it('returns 404 for non-existent run', async () => {
+      (getRun as any).mockResolvedValueOnce(null);
+
+      const res = await runsRouter.request('/run-nonexistent/results', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(404);
+      const data = await res.json() as any;
+      expect(data.error.code).toBe('RUN_NOT_FOUND');
+    });
+  });
+
+  describe('GET /:id/artifacts/:type', () => {
+    it('retrieves artifacts of specific type', async () => {
+      const mockRun = {
+        id: 'run-123',
+        projectId: 'proj-123',
+        trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+        testDatasetId: '550e8400-e29b-41d4-a716-446655440001',
+        targetColumn: 'churn',
+        taskType: 'classification' as const,
+        metric: 'auc',
+        cvStrategy: 'stratified_kfold',
+        modelFamilies: ['logistic_regression'],
+        status: RunStatus.COMPLETED,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const mockArtifacts = [
+        {
+          id: 'art-1',
+          run_id: 'run-123',
+          artefact_type: 'log',
+          storage_key: 's3://bucket/run-123/log.txt',
+          content_type: 'text/plain',
+          size_bytes: 10000,
+          created_at: new Date(),
+        },
+      ];
+
+      (getRun as any).mockResolvedValueOnce(mockRun);
+      (getArtifactsByType as any).mockResolvedValueOnce(mockArtifacts);
+
+      const res = await runsRouter.request('/run-123/artifacts/log', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const data = await res.json() as any;
+      expect(data.type).toBe('log');
+      expect(data.artifacts.length).toBe(1);
+      expect((getArtifactsByType as any)).toHaveBeenCalledWith('run-123', 'log');
+    });
+  });
+
+  describe('POST /:id/artifacts - Register artifact', () => {
+    it('registers an artifact', async () => {
+      const mockArtifact = {
+        id: 'art-123',
+        run_id: 'run-123',
+        artefact_type: 'report',
+        storage_key: 's3://bucket/run-123/report.html',
+        content_type: 'text/html',
+        size_bytes: 50000,
+        created_at: new Date(),
+        source_phase: 'phase3',
+      };
+
+      (registerArtifact as any).mockResolvedValueOnce(mockArtifact);
+
+      const res = await runsRouter.request('/run-123/artifacts', {
+        method: 'POST',
+        body: JSON.stringify({
+          artifact_type: 'report',
+          storage_key: 's3://bucket/run-123/report.html',
+          content_type: 'text/html',
+          size_bytes: 50000,
+          source_phase: 'phase3',
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(201);
+      const data = await res.json() as any;
+      expect(data.id).toBe('art-123');
+      expect(data.artifact_type).toBe('report');
+      expect((registerArtifact as any)).toHaveBeenCalled();
+    });
+
+    it('validates required fields', async () => {
+      const res = await runsRouter.request('/run-123/artifacts', {
+        method: 'POST',
+        body: JSON.stringify({
+          artifact_type: 'report',
+          // missing other fields
+        }),
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      expect(res.status).toBe(400);
+      const data = await res.json() as any;
+      expect(data.error.code).toBe('INVALID_ARTIFACT');
     });
   });
 });

@@ -85,3 +85,35 @@ export async function updateRunStep(
     throw new Error(`Failed to update run step: ${response.status} ${response.statusText}`);
   }
 }
+
+/**
+ * Register an artifact for a run
+ */
+export async function registerArtifact(
+  apiBaseUrl: string,
+  runId: string,
+  artifactType: string,
+  storageKey: string,
+  contentType: string,
+  sizeBytes: number,
+  sourcePhase?: string
+): Promise<void> {
+  const response = await fetch(`${apiBaseUrl}/runs/${runId}/artifacts`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      artifact_type: artifactType,
+      storage_key: storageKey,
+      content_type: contentType,
+      size_bytes: sizeBytes,
+      source_phase: sourcePhase,
+    }),
+  });
+
+  if (!response.ok) {
+    console.error(`Failed to register artifact: ${response.status} ${response.statusText}`);
+    // Don't throw - artifact registration failures shouldn't block execution
+  }
+}

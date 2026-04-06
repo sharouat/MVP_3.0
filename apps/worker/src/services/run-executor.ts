@@ -4,12 +4,13 @@
  */
 
 import { execFile } from 'child_process';
-import { mkdir, writeFile, rm } from 'fs/promises';
+import { mkdir, writeFile, rm, stat } from 'fs/promises';
 import { join, resolve } from 'path';
 import { promisify } from 'util';
 import { getWorkerEnv } from '@aramis/config';
 import { generateConfig, Run } from './config-generator';
-import { logRunEvent } from '../services/api-client';
+import { logRunEvent, registerArtifact } from '../services/api-client';
+import { parseAramixOutput } from './output-parser';
 
 const execFileAsync = promisify(execFile);
 
@@ -124,6 +125,10 @@ export async function executeRun(runId: string): Promise<ExecutionResult> {
 
     const output = await executeAramis(env.ARAMIS_BINARY_PATH, configPath);
 
+    // Parse output and extract metrics
+    const parsedOutput = parseAramixOutput(output);
+    console.log(`Parsed ARAMIS output: best_score=${parsedOutput.best_score}, duration=${parsedOutput.total_duration_ms}ms`);
+
     // Parse and log output
     if (output) {
       const lines = output.split('\n');
@@ -136,6 +141,27 @@ export async function executeRun(runId: string): Promise<ExecutionResult> {
 
     const duration = Date.now() - startTime;
     await logRunEvent(apiBaseUrl, runId, 'execution_completed', `ARAMIS execution completed in ${duration}ms`);
+
+    // Upload artifacts
+    console.log(`Registering ${parsedOutput.artifacts.length} artifacts...`);
+    for (const artifact of parsedOutput.artifacts) {
+      const artifactPath = join(outputDir, artifact.path);
+      try {
+        const stats = await stat(artifactPath);
+        await registerArtifact(
+          apiBaseUrl,
+          runId,
+          artifact.type,
+          artifactPath,
+          artifact.contentType,
+          stats.size
+        );
+        console.log(`Registered artifact: ${artifact.type} (${stats.size} bytes)`);
+      } catch (err) {
+        console.warn(`Failed to register artifact ${artifact.type}:`, err);
+        // Continue with other artifacts
+      }
+    }
 
     // Cleanup
     await rm(workDir, { recursive: true, force: true });

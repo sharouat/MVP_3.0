@@ -13,6 +13,7 @@ import { validateRunParameters } from '../domain/parameter-validation';
 import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
 import { enqueueRun } from '../services/queue-service';
 import { createRunStep, updateStepStatus, logRunEvent } from '../services/run-step-service';
+import { getArtifacts, getArtifactsByType, registerArtifact } from '../services/results-service';
 import { RunStatus } from '@aramis/shared';
 
 const runsRouter = new Hono();
@@ -339,6 +340,181 @@ runsRouter.patch('/:id/steps/:stepId', async (c) => {
           type: 'internal_server_error',
           code: 'STEP_UPDATE_FAILED',
           message: 'Failed to update run step',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// GET /:id/results - Get run results and metrics
+runsRouter.get('/:id/results', async (c) => {
+  try {
+    const runId = c.req.param('id');
+
+    const run = await getRun(runId);
+    if (!run) {
+      return c.json(
+        {
+          error: {
+            type: 'not_found',
+            code: 'RUN_NOT_FOUND',
+            message: `Run not found: ${runId}`,
+            timestamp: new Date().toISOString(),
+          },
+        },
+        404
+      );
+    }
+
+    const artifacts = await getArtifacts(runId);
+
+    return c.json(
+      {
+        id: run.id,
+        status: run.status,
+        best_score: run.best_score || null,
+        created_at: run.createdAt.toISOString(),
+        started_at: run.createdAt.toISOString(), // Will update when we track timing
+        completed_at: run.updatedAt.toISOString(),
+        artifacts: artifacts.map((a) => ({
+          id: a.id,
+          type: a.artefact_type,
+          storage_key: a.storage_key,
+          content_type: a.content_type,
+          size_bytes: a.size_bytes,
+          created_at: a.created_at.toISOString(),
+          source_phase: a.source_phase,
+        })),
+      },
+      200
+    );
+  } catch (error) {
+    console.error('Error fetching results:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'RESULTS_FETCH_FAILED',
+          message: 'Failed to fetch results',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// GET /:id/artifacts/:type - Get artifacts of specific type
+runsRouter.get('/:id/artifacts/:type', async (c) => {
+  try {
+    const runId = c.req.param('id');
+    const artifactType = c.req.param('type');
+
+    const run = await getRun(runId);
+    if (!run) {
+      return c.json(
+        {
+          error: {
+            type: 'not_found',
+            code: 'RUN_NOT_FOUND',
+            message: `Run not found: ${runId}`,
+            timestamp: new Date().toISOString(),
+          },
+        },
+        404
+      );
+    }
+
+    const artifacts = await getArtifactsByType(runId, artifactType);
+
+    return c.json(
+      {
+        type: artifactType,
+        artifacts: artifacts.map((a) => ({
+          id: a.id,
+          storage_key: a.storage_key,
+          content_type: a.content_type,
+          size_bytes: a.size_bytes,
+          created_at: a.created_at.toISOString(),
+          source_phase: a.source_phase,
+        })),
+      },
+      200
+    );
+  } catch (error) {
+    console.error('Error fetching artifacts:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'ARTIFACTS_FETCH_FAILED',
+          message: 'Failed to fetch artifacts',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// POST /:id/artifacts - Register an artifact
+runsRouter.post('/:id/artifacts', async (c) => {
+  try {
+    const runId = c.req.param('id');
+    const body = await c.req.json();
+
+    const artifactType = (body as any).artifact_type;
+    const storageKey = (body as any).storage_key;
+    const contentType = (body as any).content_type;
+    const sizeBytes = (body as any).size_bytes;
+    const sourcePhase = (body as any).source_phase;
+
+    if (!artifactType || !storageKey || !contentType || !sizeBytes) {
+      return c.json(
+        {
+          error: {
+            type: 'validation_error',
+            code: 'INVALID_ARTIFACT',
+            message: 'Missing required artifact fields',
+            timestamp: new Date().toISOString(),
+          },
+        },
+        400
+      );
+    }
+
+    const artifact = await registerArtifact(
+      runId,
+      artifactType,
+      storageKey,
+      contentType,
+      sizeBytes,
+      sourcePhase
+    );
+
+    return c.json(
+      {
+        id: artifact.id,
+        run_id: artifact.run_id,
+        artifact_type: artifact.artefact_type,
+        storage_key: artifact.storage_key,
+        content_type: artifact.content_type,
+        size_bytes: artifact.size_bytes,
+        created_at: artifact.created_at.toISOString(),
+        source_phase: artifact.source_phase,
+      },
+      201
+    );
+  } catch (error) {
+    console.error('Error registering artifact:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'ARTIFACT_REGISTRATION_FAILED',
+          message: 'Failed to register artifact',
           timestamp: new Date().toISOString(),
         },
       },
