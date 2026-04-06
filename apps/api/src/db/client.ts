@@ -1,27 +1,80 @@
 /**
  * Database Client
- * PostgreSQL connection for ARAMIS API
- * Uses pg library for production, supports mock in tests via vitest
+ * PostgreSQL connection pool using pg library
  */
 
+import { Pool, PoolClient } from 'pg';
 import { getApiEnv } from '@aramis/config';
 
-// Placeholder - will be replaced with real pg client in production
-// For now, this is a stub that allows tests to mock it
+let pool: Pool | null = null;
+
 export const db = {
+  /**
+   * Execute a parameterized SQL query
+   */
   query: async (sql: string, params?: any[]) => {
-    throw new Error('Database client not implemented yet. Use mocks in tests.');
+    if (!pool) {
+      throw new Error('Database not initialized. Call initDatabase() first.');
+    }
+    return pool.query(sql, params);
   },
-  transaction: async (fn: () => Promise<any>) => {
-    throw new Error('Database client not implemented yet. Use mocks in tests.');
+
+  /**
+   * Execute a transaction with automatic rollback on error
+   */
+  transaction: async <T>(
+    fn: (client: PoolClient) => Promise<T>
+  ): Promise<T> => {
+    if (!pool) {
+      throw new Error('Database not initialized. Call initDatabase() first.');
+    }
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 };
 
 /**
- * Initialize database connection (to be called on server startup)
+ * Initialize database connection pool
  */
 export async function initDatabase() {
   const env = getApiEnv();
-  console.log('Database URL configured:', env.DATABASE_URL.substring(0, 20) + '...');
-  // TODO: Implement actual database connection
+
+  pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    // Pool settings for production stability
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 2000,
+  });
+
+  // Test the connection
+  const client = await pool.connect();
+  try {
+    await client.query('SELECT NOW()');
+    console.log('✓ Database connection established');
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Close database connection pool
+ */
+export async function closeDatabase() {
+  if (pool) {
+    await pool.end();
+    pool = null;
+    console.log('Database connection closed');
+  }
 }
