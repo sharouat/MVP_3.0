@@ -14,8 +14,13 @@ vi.mock('../services/run-service', () => ({
   updateRunStatus: vi.fn(),
 }));
 
+vi.mock('../services/queue-service', () => ({
+  enqueueRun: vi.fn(),
+}));
+
 import runsRouter from './runs';
-import { createRun, getRun, listRuns } from '../services/run-service';
+import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
+import { enqueueRun } from '../services/queue-service';
 
 describe('Run Routes', () => {
   beforeEach(() => {
@@ -23,8 +28,8 @@ describe('Run Routes', () => {
   });
 
   describe('POST /create', () => {
-    it('accepts valid run creation request', async () => {
-      const mockRun = {
+    it('accepts valid run creation request and enqueues it', async () => {
+      const mockCreatedRun = {
         id: 'run-123',
         projectId: 'proj-123',
         trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
@@ -40,7 +45,14 @@ describe('Run Routes', () => {
         updatedAt: new Date(),
       };
 
-      (createRun as any).mockResolvedValueOnce(mockRun);
+      const mockQueuedRun = {
+        ...mockCreatedRun,
+        status: RunStatus.QUEUED,
+      };
+
+      (createRun as any).mockResolvedValueOnce(mockCreatedRun);
+      (updateRunStatus as any).mockResolvedValueOnce(mockQueuedRun);
+      (enqueueRun as any).mockResolvedValueOnce({ id: 'job-123' });
 
       const res = await runsRouter.request('/create', {
         method: 'POST',
@@ -61,7 +73,9 @@ describe('Run Routes', () => {
       expect(res.status).toBe(201);
       const data = await res.json() as any;
       expect(data.id).toBe('run-123');
-      expect(data.status).toBe('CREATED');
+      expect(data.status).toBe('QUEUED');
+      expect(updateRunStatus).toHaveBeenCalledWith('run-123', RunStatus.QUEUED);
+      expect(enqueueRun).toHaveBeenCalledWith('run-123');
     });
 
     it('validates all required fields', async () => {

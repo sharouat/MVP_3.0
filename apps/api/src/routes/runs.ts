@@ -7,7 +7,8 @@
 
 import { Hono } from 'hono';
 import { validateRunParameters } from '../domain/parameter-validation';
-import { createRun, getRun, listRuns } from '../services/run-service';
+import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
+import { enqueueRun } from '../services/queue-service';
 import { RunStatus } from '@aramis/shared';
 
 const runsRouter = new Hono();
@@ -49,21 +50,25 @@ runsRouter.post('/create', async (c) => {
       modelFamilies: (data as any).model_families,
     });
 
+    // Transition to QUEUED and enqueue the job
+    const queuedRun = await updateRunStatus(run.id, RunStatus.QUEUED);
+    await enqueueRun(run.id);
+
     return c.json(
       {
-        id: run.id,
-        projectId: run.projectId,
-        trainDatasetId: run.trainDatasetId,
-        testDatasetId: run.testDatasetId,
-        targetColumn: run.targetColumn,
-        idColumn: run.idColumn,
-        taskType: run.taskType,
-        metric: run.metric,
-        cvStrategy: run.cvStrategy,
-        modelFamilies: run.modelFamilies,
-        status: run.status,
-        createdAt: run.createdAt.toISOString(),
-        updatedAt: run.updatedAt.toISOString(),
+        id: queuedRun.id,
+        projectId: queuedRun.projectId,
+        trainDatasetId: queuedRun.trainDatasetId,
+        testDatasetId: queuedRun.testDatasetId,
+        targetColumn: queuedRun.targetColumn,
+        idColumn: queuedRun.idColumn,
+        taskType: queuedRun.taskType,
+        metric: queuedRun.metric,
+        cvStrategy: queuedRun.cvStrategy,
+        modelFamilies: queuedRun.modelFamilies,
+        status: queuedRun.status,
+        createdAt: queuedRun.createdAt.toISOString(),
+        updatedAt: queuedRun.updatedAt.toISOString(),
       },
       201
     );
