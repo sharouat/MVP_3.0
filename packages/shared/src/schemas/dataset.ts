@@ -28,6 +28,7 @@ export const DatasetSchema_ResponseSchema = z.object({
   storage_key: z.string(),
   row_count_estimate: z.number().int().positive(),
   column_count_estimate: z.number().int().positive(),
+  is_demo: z.boolean().default(false),
   schema_json: DatasetSchemaSchema,
   created_at: z.string().datetime(),
 });

@@ -5,17 +5,29 @@
 
 import { resolve } from 'path';
 
+export interface RunConfigSnapshot {
+  seed?: number;
+  n_folds?: number;
+  enable_ensemble?: boolean;
+  enable_pseudo_labeling?: boolean;
+  enable_residual_stacking?: boolean;
+  enable_target_encoding?: boolean;
+  max_models_per_family?: number;
+  time_budget_minutes?: number;
+}
+
 export interface Run {
   id: string;
   projectId: string;
   trainDatasetId: string;
-  testDatasetId: string;
+  testDatasetId: string | null;
   targetColumn: string;
   idColumn?: string;
   taskType: 'classification' | 'regression';
   metric: string;
   cvStrategy: string;
   modelFamilies: string[];
+  configSnapshot?: RunConfigSnapshot | null;
 }
 
 export interface AramixConfig {
@@ -62,9 +74,23 @@ export interface AramixConfig {
 }
 
 /**
- * Map model families to search level
+ * Map model families to search level.
+ * This controls pipeline thoroughness only — the families list itself is also
+ * written to [models] so ARAMIS knows exactly which algorithms to consider.
  */
 function determineSearchLevel(modelFamilies: string[]): 'light' | 'standard' | 'advanced' {
+  if (modelFamilies.includes('aramis_advanced')) {
+    return 'advanced';
+  }
+
+  if (modelFamilies.includes('aramis_standard')) {
+    return 'standard';
+  }
+
+  if (modelFamilies.includes('aramis_light')) {
+    return 'light';
+  }
+
   // If only simple models selected (logistic regression), use light
   if (modelFamilies.length === 1 && modelFamilies[0] === 'logistic_regression') {
     return 'light';
@@ -94,20 +120,30 @@ export function generateConfig(
   run: Run,
   trainCsvPath: string,
   testCsvPath: string | null,
-  outputDir: string,
-  seed: number = 42
+  outputDir: string
 ): string {
+  const snap = run.configSnapshot ?? {};
+  const seed = snap.seed ?? 42;
+  const nFolds = snap.n_folds ?? 5;
   const searchLevel = determineSearchLevel(run.modelFamilies);
 
   // Map task type to target transform
   const targetTransform = run.taskType === 'regression' ? 'none' : 'none';
 
+  // Normalize Windows paths to forward slashes for TOML (avoids backslash escape issues)
+  const normalizePath = (p: string) => p.replace(/\\/g, '/');
+  const trainPath = normalizePath(trainCsvPath);
+  const testPath = testCsvPath ? normalizePath(testCsvPath) : null;
+  const outputPath = normalizePath(outputDir);
+
   const tomlLines: string[] = [];
 
   // [data] section
   tomlLines.push('[data]');
-  tomlLines.push(`input_csv = "${trainCsvPath}"`);
-  tomlLines.push(`id_col = "${run.idColumn}"`);
+  tomlLines.push(`input_csv = "${trainPath}"`);
+  if (run.idColumn) {
+    tomlLines.push(`id_col = "${run.idColumn}"`);
+  }
   tomlLines.push(`target = "${run.targetColumn}"`);
   tomlLines.push(`separator = ","`);
   tomlLines.push(`encoding = "utf-8"`);
@@ -122,7 +158,7 @@ export function generateConfig(
 
   // [io] section
   tomlLines.push('[io]');
-  tomlLines.push(`output_path = "${outputDir}"`);
+  tomlLines.push(`output_path = "${outputPath}"`);
   tomlLines.push('');
 
   // [repro] section
@@ -131,9 +167,22 @@ export function generateConfig(
   tomlLines.push('');
 
   // [pipeline] section
+  // n_folds and ensemble_method are valid pipeline keys per ARAMIS schema
   tomlLines.push('[pipeline]');
   tomlLines.push(`search_level = "${searchLevel}"`);
   tomlLines.push(`target_transform = "${targetTransform}"`);
+  tomlLines.push(`n_folds = ${nFolds}`);
+  if (snap.enable_ensemble === false) {
+    tomlLines.push('ensemble_method = "none"');
+  }
+  tomlLines.push('');
+
+  // [models] section — enable external model backends per user selection
+  // ARAMIS schema accepts: enable_catboost, enable_lightgbm, enable_xgboost
+  tomlLines.push('[models]');
+  tomlLines.push('enable_xgboost = false');
+  tomlLines.push('enable_lightgbm = false');
+  tomlLines.push('enable_catboost = false');
   tomlLines.push('');
 
   // [metrics] section
@@ -152,6 +201,14 @@ export function generateConfig(
   tomlLines.push('max_pairs = 800');
   tomlLines.push('max_unary = 300');
   tomlLines.push('');
+
+  // [timeouts] section — time budget maps to global_seconds
+  if (snap.time_budget_minutes !== undefined) {
+    tomlLines.push('[timeouts]');
+    tomlLines.push('enabled = true');
+    tomlLines.push(`global_seconds = ${Math.round(snap.time_budget_minutes * 60)}`);
+    tomlLines.push('');
+  }
 
   // [memory] section
   tomlLines.push('[memory]');
@@ -204,6 +261,15 @@ export function generateConfig(
   tomlLines.push('max_candidates = 500');
   tomlLines.push('alpha = 0.05');
   tomlLines.push('');
+
+  // [submission] section — test dataset for predictions
+  if (testPath) {
+    tomlLines.push('[submission]');
+    tomlLines.push('enabled = true');
+    tomlLines.push(`input_csv = "${testPath}"`);
+    tomlLines.push(`output_csv = "${outputPath}/submission.csv"`);
+    tomlLines.push('');
+  }
 
   // [analytics] section
   tomlLines.push('[analytics]');

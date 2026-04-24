@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS | Create Run Wizard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary": "#4edea3",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#233143",
+                        "surface-variant": "#33343b",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "secondary-container": "#39485a",
+                        "surface-dim": "#111319",
+                        "on-primary-container": "#f4f2ff",
+                        "on-primary-fixed": "#001159",
+                        "on-background": "#e2e2eb",
+                        "error-container": "#93000a",
+                        "inverse-on-surface": "#2e3037",
+                        "outline": "#8e8fa1",
+                        "primary": "#bac3ff",
+                        "secondary": "#b9c8de",
+                        "primary-container": "#4361ee",
+                        "surface-container": "#1e1f26",
+                        "inverse-surface": "#e2e2eb",
+                        "secondary-fixed": "#d4e4fa",
+                        "outline-variant": "#444655",
+                        "on-surface-variant": "#c4c5d7",
+                        "surface-tint": "#bac3ff",
+                        "surface": "#111319",
+                        "on-tertiary-container": "#ccffe2",
+                        "surface-container-low": "#191b22",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container-highest": "#33343b",
+                        "surface-container-lowest": "#0c0e14",
+                        "on-tertiary": "#003824",
+                        "background": "#111319",
+                        "tertiary-container": "#007f57",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "on-primary": "#00218d",
+                        "on-secondary-container": "#a7b6cc",
+                        "inverse-primary": "#2e4edc",
+                        "primary-fixed-dim": "#bac3ff",
+                        "surface-bright": "#373940",
+                        "primary-fixed": "#dee1ff",
+                        "surface-container-high": "#282a30",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-surface": "#e2e2eb",
+                        "on-secondary-fixed": "#0d1c2d"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(51, 52, 59, 0.4);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-white overflow-hidden">
+<!-- Top Navigation Anchor -->
+<nav class="bg-[#111319]/80 backdrop-blur-xl text-slate-100 font-['Manrope'] tracking-tight docked full-width top-0 z-50 flex justify-between items-center w-full px-8 h-16 fixed">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-slate-100">ARAMIS</span>
+<div class="hidden md:flex items-center gap-6 text-sm">
+<a class="text-[#4361ee] border-b-2 border-[#4361ee] pb-1" href="#">Runs</a>
+<a class="text-slate-400 hover:text-slate-200 transition-colors" href="#">Datasets</a>
+<a class="text-slate-400 hover:text-slate-200 transition-colors" href="#">Models</a>
+<a class="text-slate-400 hover:text-slate-200 transition-colors" href="#">Deployments</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-400 hover:bg-white/5 p-2 rounded-lg transition-all cursor-pointer" data-icon="sensors">sensors</span>
+<span class="material-symbols-outlined text-slate-400 hover:bg-white/5 p-2 rounded-lg transition-all cursor-pointer" data-icon="notifications">notifications</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="professional portrait of a data scientist in a dark modern studio setting with blue ambient lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJ6IiDEAH5UJeZLccRXWAEuQ5PUxQs3XIk8PElAlVfi1BaeNb6dZO6ABGR5sT19TlhNkD5h4_GroHx5_7Zo_v19ZCcG5_qbclUQcTPNJ0pbdsxtv1JpHTx6YXDRZw9cvKvlJBtl8ITxuC7lYjqTLfQ2n_rkiZb63zc0htoSu4d1OpBgwJ6tXzCjWK3FY9MI8JI_Yw_R-M-jtcDrKYzkv_EwWPdWvz1A7r-tzDKVDuN8c0FHLBrFekA7bNAEVyFWwJ37QRKLVgYxv4z"/>
+</div>
+</div>
+</nav>
+<div class="flex h-screen pt-16">
+<!-- Side Navigation Anchor (Suppressed for focused wizard flow but structure remains for layout consistency) -->
+<aside class="hidden lg:flex flex-col h-full w-64 bg-[#191b22] font-['Manrope'] font-medium py-6 fixed left-0 border-r border-outline-variant/10">
+<div class="px-6 mb-8">
+<h2 class="text-lg font-black text-slate-50 tracking-tighter">ARAMIS</h2>
+<span class="text-[10px] text-slate-500 uppercase tracking-widest">v2.4.0-pro</span>
+</div>
+<!-- Wizard Stepper (Contextual Side Nav Replacement) -->
+<div class="flex flex-col gap-6 px-4">
+<div class="flex items-start gap-4 p-3 opacity-40">
+<div class="w-6 h-6 rounded-full border border-outline flex items-center justify-center text-xs">1</div>
+<div>
+<p class="text-sm font-semibold">Select Data</p>
+<p class="text-[10px] text-on-surface-variant">Training Source</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-3 bg-[#282a30] text-[#4361ee] rounded-lg">
+<div class="w-6 h-6 rounded-full bg-primary-container text-white flex items-center justify-center text-xs">2</div>
+<div>
+<p class="text-sm font-bold">Configure</p>
+<p class="text-[10px] text-primary/60">Optimization Goals</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-3 opacity-40">
+<div class="w-6 h-6 rounded-full border border-outline flex items-center justify-center text-xs">3</div>
+<div>
+<p class="text-sm font-semibold">Training</p>
+<p class="text-[10px] text-on-surface-variant">Model Families</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-3 opacity-40">
+<div class="w-6 h-6 rounded-full border border-outline flex items-center justify-center text-xs">4</div>
+<div>
+<p class="text-sm font-semibold">Review</p>
+<p class="text-[10px] text-on-surface-variant">Final Validation</p>
+</div>
+</div>
+</div>
+<div class="mt-auto px-4">
+<button class="w-full py-2.5 bg-[#282a30] text-slate-400 text-xs rounded-lg flex items-center justify-center gap-2 hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="help">help</span>
+                    Support Center
+                </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-0 lg:ml-64 flex overflow-hidden">
+<!-- Central Config Panel -->
+<div class="flex-1 overflow-y-auto px-12 py-12">
+<header class="mb-12">
+<h1 class="text-4xl font-extrabold font-headline tracking-tighter mb-2">Configure Run</h1>
+<p class="text-on-surface-variant max-w-xl">Define your target outcome and optimization parameters. ARAMIS will suggest the best metric based on your data distribution.</p>
+</header>
+<div class="space-y-12 max-w-4xl">
+<!-- Target Column Section -->
+<section>
+<label class="block text-sm font-bold tracking-wider text-primary mb-4 uppercase">Target Column</label>
+<div class="relative group">
+<select class="w-full bg-surface-container-low border-none rounded-xl py-4 px-6 text-on-surface appearance-none focus:ring-2 focus:ring-primary-container transition-all cursor-pointer">
+<option>churn_risk_score</option>
+<option>customer_lifetime_value</option>
+<option>purchase_probability</option>
+<option>support_ticket_volume</option>
+</select>
+<span class="material-symbols-outlined absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+<div class="mt-3 flex items-center gap-2 text-xs text-tertiary">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+                            Categorical detected (Classification Task)
+                        </div>
+</section>
+<!-- Primary Metric Section -->
+<section>
+<label class="block text-sm font-bold tracking-wider text-primary mb-4 uppercase">Primary Optimization Metric</label>
+<div class="flex flex-wrap gap-3">
+<button class="px-5 py-2.5 rounded-full bg-primary-container text-on-primary-container font-semibold text-sm transition-all border border-transparent shadow-lg shadow-primary-container/20">F1 Score (Weighted)</button>
+<button class="px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-medium text-sm transition-all">Accuracy</button>
+<button class="px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-medium text-sm transition-all">Precision</button>
+<button class="px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-medium text-sm transition-all">Recall</button>
+<button class="px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-medium text-sm transition-all">Log Loss</button>
+<button class="px-5 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-medium text-sm transition-all">AUC ROC</button>
+</div>
+</section>
+<!-- Validation Strategy Section -->
+<section>
+<label class="block text-sm font-bold tracking-wider text-primary mb-4 uppercase">Cross-Validation Strategy</label>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Option 1 -->
+<div class="p-5 rounded-xl bg-surface-container-high border-2 border-primary-container flex gap-4 cursor-pointer relative group overflow-hidden">
+<div class="absolute inset-0 bg-primary-container/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="layers">layers</span>
+</div>
+<div class="relative z-10">
+<h4 class="font-bold mb-1">Stratified K-fold</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Preserves the percentage of samples for each class in every fold. Ideal for imbalanced data.</p>
+</div>
+<div class="absolute top-4 right-4">
+<div class="w-4 h-4 rounded-full border-4 border-primary-container bg-surface"></div>
+</div>
+</div>
+<!-- Option 2 -->
+<div class="p-5 rounded-xl bg-surface-container-low border-2 border-transparent hover:border-outline-variant/30 flex gap-4 cursor-pointer relative group transition-all">
+<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="shuffle">shuffle</span>
+</div>
+<div>
+<h4 class="font-bold mb-1">Random Split</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Simple shuffle and split. Best for massive datasets where K-fold is computationally expensive.</p>
+</div>
+</div>
+<!-- Option 3 -->
+<div class="p-5 rounded-xl bg-surface-container-low border-2 border-transparent hover:border-outline-variant/30 flex gap-4 cursor-pointer relative group transition-all">
+<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+</div>
+<div>
+<h4 class="font-bold mb-1">Time Series Split</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Respects temporal order. Essential for stock, weather, or log-based forecasting.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Action Footer -->
+<div class="mt-16 flex items-center gap-6">
+<button class="px-8 py-4 bg-primary-container text-white rounded-xl font-bold text-lg hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary-container/30">
+                        Continue to Training
+                    </button>
+<button class="px-8 py-4 text-on-surface-variant font-semibold hover:text-on-surface transition-colors">
+                        Back to Data Selection
+                    </button>
+</div>
+</div>
+<!-- Run Summary Sidebar -->
+<aside class="w-96 bg-surface-container-low h-full flex flex-col border-l border-outline-variant/10 sticky top-0 overflow-y-auto">
+<div class="p-8">
+<h3 class="text-xs font-black tracking-[0.2em] text-outline uppercase mb-8">Run Summary</h3>
+<!-- Dataset Stats Bento -->
+<div class="space-y-6">
+<div class="bg-surface-container rounded-xl p-4">
+<p class="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Active Dataset</p>
+<p class="font-bold text-sm truncate">customer_behavior_analytics_v4.parquet</p>
+<div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-outline-variant/10">
+<div>
+<p class="text-[10px] text-on-surface-variant">Rows</p>
+<p class="font-mono text-lg font-bold">1,420,900</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant">Columns</p>
+<p class="font-mono text-lg font-bold">84</p>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-sm font-bold px-2">Configuration Details</h4>
+<div class="space-y-2">
+<div class="flex justify-between items-center bg-surface p-3 rounded-lg">
+<span class="text-xs text-on-surface-variant">Task</span>
+<span class="text-xs font-bold text-tertiary px-2 py-0.5 bg-tertiary/10 rounded-full">Classification</span>
+</div>
+<div class="flex justify-between items-center bg-surface p-3 rounded-lg">
+<span class="text-xs text-on-surface-variant">Target</span>
+<span class="text-xs font-mono font-bold">churn_risk</span>
+</div>
+<div class="flex justify-between items-center bg-surface p-3 rounded-lg">
+<span class="text-xs text-on-surface-variant">Metric</span>
+<span class="text-xs font-bold">F1 Score</span>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-sm font-bold px-2">Model Families</h4>
+<div class="bg-surface-container p-4 rounded-xl border border-dashed border-outline-variant/30 text-center">
+<span class="material-symbols-outlined text-outline-variant mb-2 block text-3xl" data-icon="model_training">model_training</span>
+<p class="text-xs text-on-surface-variant">Model families will be automatically selected based on your configuration in the next step.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto p-8 bg-surface-container-lowest/50">
+<div class="flex items-center gap-4 p-4 rounded-xl bg-primary-container/10 border border-primary-container/20">
+<span class="material-symbols-outlined text-primary" data-icon="auto_awesome">auto_awesome</span>
+<div class="text-[10px] leading-tight text-on-surface-variant">
+<span class="text-primary font-bold">Smart Suggest:</span>
+                            Based on your imbalanced target, <span class="text-on-surface">SMOTE Oversampling</span> will be applied by default.
+                        </div>
+</div>
+</div>
+</aside>
+</main>
+</div>
+<!-- Hidden Bottom Nav for Mobile Context -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#111319]/90 backdrop-blur-xl flex items-center justify-around px-4 z-50">
+<div class="flex flex-col items-center gap-1 text-[#4361ee]">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-[10px] font-medium">Dashboard</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined" data-icon="science">science</span>
+<span class="text-[10px] font-medium">Experiments</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined" data-icon="database">database</span>
+<span class="text-[10px] font-medium">Data</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-[10px] font-medium">Settings</span>
+</div>
+</nav>
+</body></html>

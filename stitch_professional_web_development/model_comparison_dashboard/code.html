@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Model Comparison | ARAMIS Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@300;400;600;700;800&amp;family=Roboto+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-primary": "#2e4edc",
+                        "surface-container": "#1e1f26",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-bright": "#373940",
+                        "outline": "#8e8fa1",
+                        "surface-container-lowest": "#0c0e14",
+                        "tertiary": "#4edea3",
+                        "primary-container": "#4361ee",
+                        "on-error": "#690005",
+                        "surface-dim": "#111319",
+                        "primary-fixed-dim": "#bac3ff",
+                        "surface-container-high": "#282a30",
+                        "primary-fixed": "#dee1ff",
+                        "on-secondary": "#233143",
+                        "surface-variant": "#33343b",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-background": "#e2e2eb",
+                        "on-primary": "#00218d",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "error-container": "#93000a",
+                        "primary": "#bac3ff",
+                        "on-surface": "#e2e2eb",
+                        "outline-variant": "#444655",
+                        "background": "#111319",
+                        "error": "#ffb4ab",
+                        "on-primary-container": "#f4f2ff",
+                        "tertiary-container": "#007f57",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "surface-tint": "#bac3ff",
+                        "surface": "#111319",
+                        "surface-container-highest": "#33343b",
+                        "on-tertiary-container": "#ccffe2",
+                        "on-secondary-container": "#a7b6cc",
+                        "surface-container-low": "#191b22",
+                        "secondary-fixed": "#d4e4fa",
+                        "on-primary-fixed": "#001159",
+                        "inverse-surface": "#e2e2eb",
+                        "on-surface-variant": "#c4c5d7",
+                        "on-tertiary": "#003824",
+                        "secondary-container": "#39485a",
+                        "on-tertiary-fixed": "#002113",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "secondary": "#b9c8de",
+                        "inverse-on-surface": "#2e3037",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-headline { font-family: 'Manrope', sans-serif; }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        .glass-panel { backdrop-filter: blur(20px); }
+        .custom-scrollbar::-webkit-scrollbar { height: 4px; width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #111319; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #33343b; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-[#111319] backdrop-blur-md bg-opacity-80 shadow-[0_40px_40px_-5px_rgba(0,0,0,0.06)] flex justify-between items-center px-8 h-16 w-full">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-bold tracking-tighter text-[#bac3ff] font-headline">ARAMIS Intelligence</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-slate-400 font-medium hover:text-slate-200 font-headline" href="#">Dashboard</a>
+<a class="text-[#bac3ff] font-semibold border-b-2 border-[#4361ee] pb-1 font-headline" href="#">Models</a>
+<a class="text-slate-400 font-medium hover:text-slate-200 font-headline" href="#">Experiments</a>
+<a class="text-slate-400 font-medium hover:text-slate-200 font-headline" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex items-center bg-surface-container-low px-3 py-1.5 rounded-full border border-outline-variant/15">
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm text-on-surface ml-2 w-48" placeholder="Search experiments..." type="text"/>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="notifications">notifications</span>
+<button class="bg-gradient-to-r from-primary to-primary-container text-on-primary px-4 py-2 rounded-xl text-sm font-semibold active:scale-95 transition-transform">Deploy Model</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="professional portrait of a tech professional in a dark studio setting with cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByWYIslktpU1ZPZOgk2DO-oFla7tvtOF_O82CpFbWoOXeiYnGK22BbgBYj5IeXk53hxZFiV6-jKG4rex-_26BdQ4CxYgPlXkeuvcQV6x-Bg9qeD4zj2867HIuAm81UBfVk8_Mc-IclsXgbRWC5E5jpztXjGme6bllaaH-hfRhmOBEvLO9Yl9K5MAfePrh51fzNgVgRNyYso4muwiraewr2hQM9Pse5zxXoHHmf7YsaHUOC-e_WO6Ot0hF5fiZ7DHjwbumBMprWacK4"/>
+</div>
+</div>
+</header>
+<!-- Sidebar (Suppressed for Comparison Screen to maximize canvas space) -->
+<main class="pt-24 pb-12 px-8 max-w-7xl mx-auto">
+<!-- Header Section -->
+<section class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+<div class="space-y-1">
+<p class="text-primary font-mono text-xs tracking-widest uppercase">Benchmarking Studio</p>
+<h1 class="text-5xl font-extrabold tracking-tight font-headline text-on-surface">Compare Models</h1>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 bg-surface-container-high hover:bg-surface-bright px-5 py-3 rounded-xl text-on-surface font-semibold transition-all">
+<span class="material-symbols-outlined" data-icon="delete_sweep">delete_sweep</span>
+                    Clear Selection
+                </button>
+<button class="flex items-center gap-2 bg-gradient-to-r from-primary to-primary-container text-on-primary px-5 py-3 rounded-xl font-bold shadow-lg shadow-primary-container/20 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    Add Model to Compare
+                </button>
+</div>
+</section>
+<!-- Selected Models Chips -->
+<section class="mb-12 overflow-x-auto custom-scrollbar pb-4 flex gap-4">
+<div class="flex-none flex items-center bg-surface-container-low border border-primary/20 pl-4 pr-2 py-2 rounded-full gap-3">
+<span class="text-primary font-semibold text-sm">XGBoost-V4-Pro</span>
+<button class="w-6 h-6 flex items-center justify-center rounded-full bg-surface-container-high hover:bg-error/20 hover:text-error transition-colors">
+<span class="material-symbols-outlined text-xs" data-icon="close">close</span>
+</button>
+</div>
+<div class="flex-none flex items-center bg-surface-container-low border border-primary/20 pl-4 pr-2 py-2 rounded-full gap-3">
+<span class="text-primary font-semibold text-sm">LightGBM-Optimized</span>
+<button class="w-6 h-6 flex items-center justify-center rounded-full bg-surface-container-high hover:bg-error/20 hover:text-error transition-colors">
+<span class="material-symbols-outlined text-xs" data-icon="close">close</span>
+</button>
+</div>
+<div class="flex-none flex items-center bg-surface-container-low border border-primary/20 pl-4 pr-2 py-2 rounded-full gap-3">
+<span class="text-primary font-semibold text-sm">NeuralNet-V2</span>
+<button class="w-6 h-6 flex items-center justify-center rounded-full bg-surface-container-high hover:bg-error/20 hover:text-error transition-colors">
+<span class="material-symbols-outlined text-xs" data-icon="close">close</span>
+</button>
+</div>
+</section>
+<!-- Bento Grid Comparison Content -->
+<div class="grid grid-cols-12 gap-8">
+<!-- Comparison Table Container -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-low rounded-xl p-8">
+<h2 class="text-xl font-bold font-headline mb-8 text-on-surface-variant/80">Metric Matrix</h2>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-separate border-spacing-y-4">
+<thead>
+<tr class="text-on-surface-variant/60 uppercase text-[10px] tracking-widest font-bold">
+<th class="pb-4 px-4">Metric Parameter</th>
+<th class="pb-4 px-4">XGBoost-V4</th>
+<th class="pb-4 px-4">LightGBM-Opt</th>
+<th class="pb-4 px-4">NeuralNet-V2</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="group hover:bg-surface-bright transition-colors">
+<td class="bg-surface-container-high/40 rounded-l-xl p-4 font-semibold">AUC-ROC</td>
+<td class="p-4 font-mono">0.942</td>
+<td class="p-4 font-mono text-tertiary">0.958 <span class="material-symbols-outlined text-xs align-middle" data-icon="stars" style="font-variation-settings: 'FILL' 1;">stars</span></td>
+<td class="bg-surface-container-high/40 rounded-r-xl p-4 font-mono">0.931</td>
+</tr>
+<tr class="group hover:bg-surface-bright transition-colors">
+<td class="bg-surface-container-high/40 rounded-l-xl p-4 font-semibold">Precision</td>
+<td class="p-4 font-mono text-tertiary">0.891 <span class="material-symbols-outlined text-xs align-middle" data-icon="stars" style="font-variation-settings: 'FILL' 1;">stars</span></td>
+<td class="p-4 font-mono">0.875</td>
+<td class="bg-surface-container-high/40 rounded-r-xl p-4 font-mono">0.884</td>
+</tr>
+<tr class="group hover:bg-surface-bright transition-colors">
+<td class="bg-surface-container-high/40 rounded-l-xl p-4 font-semibold">Recall</td>
+<td class="p-4 font-mono">0.865</td>
+<td class="p-4 font-mono">0.859</td>
+<td class="bg-surface-container-high/40 rounded-r-xl p-4 font-mono text-tertiary">0.902 <span class="material-symbols-outlined text-xs align-middle" data-icon="stars" style="font-variation-settings: 'FILL' 1;">stars</span></td>
+</tr>
+<tr class="group hover:bg-surface-bright transition-colors">
+<td class="bg-surface-container-high/40 rounded-l-xl p-4 font-semibold">F1-Score</td>
+<td class="p-4 font-mono">0.878</td>
+<td class="p-4 font-mono text-tertiary">0.867</td>
+<td class="bg-surface-container-high/40 rounded-r-xl p-4 font-mono">0.893</td>
+</tr>
+<tr class="group hover:bg-surface-bright transition-colors">
+<td class="bg-surface-container-high/40 rounded-l-xl p-4 font-semibold">Training Time</td>
+<td class="p-4 font-mono text-tertiary">14m 22s <span class="material-symbols-outlined text-xs align-middle" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span></td>
+<td class="p-4 font-mono">18m 45s</td>
+<td class="bg-surface-container-high/40 rounded-r-xl p-4 font-mono">2h 45m</td>
+</tr>
+<tr class="group hover:bg-surface-bright transition-colors">
+<td class="bg-surface-container-high/40 rounded-l-xl p-4 font-semibold">Model Size</td>
+<td class="p-4 font-mono text-tertiary">42 MB <span class="material-symbols-outlined text-xs align-middle" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span></td>
+<td class="p-4 font-mono">128 MB</td>
+<td class="bg-surface-container-high/40 rounded-r-xl p-4 font-mono">1.2 GB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mt-8 flex justify-end">
+<button class="bg-surface-container-highest px-6 py-3 rounded-xl font-semibold flex items-center gap-2 hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined" data-icon="file_download">file_download</span>
+                        Export Comparison Report
+                    </button>
+</div>
+</div>
+<!-- Visualization: ROC Curves -->
+<div class="col-span-12 lg:col-span-4 space-y-8">
+<div class="bg-surface-container-low rounded-xl p-6 h-full flex flex-col">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-lg font-bold font-headline">ROC Analysis</h2>
+<span class="material-symbols-outlined text-on-surface-variant/40" data-icon="info">info</span>
+</div>
+<div class="flex-grow relative min-h-[300px] flex items-center justify-center bg-surface-container-lowest rounded-lg border border-outline-variant/10">
+<!-- Abstract Visualization Representation -->
+<div class="absolute inset-0 p-6 flex flex-col justify-end">
+<div class="w-full h-full border-l border-b border-outline-variant/30 relative overflow-hidden">
+<!-- SVG Line Simulation -->
+<svg class="w-full h-full absolute inset-0 preserve-3d" viewbox="0 0 100 100">
+<!-- XGBoost Curve -->
+<path d="M 0 100 Q 10 10, 100 0" fill="none" opacity="0.6" stroke="#4361EE" stroke-dasharray="2" stroke-width="2"></path>
+<!-- LightGBM Curve -->
+<path d="M 0 100 Q 5 5, 100 0" fill="none" stroke="#4edea3" stroke-width="3"></path>
+<!-- NeuralNet Curve -->
+<path d="M 0 100 Q 20 20, 100 0" fill="none" opacity="0.4" stroke="#bac3ff" stroke-dasharray="1" stroke-width="2"></path>
+<!-- Ideal Path -->
+<line opacity="0.2" stroke="white" stroke-dasharray="4" stroke-width="0.5" x1="0" x2="100" y1="100" y2="0"></line>
+</svg>
+</div>
+</div>
+<div class="text-[10px] text-on-surface-variant/40 absolute bottom-2 right-4">False Positive Rate</div>
+<div class="text-[10px] text-on-surface-variant/40 absolute top-4 left-[-20px] -rotate-90">True Positive Rate</div>
+</div>
+<div class="mt-6 space-y-3">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-tertiary"></div>
+<span class="font-medium">LightGBM-Optimized</span>
+</div>
+<span class="font-mono opacity-60">AUC 0.958</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-primary-container"></div>
+<span class="font-medium">XGBoost-V4-Pro</span>
+</div>
+<span class="font-mono opacity-60">AUC 0.942</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-primary/40"></div>
+<span class="font-medium">NeuralNet-V2</span>
+</div>
+<span class="font-mono opacity-60">AUC 0.931</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Deep Dive Side-by-Side Cards -->
+<div class="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Model 1 Highlight -->
+<div class="bg-surface-container-low rounded-xl p-6 border-t-2 border-primary-container/30">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Fastest Inference</p>
+<h3 class="text-xl font-bold font-headline">XGBoost-V4-Pro</h3>
+</div>
+<div class="bg-primary-container/10 p-2 rounded-lg">
+<span class="material-symbols-outlined text-primary-container" data-icon="speed">speed</span>
+</div>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-6">Optimized for production edge devices. Lowest memory footprint in comparison group.</p>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[85%] rounded-full"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-on-surface-variant/60">
+<span>LATENCY</span>
+<span>12ms</span>
+</div>
+</div>
+<!-- Model 2 Highlight -->
+<div class="bg-surface-container-low rounded-xl p-6 border-t-2 border-tertiary/30">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Highest Accuracy</p>
+<h3 class="text-xl font-bold font-headline">LightGBM-Opt</h3>
+</div>
+<div class="bg-tertiary/10 p-2 rounded-lg">
+<span class="material-symbols-outlined text-tertiary" data-icon="insights">insights</span>
+</div>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-6">Best overall benchmark performer. Recommended for high-stakes tabular forecasting.</p>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[96%] rounded-full"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-on-surface-variant/60">
+<span>CONFIDENCE</span>
+<span>98.2%</span>
+</div>
+</div>
+<!-- Model 3 Highlight -->
+<div class="bg-surface-container-low rounded-xl p-6 border-t-2 border-outline-variant/30">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Experimental</p>
+<h3 class="text-xl font-bold font-headline">NeuralNet-V2</h3>
+</div>
+<div class="bg-outline-variant/10 p-2 rounded-lg">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="science">science</span>
+</div>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-6">Higher training cost but captures non-linear feature interactions more effectively.</p>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[70%] rounded-full"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-on-surface-variant/60">
+<span>COMPLEXITY</span>
+<span>High</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Stats / Meta -->
+<footer class="mt-12 border-t border-outline-variant/10 py-8 px-8">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex items-center gap-4 text-xs text-on-surface-variant/60">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span> System Healthy</span>
+<span>•</span>
+<span>Dataset: Financial_Fraud_V2.csv</span>
+<span>•</span>
+<span>Last Updated: 2m ago</span>
+</div>
+<div class="flex gap-6 text-sm font-medium">
+<a class="hover:text-primary transition-colors" href="#">Documentation</a>
+<a class="hover:text-primary transition-colors" href="#">API Reference</a>
+<a class="hover:text-primary transition-colors" href="#">Support</a>
+</div>
+</div>
+</footer>
+</body></html>

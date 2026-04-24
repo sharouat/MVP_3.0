@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS Intelligence | Run Configuration Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#191b22",
+                      "on-secondary-fixed": "#0d1c2d",
+                      "tertiary-fixed-dim": "#4edea3",
+                      "secondary-fixed-dim": "#b9c8de",
+                      "on-tertiary-fixed": "#002113",
+                      "on-tertiary-container": "#ccffe2",
+                      "surface-dim": "#111319",
+                      "outline-variant": "#444655",
+                      "surface-container-high": "#282a30",
+                      "primary-fixed": "#dee1ff",
+                      "on-background": "#e2e2eb",
+                      "surface-bright": "#373940",
+                      "secondary-fixed": "#d4e4fa",
+                      "on-primary-fixed-variant": "#0031c4",
+                      "primary-fixed-dim": "#bac3ff",
+                      "surface-tint": "#bac3ff",
+                      "surface-container-highest": "#33343b",
+                      "on-primary": "#00218d",
+                      "tertiary-fixed": "#6ffbbe",
+                      "on-secondary-container": "#a7b6cc",
+                      "on-tertiary-fixed-variant": "#005236",
+                      "error": "#ffb4ab",
+                      "tertiary-container": "#007f57",
+                      "on-secondary": "#233143",
+                      "inverse-surface": "#e2e2eb",
+                      "surface": "#111319",
+                      "outline": "#8e8fa1",
+                      "secondary-container": "#39485a",
+                      "on-primary-container": "#f4f2ff",
+                      "surface-variant": "#33343b",
+                      "surface-container-lowest": "#0c0e14",
+                      "on-error-container": "#ffdad6",
+                      "primary-container": "#4361ee",
+                      "on-tertiary": "#003824",
+                      "inverse-primary": "#2e4edc",
+                      "background": "#111319",
+                      "on-surface-variant": "#c4c5d7",
+                      "surface-container": "#1e1f26",
+                      "inverse-on-surface": "#2e3037",
+                      "error-container": "#93000a",
+                      "tertiary": "#4edea3",
+                      "secondary": "#b9c8de",
+                      "on-primary-fixed": "#001159",
+                      "on-error": "#690005",
+                      "primary": "#bac3ff",
+                      "on-secondary-fixed-variant": "#39485a",
+                      "on-surface": "#e2e2eb"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "fontFamily": {
+                      "headline": ["Manrope"],
+                      "body": ["Inter"],
+                      "label": ["Inter"],
+                      "mono": ["Roboto Mono"]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-effect {
+            backdrop-filter: blur(12px);
+            background: rgba(51, 52, 59, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="bg-[#111319]/80 backdrop-blur-xl flex justify-between items-center px-8 h-16 w-full fixed top-0 z-50">
+<div class="flex items-center gap-8">
+<span class="text-xl font-black text-white tracking-tighter font-headline">ARAMIS Intelligence</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-slate-400 font-medium font-headline hover:text-white hover:bg-white/5 transition-all px-3 py-1 rounded-md" href="#">Dashboard</a>
+<a class="text-slate-400 font-medium font-headline hover:text-white hover:bg-white/5 transition-all px-3 py-1 rounded-md" href="#">Experiments</a>
+<a class="text-slate-400 font-medium font-headline hover:text-white hover:bg-white/5 transition-all px-3 py-1 rounded-md" href="#">Datasets</a>
+<a class="text-[#4361EE] font-bold border-b-2 border-[#4361EE] pb-1 font-headline" href="#">Docs</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="bg-surface-container-high border-none rounded-full pl-10 pr-4 py-1.5 text-sm focus:ring-2 focus:ring-primary-container w-64" placeholder="Search parameters..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors">help</button>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest">
+<img alt="Lead Researcher" data-alt="close-up portrait of a professional female researcher in a modern lab setting with soft cool lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJrUpZb9-9HZZF6w08rbFKLEKJEYxbJDApjlUQYXxbQuxQEnJ6c4kZjNUoqVxVlBzGjVlIGy6H9nCvIX5GS5ytpddyBFknFknO1N-_zhqryriQjYv2_xUX1VqQ48meuYOLA8zY7MHS14gsLB_U83wmSCA6IlutfHt-CwWSf2uRGic4XbPi-4mBn4cjAC6yRAxomMgzg4aDkNCn0nKHnXUCr8qP-rfIM_KA5YLlr8s0jPlPcwbqmNYFxUElEwnVkJSr9WD3sVZWQSXI"/>
+</div>
+</div>
+</header>
+<div class="flex min-h-screen pt-16">
+<!-- SideNavBar -->
+<aside class="bg-[#191b22] fixed left-0 h-full w-64 flex flex-col py-8 gap-4 hidden md:flex">
+<div class="px-6 mb-4">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 bg-primary-container rounded-xl flex items-center justify-center text-white font-bold">A</div>
+<div>
+<div class="text-lg font-bold text-white font-headline leading-tight">ML Run #402</div>
+<div class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Active Observatory</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors font-headline text-sm" href="#">
+<span class="material-symbols-outlined">analytics</span> Overview
+                </a>
+<a class="flex items-center gap-4 px-6 py-3 bg-[#4361EE]/10 text-[#4361EE] rounded-r-full font-bold border-l-4 border-[#4361EE] font-headline text-sm" href="#">
+<span class="material-symbols-outlined">model_training</span> Training
+                </a>
+<a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors font-headline text-sm" href="#">
+<span class="material-symbols-outlined">tune</span> Hyperparameters
+                </a>
+<a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors font-headline text-sm" href="#">
+<span class="material-symbols-outlined">database</span> Metadata
+                </a>
+<a class="flex items-center gap-4 px-6 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors font-headline text-sm" href="#">
+<span class="material-symbols-outlined" data-weight="fill">memory</span> Environment
+                </a>
+</nav>
+<div class="px-6 mt-auto flex flex-col gap-4">
+<button class="w-full bg-gradient-to-r from-primary-container to-[#6384ff] text-on-primary-container py-3 rounded-xl font-bold text-sm shadow-lg shadow-primary-container/20 active:scale-95 transition-transform">
+                    Launch New Run
+                </button>
+<div class="flex flex-col gap-1 border-t border-white/5 pt-4">
+<a class="flex items-center gap-4 py-2 text-slate-500 hover:text-slate-300 transition-colors text-sm font-headline" href="#">
+<span class="material-symbols-outlined">settings</span> Settings
+                    </a>
+<a class="flex items-center gap-4 py-2 text-slate-500 hover:text-slate-300 transition-colors text-sm font-headline" href="#">
+<span class="material-symbols-outlined">contact_support</span> Support
+                    </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-64 p-8 bg-surface">
+<!-- Header Section -->
+<div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<span class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-xs font-bold tracking-widest flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+                            COMPLETED
+                        </span>
+<span class="text-on-surface-variant/40 font-mono text-sm">/ EX-CONFIG / RUN_ARCHIVE</span>
+</div>
+<h1 class="text-5xl font-extrabold text-white font-headline tracking-tighter mb-2">Run ID #AX-9942-B</h1>
+<p class="text-on-surface-variant max-w-xl">Comprehensive architectural snapshot of the churn prediction model training cycle. Optimized for high-variance customer segments.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 bg-surface-container-high hover:bg-surface-bright text-on-surface px-5 py-2.5 rounded-xl font-semibold transition-all border border-outline-variant/15">
+<span class="material-symbols-outlined text-xl">content_copy</span>
+                        Copy Config JSON
+                    </button>
+<button class="flex items-center gap-2 bg-primary-container text-white px-5 py-2.5 rounded-xl font-semibold shadow-lg shadow-primary-container/20 hover:scale-[1.02] transition-all active:scale-98">
+<span class="material-symbols-outlined text-xl">download</span>
+                        Export Weights
+                    </button>
+</div>
+</div>
+<!-- Bento Grid Content -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Dataset Specifications (Bento Block) -->
+<div class="md:col-span-8 bg-surface-container-low rounded-xl p-8 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-8xl">database</span>
+</div>
+<h3 class="text-xs font-bold text-primary tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+<span class="w-1 h-4 bg-primary rounded-full"></span>
+                        Dataset Specifications
+                    </h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8 relative z-10">
+<div class="space-y-1">
+<p class="text-on-surface-variant/60 text-xs font-medium">Source Name</p>
+<p class="text-white font-headline font-bold text-lg truncate">customer_churn_v4.csv</p>
+<a class="text-primary text-xs flex items-center gap-1 hover:underline" href="#">
+                                View Dataset <span class="material-symbols-outlined text-xs">open_in_new</span>
+</a>
+</div>
+<div class="space-y-1">
+<p class="text-on-surface-variant/60 text-xs font-medium">Row Count</p>
+<p class="text-white font-mono font-bold text-lg">1,248,302</p>
+</div>
+<div class="space-y-1">
+<p class="text-on-surface-variant/60 text-xs font-medium">Target Column</p>
+<code class="text-tertiary-fixed-dim bg-tertiary/10 px-2 py-0.5 rounded text-sm font-mono">churn_risk_score</code>
+</div>
+<div class="space-y-1">
+<p class="text-on-surface-variant/60 text-xs font-medium">Task Type</p>
+<p class="text-white font-headline font-bold text-lg">Classification</p>
+</div>
+</div>
+</div>
+<!-- Execution Environment (Bento Block) -->
+<div class="md:col-span-4 bg-surface-container-high rounded-xl p-8 border border-outline-variant/10">
+<h3 class="text-xs font-bold text-on-surface-variant/80 tracking-[0.2em] uppercase mb-6">Environment</h3>
+<div class="space-y-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">cloud</span>
+<span class="text-sm font-medium">Cluster Location</span>
+</div>
+<span class="text-white font-mono text-sm">US-East-1 (AWS)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">memory</span>
+<span class="text-sm font-medium">Compute Fabric</span>
+</div>
+<span class="text-white font-mono text-sm">8x A100 GPUs</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">code_blocks</span>
+<span class="text-sm font-medium">Framework</span>
+</div>
+<span class="text-white font-mono text-sm">PyTorch 2.1.0</span>
+</div>
+</div>
+</div>
+<!-- Primary Settings (Asymmetric Layout) -->
+<div class="md:col-span-4 space-y-6">
+<div class="bg-surface-container-low rounded-xl p-6 border-l-4 border-primary">
+<p class="text-on-surface-variant/60 text-xs font-bold uppercase tracking-widest mb-4">Optimization Metric</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-black text-white font-headline">F1 Score</span>
+<span class="text-primary-fixed-dim font-mono">0.942</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6">
+<p class="text-on-surface-variant/60 text-xs font-bold uppercase tracking-widest mb-4">CV Strategy</p>
+<p class="text-xl font-bold text-white">Stratified 5-Fold</p>
+<p class="text-on-surface-variant text-xs mt-2">Shuffle: Enabled | Seed: 42</p>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6">
+<div class="flex justify-between items-center mb-4">
+<p class="text-on-surface-variant/60 text-xs font-bold uppercase tracking-widest">Duration</p>
+<span class="text-[10px] text-tertiary-fixed-dim bg-tertiary/10 px-2 py-0.5 rounded-full font-bold">OPTIMAL</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between text-sm">
+<span class="text-on-surface-variant">Estimated</span>
+<span class="text-white font-mono">02:45:00</span>
+</div>
+<div class="flex justify-between text-sm">
+<span class="text-on-surface-variant">Actual</span>
+<span class="text-white font-mono">02:12:44</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[80%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Hyperparameter Space & Model Families -->
+<div class="md:col-span-8 flex flex-col gap-6">
+<!-- Model Families -->
+<div class="bg-surface-container-low rounded-xl p-8">
+<h3 class="text-xs font-bold text-on-surface-variant/80 tracking-[0.2em] uppercase mb-6 flex justify-between items-center">
+                            Enabled Model Families
+                            <span class="text-[10px] bg-primary/10 text-primary px-3 py-1 rounded-full">Preset: Balanced</span>
+</h3>
+<div class="flex flex-wrap gap-3">
+<div class="flex items-center gap-3 bg-surface-container-highest px-4 py-3 rounded-xl hover:bg-surface-bright transition-colors cursor-default border border-outline-variant/10">
+<img alt="XGBoost" class="w-6 h-6 rounded" data-alt="minimalist logo for xgboost machine learning framework on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9DweJSeWOhTTZqanLfbj5q-hn6aauE2Qmq5CVCYC5jw_XISChHO1bjNVV0HgYhh_srvSLbEJltvmzgEHb_DneGB1X0HsmNsLY9SREI0Y4GeRd9ytMIWHvaGuZ-vP7diRjL3IQjeNWvC8ypWmw5VlaOXvxJiUM5oeCWKEneGdkdjqYZZLKs58kvfFoGJadRklUfvWRCujNhLoENiXQvWhp-2RBJlZPepplh_G84rATXmBPy8LNcZU2HEFG7ocdqxXxSASvKODlnTMb"/>
+<span class="font-bold text-white">XGBoost</span>
+<span class="material-symbols-outlined text-primary text-sm">verified</span>
+</div>
+<div class="flex items-center gap-3 bg-surface-container-highest px-4 py-3 rounded-xl hover:bg-surface-bright transition-colors cursor-default border border-outline-variant/10">
+<img alt="LightGBM" class="w-6 h-6 rounded" data-alt="minimalist logo for lightgbm machine learning framework on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADE8jcZWReNeWrr8IH2bcz4RTBNr73w9RxWgIs-4POZJAWwCBj4ycaQrGoB7fVHC045tp9Y1ZU-CcsnjDIVGnXYobx15I8N-MPmezroxjt_Hv1SK0OfuYUFDVInbsnEoknKJv-MD04pDDei2BZAOSJLKilR5-ZBZYMbh-7wgBNPKeeTZQHThrAFTQOXQoGHOejDzcRd9OFN7-li36XUHJEc7DYE9RuGKMZ2LQ9SCbLxM-cuxvHTToAFobkl0QF4wos9MLeihzSKEDs"/>
+<span class="font-bold text-white">LightGBM</span>
+<span class="material-symbols-outlined text-primary text-sm">verified</span>
+</div>
+<div class="flex items-center gap-3 bg-surface-container-highest px-4 py-3 rounded-xl hover:bg-surface-bright transition-colors cursor-default border border-outline-variant/10">
+<img alt="Random Forest" class="w-6 h-6 rounded" data-alt="minimalist logo for random forest machine learning algorithm on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDg9MBgLM9PJNIfW74gOFR2Dud8E9ThFWDRtLkLP2nZvXyW7_nHx-Hi40QA08ShqgWydR-c7sam6JGcEUO2tyWizb1E2Uuge6gDBfx0ZBIM2j3u-navs2sbHCq3DecnJ-_0VgB_eYuqjIhdWCyrn1TFUQT9f7CFM2BFXvqfbLXVRrFb9qu4tDXKQuO__fdSGEmHHWLYfwkkXiEZkxirMR1oHpceOos0FTjxFvk1S5u-jx9GSM-u0yNIiH6iUhBMFJX1QYjBL_jtFLtS"/>
+<span class="font-bold text-white">Random Forest</span>
+<span class="material-symbols-outlined text-primary text-sm">verified</span>
+</div>
+</div>
+</div>
+<!-- Hyperparameter Search Grid -->
+<div class="bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/5">
+<h3 class="text-xs font-bold text-on-surface-variant/80 tracking-[0.2em] uppercase mb-6">Hyperparameter Space</h3>
+<div class="overflow-x-auto">
+<table class="w-full text-sm">
+<thead>
+<tr class="text-on-surface-variant/40 text-left">
+<th class="pb-4 font-medium uppercase tracking-tighter">Parameter</th>
+<th class="pb-4 font-medium uppercase tracking-tighter">Search Range</th>
+<th class="pb-4 font-medium uppercase tracking-tighter">Scaling</th>
+<th class="pb-4 font-medium uppercase tracking-tighter">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<tr class="group hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-white">learning_rate</td>
+<td class="py-4 text-on-surface-variant">0.001 — 0.3</td>
+<td class="py-4"><span class="bg-secondary-container/30 text-secondary-fixed-dim px-2 py-0.5 rounded text-[10px] font-bold">LOG_UNIFORM</span></td>
+<td class="py-4"><button class="material-symbols-outlined text-on-surface-variant/40 hover:text-primary transition-colors text-lg">content_copy</button></td>
+</tr>
+<tr class="group hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-white">max_depth</td>
+<td class="py-4 text-on-surface-variant">3 — 12</td>
+<td class="py-4"><span class="bg-secondary-container/30 text-secondary-fixed-dim px-2 py-0.5 rounded text-[10px] font-bold">INTEGER</span></td>
+<td class="py-4"><button class="material-symbols-outlined text-on-surface-variant/40 hover:text-primary transition-colors text-lg">content_copy</button></td>
+</tr>
+<tr class="group hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-white">n_estimators</td>
+<td class="py-4 text-on-surface-variant">100 — 2000</td>
+<td class="py-4"><span class="bg-secondary-container/30 text-secondary-fixed-dim px-2 py-0.5 rounded text-[10px] font-bold">INTEGER</span></td>
+<td class="py-4"><button class="material-symbols-outlined text-on-surface-variant/40 hover:text-primary transition-colors text-lg">content_copy</button></td>
+</tr>
+<tr class="group hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-white">subsample</td>
+<td class="py-4 text-on-surface-variant">0.5 — 1.0</td>
+<td class="py-4"><span class="bg-secondary-container/30 text-secondary-fixed-dim px-2 py-0.5 rounded text-[10px] font-bold">UNIFORM</span></td>
+<td class="py-4"><button class="material-symbols-outlined text-on-surface-variant/40 hover:text-primary transition-colors text-lg">content_copy</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Section -->
+<footer class="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-on-surface-variant/40 text-xs">
+<div class="flex items-center gap-6">
+<p>© 2024 ARAMIS Intelligence Labs</p>
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+                        System Documentation <span class="material-symbols-outlined text-[10px]">arrow_outward</span>
+</a>
+</div>
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> System Nominal</span>
+<span>API v2.4-stable</span>
+</div>
+</footer>
+</main>
+</div>
+</body></html>

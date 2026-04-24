@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS Intelligence | Data Preprocessing</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed-dim": "#b9c8de",
+                    "primary-container": "#4361ee",
+                    "on-surface-variant": "#c4c5d7",
+                    "secondary-container": "#39485a",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface-bright": "#373940",
+                    "outline": "#8e8fa1",
+                    "surface-container-high": "#282a30",
+                    "on-tertiary": "#003824",
+                    "on-primary-fixed": "#001159",
+                    "primary-fixed-dim": "#bac3ff",
+                    "inverse-surface": "#e2e2eb",
+                    "on-primary-fixed-variant": "#0031c4",
+                    "on-surface": "#e2e2eb",
+                    "surface-variant": "#33343b",
+                    "secondary": "#b9c8de",
+                    "on-tertiary-container": "#ccffe2",
+                    "on-secondary-fixed": "#0d1c2d",
+                    "secondary-fixed": "#d4e4fa",
+                    "inverse-primary": "#2e4edc",
+                    "on-secondary": "#233143",
+                    "on-primary": "#00218d",
+                    "on-secondary-fixed-variant": "#39485a",
+                    "surface-dim": "#111319",
+                    "outline-variant": "#444655",
+                    "background": "#111319",
+                    "surface-container-low": "#191b22",
+                    "on-error": "#690005",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed": "#6ffbbe",
+                    "primary-fixed": "#dee1ff",
+                    "surface-container": "#1e1f26",
+                    "on-tertiary-fixed": "#002113",
+                    "tertiary": "#4edea3",
+                    "primary": "#bac3ff",
+                    "on-secondary-container": "#a7b6cc",
+                    "on-background": "#e2e2eb",
+                    "surface-container-lowest": "#0c0e14",
+                    "surface-tint": "#bac3ff",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "error-container": "#93000a",
+                    "tertiary-container": "#007f57",
+                    "surface-container-highest": "#33343b",
+                    "on-primary-container": "#f4f2ff",
+                    "error": "#ffb4ab",
+                    "inverse-on-surface": "#2e3037",
+                    "surface": "#111319"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"],
+                    "mono": ["Roboto Mono"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .headline { font-family: 'Manrope', sans-serif; }
+        .data-mono { font-family: 'Roboto Mono', monospace; }
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background: rgba(51, 52, 59, 0.4);
+        }
+        .step-gradient {
+            background: linear-gradient(180deg, #4361ee 0%, rgba(67, 97, 238, 0) 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-container selection:text-white min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 bg-[#111319] dark:bg-[#111319] flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-8">
+<div class="text-xl font-bold text-white tracking-tighter font-['Manrope'] tracking-tight">ARAMIS Intelligence</div>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-white/60 hover:text-white transition-colors font-medium text-sm" href="#">Models</a>
+<a class="text-white/60 hover:text-white transition-colors font-medium text-sm" href="#">Datasets</a>
+<a class="text-[#4361EE] border-b-2 border-[#4361EE] pb-1 font-medium text-sm" href="#">Runs</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="bg-surface-container-low border-none rounded-full pl-10 pr-4 py-1.5 text-xs focus:ring-1 focus:ring-primary-container w-64" placeholder="Search parameters..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-white/60 hover:bg-[#282a30] transition-all duration-200 p-2 rounded-lg scale-95 active:opacity-80">settings</button>
+<button class="material-symbols-outlined text-white/60 hover:bg-[#282a30] transition-all duration-200 p-2 rounded-lg scale-95 active:opacity-80">help</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center overflow-hidden">
+<img alt="User profile avatar" data-alt="close-up portrait of a male tech professional avatar with modern glasses and neutral expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBugcmnxyig5mi-06MkDpeYMYPzbVm8aDMf83y1InRpwP1j_IznxnXFbc6dGjgYdvQgWQMPnpv4znO3i4Ai8rObgmg9320IJq_om4LNwbparo037u_dCbeBJ34iSk_GpxpYtl4p4tQb-80GPnuaFgC26LM9aOvT5OMYOLp79Z9XFMCdWXLWRtO-dr0zzH242ZwljFmpofpeMpPgL9vuKXzjlaCPFLF2ykl1_LDEtydWPr-y5EYvCyhXZ1fd5b6sIIs11Hu3C0degmMr"/>
+</div>
+</div>
+</header>
+<div class="flex flex-1">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 sticky left-0 top-0 bg-[#191b22] dark:bg-[#191b22] flex flex-col py-4 gap-2 hidden lg:flex">
+<div class="px-6 mb-8 mt-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white">rocket_launch</span>
+</div>
+<div>
+<div class="text-lg font-bold text-white font-['Manrope'] text-sm font-medium">Project Alpha</div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">Active AutoML Run</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="text-white/50 hover:text-white/80 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">dashboard</span> Overview
+                </a>
+<a class="text-white bg-[#4361EE] rounded-lg mx-2 flex items-center gap-3 px-4 py-3 transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">dataset</span> Preprocessing
+                </a>
+<a class="text-white/50 hover:text-white/80 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">architecture</span> Feature Engineering
+                </a>
+<a class="text-white/50 hover:text-white/80 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">model_training</span> Training
+                </a>
+<a class="text-white/50 hover:text-white/80 mx-2 flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">analytics</span> Evaluation
+                </a>
+</nav>
+<div class="mt-auto px-2 space-y-1">
+<a class="text-white/50 hover:text-white/80 flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">description</span> Docs
+                </a>
+<a class="text-white/50 hover:text-white/80 flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-['Manrope'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined">contact_support</span> Support
+                </a>
+<button class="w-full mt-4 bg-primary-container text-on-primary-container py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all hover:brightness-110 active:scale-95">
+                    Deploy Model
+                </button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 bg-surface-container-lowest p-8 lg:p-12 overflow-y-auto">
+<!-- Breadcrumbs & Header -->
+<div class="mb-12">
+<nav class="flex items-center gap-2 text-on-surface-variant text-sm mb-4">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-lg">arrow_back</span> Back to Run Detail
+                    </a>
+<span class="opacity-30">/</span>
+<span class="opacity-60">Preprocessing Pipeline</span>
+</nav>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="text-4xl font-extrabold tracking-tighter text-white mb-2">Run ID #AX-9942-B</h1>
+<p class="text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">database</span>
+<span class="data-mono font-medium">customer_churn_v4.csv</span>
+</p>
+</div>
+<div class="flex gap-3">
+<div class="glass-panel px-4 py-2 rounded-xl flex items-center gap-4">
+<div>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Total Rows</p>
+<p class="data-mono text-xl font-bold text-white">7,043</p>
+</div>
+<div class="w-px h-8 bg-outline-variant opacity-30"></div>
+<div>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Status</p>
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></div>
+<p class="text-tertiary text-sm font-bold">Processing</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Preprocessing Steps Sequence -->
+<div class="max-w-5xl mx-auto space-y-6 relative">
+<!-- Vertical Progress Line -->
+<div class="absolute left-[26px] top-8 bottom-8 w-1 bg-surface-container-highest rounded-full z-0 overflow-hidden">
+<div class="w-full h-4/5 step-gradient"></div>
+</div>
+<!-- Step 1: Data Cleaning -->
+<div class="relative z-10 flex gap-8">
+<div class="w-[52px] h-[52px] rounded-full bg-primary-container flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">cleaning_services</span>
+</div>
+<div class="flex-1 bg-surface-container-low rounded-2xl p-6 transition-all hover:bg-surface-container-high">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase mb-1 block">Step 01</span>
+<h3 class="text-xl font-bold text-white">Data Cleaning</h3>
+<p class="text-on-surface-variant text-sm mt-1">Imputation of missing values for <span class="data-mono text-primary-container bg-primary-container/10 px-1 rounded">TotalCharges</span> using median strategy.</p>
+</div>
+<div class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-xs font-bold uppercase">Complete</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<div class="space-y-3">
+<div class="flex justify-between text-xs text-on-surface-variant">
+<span>Missing Values Identified</span>
+<span class="text-white data-mono">11 Rows</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full w-[2%]"></div>
+</div>
+<div class="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant/10">
+<code class="text-xs text-secondary-fixed-dim">df['TotalCharges'].fillna(df['TotalCharges'].median(), inplace=True)</code>
+</div>
+</div>
+<!-- Before/After Visual -->
+<div class="flex gap-4 items-end h-24">
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-surface-container-highest relative flex items-end h-16 rounded-lg overflow-hidden">
+<div class="w-1/3 bg-error/40 h-10 ml-2 rounded-t"></div>
+<div class="w-1/3 bg-error/40 h-14 mx-1 rounded-t"></div>
+<div class="w-1/3 bg-error/40 h-8 mr-2 rounded-t"></div>
+<div class="absolute inset-0 flex items-center justify-center opacity-40">
+<span class="text-[10px] font-bold uppercase rotate-12">NaN Detected</span>
+</div>
+</div>
+<span class="text-[10px] text-on-surface-variant font-bold">BEFORE</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-surface-container-highest flex items-end h-16 rounded-lg overflow-hidden">
+<div class="w-1/4 bg-tertiary/40 h-10 ml-1 rounded-t"></div>
+<div class="w-1/4 bg-tertiary/40 h-16 mx-0.5 rounded-t"></div>
+<div class="w-1/4 bg-tertiary h-12 mx-0.5 rounded-t"></div>
+<div class="w-1/4 bg-tertiary/40 h-8 mr-1 rounded-t"></div>
+</div>
+<span class="text-[10px] text-on-surface-variant font-bold">AFTER (MEDIAN)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 2: Feature Engineering -->
+<div class="relative z-10 flex gap-8">
+<div class="w-[52px] h-[52px] rounded-full bg-primary-container flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-2xl">architecture</span>
+</div>
+<div class="flex-1 bg-surface-container-low rounded-2xl p-6 transition-all hover:bg-surface-container-high">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase mb-1 block">Step 02</span>
+<h3 class="text-xl font-bold text-white">Feature Engineering</h3>
+<p class="text-on-surface-variant text-sm mt-1">Synthetic column creation from temporal data points.</p>
+</div>
+<div class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-xs font-bold uppercase">Complete</div>
+</div>
+<div class="flex flex-col md:flex-row items-center gap-8">
+<div class="flex-1 space-y-4">
+<div class="flex items-center gap-4">
+<div class="px-3 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-lg text-xs data-mono text-white/70">
+                                        SignupDate
+                                    </div>
+<span class="material-symbols-outlined text-primary-container">add</span>
+<div class="px-3 py-2 bg-surface-container-lowest border border-outline-variant/20 rounded-lg text-xs data-mono text-white/70">
+                                        CurrentDate
+                                    </div>
+<span class="material-symbols-outlined text-primary">arrow_forward</span>
+<div class="px-4 py-2 bg-primary-container/20 border border-primary-container/40 rounded-lg text-xs data-mono font-bold text-primary">
+                                        TenureMonths
+                                    </div>
+</div>
+<p class="text-xs text-on-surface-variant">Calculation of user longevity in integer month units to improve model correlation with churn probability.</p>
+</div>
+<div class="w-full md:w-48 h-24 bg-surface-container-lowest rounded-xl p-4 flex flex-col justify-center items-center">
+<div class="text-[10px] text-on-surface-variant font-bold uppercase mb-1">Impact Score</div>
+<div class="text-3xl font-black text-white">+14.2%</div>
+<div class="text-[10px] text-tertiary font-bold uppercase mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">trending_up</span> Feature Importance
+                                </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 3: Categorical Encoding -->
+<div class="relative z-10 flex gap-8">
+<div class="w-[52px] h-[52px] rounded-full bg-primary-container flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-2xl">grid_on</span>
+</div>
+<div class="flex-1 bg-surface-container-low rounded-2xl p-6 transition-all hover:bg-surface-container-high">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase mb-1 block">Step 03</span>
+<h3 class="text-xl font-bold text-white">Categorical Encoding</h3>
+<p class="text-on-surface-variant text-sm mt-1">One-hot encoding applied to <span class="data-mono text-white/80">ContractType</span> and <span class="data-mono text-white/80">PaymentMethod</span>.</p>
+</div>
+<div class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-xs font-bold uppercase">Complete</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<div class="text-xs font-bold text-on-surface-variant uppercase">Column Expansion</div>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 bg-surface-container-highest text-white/50 text-[10px] rounded border border-outline-variant/10">ContractType_Monthly</span>
+<span class="px-2 py-1 bg-surface-container-highest text-white/50 text-[10px] rounded border border-outline-variant/10">ContractType_OneYear</span>
+<span class="px-2 py-1 bg-surface-container-highest text-white/50 text-[10px] rounded border border-outline-variant/10">ContractType_TwoYear</span>
+<span class="px-2 py-1 bg-surface-container-highest text-white/50 text-[10px] rounded border border-outline-variant/10">PaymentMethod_ECheck</span>
+<span class="px-2 py-1 bg-surface-container-highest text-white/50 text-[10px] rounded border border-outline-variant/10">PaymentMethod_Mail</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-4 overflow-hidden">
+<div class="text-[10px] text-on-surface-variant font-bold uppercase mb-3">Sparse Matrix Preview</div>
+<div class="grid grid-cols-6 gap-2">
+<div class="aspect-square bg-primary-container rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-primary-container rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+<div class="aspect-square bg-surface-container-high rounded-sm"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 4: Numerical Scaling -->
+<div class="relative z-10 flex gap-8">
+<div class="w-[52px] h-[52px] rounded-full bg-primary-container flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-2xl">show_chart</span>
+</div>
+<div class="flex-1 bg-surface-container-low rounded-2xl p-6 transition-all hover:bg-surface-container-high">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase mb-1 block">Step 04</span>
+<h3 class="text-xl font-bold text-white">Numerical Scaling</h3>
+<p class="text-on-surface-variant text-sm mt-1">Standard scaling (Z-score normalization) applied to <span class="data-mono text-white/80">MonthlyCharges</span>.</p>
+</div>
+<div class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-xs font-bold uppercase">Complete</div>
+</div>
+<div class="flex flex-col md:flex-row gap-8 items-center">
+<div class="flex-1 bg-surface-container-lowest rounded-xl p-6 h-32 relative overflow-hidden">
+<!-- Mock Normalization Curve SVG -->
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 200 100">
+<path class="opacity-80" d="M0 90 Q 50 90, 75 50 T 100 10 T 125 50 T 200 90" fill="none" stroke="#4361ee" stroke-width="2"></path>
+<rect class="opacity-20" fill="#4361ee" height="80" width="2" x="99" y="10"></rect>
+</svg>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-on-surface-variant font-bold">µ = 0, σ = 1</div>
+</div>
+<div class="w-full md:w-64 space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-xs text-on-surface-variant">Min Value</span>
+<span class="text-xs data-mono text-white">-3.12</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-xs text-on-surface-variant">Max Value</span>
+<span class="text-xs data-mono text-white">+2.89</span>
+</div>
+<div class="w-full h-px bg-outline-variant opacity-20"></div>
+<p class="text-[10px] italic text-on-surface-variant">Normalizing features prevents gradients from exploding during gradient descent.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 5: Class Balancing -->
+<div class="relative z-10 flex gap-8">
+<div class="w-[52px] h-[52px] rounded-full bg-primary-container flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20 border-4 border-surface-container-lowest">
+<span class="material-symbols-outlined text-2xl">balance</span>
+</div>
+<div class="flex-1 bg-surface-container-low rounded-2xl p-6 border border-primary-container/20 shadow-xl shadow-primary-container/5">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase mb-1 block">Step 05</span>
+<h3 class="text-xl font-bold text-white">Class Balancing</h3>
+<p class="text-on-surface-variant text-sm mt-1">SMOTE oversampling applied to the minority <span class="data-mono text-white/80">Churn</span> class.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="animate-pulse text-[10px] font-bold text-primary-container uppercase tracking-wider">In Progress</span>
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="p-4 bg-surface-container-lowest rounded-xl">
+<div class="flex justify-between items-center mb-4">
+<span class="text-xs font-bold text-on-surface-variant">Class Distribution</span>
+<span class="text-[10px] text-tertiary uppercase font-black">Rebalanced</span>
+</div>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between text-[10px] mb-1">
+<span class="text-white/60">Class: No Churn</span>
+<span class="data-mono text-white">5,174</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full">
+<div class="bg-secondary-container h-full w-full rounded-full"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[10px] mb-1">
+<span class="text-white/60">Class: Churn (Synthesized)</span>
+<span class="data-mono text-primary">5,174</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full">
+<div class="bg-primary-container h-full w-full rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-sm text-on-surface-variant leading-relaxed">
+                                    Synthetic Minority Over-sampling Technique (SMOTE) is generating <span class="text-white font-bold">3,305 new samples</span> by interpolating between existing minority instances in hyperspace.
+                                </p>
+<div class="mt-4 flex gap-2">
+<div class="w-full bg-surface-container-high rounded-full h-1 overflow-hidden">
+<div class="bg-primary-container h-full w-3/4 rounded-full"></div>
+</div>
+<span class="text-[10px] data-mono text-primary leading-none">75%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Actions -->
+<div class="mt-16 max-w-5xl mx-auto flex justify-end gap-4">
+<button class="px-6 py-3 rounded-xl border border-outline-variant text-on-surface font-bold hover:bg-surface-container-high transition-all">
+                    Cancel Run
+                </button>
+<button class="px-8 py-3 rounded-xl bg-primary-container text-on-primary-container font-bold hover:brightness-110 shadow-lg shadow-primary-container/20 transition-all flex items-center gap-2">
+                    Start Training Phase <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</main>
+</div>
+<!-- Floating Stats Modal (Editorial Style) -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl glass-panel border border-outline-variant/10 rounded-2xl p-4 shadow-2xl flex items-center justify-between z-40">
+<div class="flex items-center gap-6">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-primary-container/20 flex items-center justify-center text-[10px] font-bold text-primary">DP</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-tertiary/20 flex items-center justify-center text-[10px] font-bold text-tertiary">FE</div>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-secondary-container flex items-center justify-center text-[10px] font-bold text-white">CE</div>
+</div>
+<div class="text-xs">
+<p class="text-white font-bold">Pipeline Integrity High</p>
+<p class="text-on-surface-variant">0 data leakage points detected</p>
+</div>
+</div>
+<div class="flex gap-4">
+<button class="flex items-center gap-2 text-xs font-bold text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined text-sm">download</span> Export Config
+            </button>
+<div class="w-px h-8 bg-outline-variant opacity-20"></div>
+<button class="flex items-center gap-2 text-xs font-bold text-primary">
+<span class="material-symbols-outlined text-sm">visibility</span> Live Preview
+            </button>
+</div>
+</div>
+</body></html>

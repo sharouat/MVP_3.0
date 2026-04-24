@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS Intelligence | Champion Model Performance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@300;400;500;600;700&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#6ffbbe",
+                    "outline-variant": "#444655",
+                    "error-container": "#93000a",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface-container-high": "#282a30",
+                    "on-primary-container": "#f4f2ff",
+                    "background": "#111319",
+                    "on-tertiary": "#003824",
+                    "surface-container-low": "#191b22",
+                    "on-secondary-fixed": "#0d1c2d",
+                    "on-error": "#690005",
+                    "surface-container-lowest": "#0c0e14",
+                    "on-secondary-container": "#a7b6cc",
+                    "on-secondary": "#233143",
+                    "secondary-container": "#39485a",
+                    "surface-container": "#1e1f26",
+                    "on-tertiary-fixed": "#002113",
+                    "on-tertiary-container": "#ccffe2",
+                    "surface-dim": "#111319",
+                    "tertiary-container": "#007f57",
+                    "secondary": "#b9c8de",
+                    "surface": "#111319",
+                    "on-surface": "#e2e2eb",
+                    "on-primary": "#00218d",
+                    "on-background": "#e2e2eb",
+                    "surface-tint": "#bac3ff",
+                    "on-primary-fixed-variant": "#0031c4",
+                    "secondary-fixed-dim": "#b9c8de",
+                    "inverse-primary": "#2e4edc",
+                    "secondary-fixed": "#d4e4fa",
+                    "surface-variant": "#33343b",
+                    "primary-container": "#4361ee",
+                    "surface-bright": "#373940",
+                    "primary-fixed-dim": "#bac3ff",
+                    "on-surface-variant": "#c4c5d7",
+                    "inverse-on-surface": "#2e3037",
+                    "on-secondary-fixed-variant": "#39485a",
+                    "primary": "#bac3ff",
+                    "primary-fixed": "#dee1ff",
+                    "surface-container-highest": "#33343b",
+                    "inverse-surface": "#e2e2eb",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "tertiary": "#4edea3",
+                    "on-error-container": "#ffdad6",
+                    "outline": "#8e8fa1",
+                    "on-primary-fixed": "#001159",
+                    "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"],
+                    "mono": ["Roboto Mono"]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      body {
+        background-color: #111319;
+        font-family: 'Inter', sans-serif;
+      }
+      .font-manrope { font-family: 'Manrope', sans-serif; }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-effect {
+        backdrop-filter: blur(20px);
+        background: rgba(51, 52, 59, 0.4);
+      }
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-track { background: #111319; }
+      ::-webkit-scrollbar-thumb { background: #33343b; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- SideNavBar Anchor -->
+<aside class="h-screen w-64 fixed left-0 flex flex-col py-6 space-y-2 bg-[#0c0e14] z-50">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+</div>
+<div>
+<div class="font-manrope font-bold text-sm text-on-surface">GPT-4o Optim</div>
+<div class="text-[10px] text-slate-500 uppercase tracking-widest">v2.4.1-stable</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 mx-2 flex items-center gap-3 transition-all duration-200 hover:bg-[#191b22] rounded-lg group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:text-primary">dashboard</span>
+<span class="font-manrope text-sm">Overview</span>
+</a>
+<a class="bg-[#282a30] text-[#4361EE] font-semibold rounded-lg mx-2 px-4 py-3 flex items-center gap-3 translate-x-1 transition-transform" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="font-manrope text-sm">Training Runs</span>
+</a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 mx-2 flex items-center gap-3 transition-all duration-200 hover:bg-[#191b22] rounded-lg group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:text-primary">tune</span>
+<span class="font-manrope text-sm">Hyperparameters</span>
+</a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 mx-2 flex items-center gap-3 transition-all duration-200 hover:bg-[#191b22] rounded-lg group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:text-primary">terminal</span>
+<span class="font-manrope text-sm">Inference Logs</span>
+</a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-3 mx-2 flex items-center gap-3 transition-all duration-200 hover:bg-[#191b22] rounded-lg group" href="#">
+<span class="material-symbols-outlined text-xl group-hover:text-primary">inventory_2</span>
+<span class="font-manrope text-sm">Model Registry</span>
+</a>
+</nav>
+<div class="px-4 py-6 border-t border-outline-variant/10">
+<button class="w-full bg-primary-container text-white font-manrope font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm">add</span>
+        New Run
+      </button>
+</div>
+<div class="px-2 pb-4 space-y-1">
+<a class="text-slate-500 hover:text-slate-200 px-4 py-2 mx-2 flex items-center gap-3 transition-all text-xs" href="#">
+<span class="material-symbols-outlined text-lg">support_agent</span>
+        Support
+      </a>
+<a class="text-slate-500 hover:text-slate-200 px-4 py-2 mx-2 flex items-center gap-3 transition-all text-xs" href="#">
+<span class="material-symbols-outlined text-lg">menu_book</span>
+        API Docs
+      </a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<main class="ml-64 min-h-screen bg-surface">
+<!-- TopNavBar Anchor -->
+<header class="w-full top-0 sticky z-40 flex justify-between items-center px-8 py-4 backdrop-blur-md bg-[#111319]/80">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-[#4361EE] dark:text-[#bac3ff] font-manrope">ARAMIS Intelligence</span>
+<div class="hidden md:flex gap-6">
+<a class="text-[#4361EE] font-bold border-b-2 border-[#4361EE] text-sm py-1" href="#">Champion Performance</a>
+<a class="text-slate-400 font-medium text-sm py-1 hover:text-[#bac3ff] transition-colors" href="#">Analysis</a>
+<a class="text-slate-400 font-medium text-sm py-1 hover:text-[#bac3ff] transition-colors" href="#">Deployments</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-[#191b22] px-4 py-2 rounded-full flex items-center gap-3 border border-outline-variant/10">
+<span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm text-on-surface-variant w-48 placeholder:text-slate-600" placeholder="Search parameters..." type="text"/>
+</div>
+<div class="flex items-center gap-2 border-l border-outline-variant/20 pl-4">
+<button class="p-2 text-slate-400 hover:text-primary transition-colors"><span class="material-symbols-outlined">notifications</span></button>
+<button class="p-2 text-slate-400 hover:text-primary transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high ml-2 overflow-hidden ring-1 ring-primary/20">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="Portrait of a modern technology executive with a neutral background, professional studio lighting, high resolution" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkHQ_Uosa4jVfo7Ra3mTOTIiVt7nd_XWltgEwfnC7LHoidoWiLgSrVXZ0Z6UMz0YgsYsVBr0f9E03NcELwyzPooM2XdhMWLoo2lc2r3LiRzeiWNIGTBgBGsbUR8Qg7oN6Aql1EHUFWJSU-04LqqTtJU8RWDb8LgEZBI_ziB0Cj1aqCFdxYgARmwzRdRyQUieqXWsC2iVIVpM3ytslDT0jadLk2RFGXNsova0fvRs_AS0mrTBnWK-i0YP45ZFHIzReG23OsXIIqtk8o"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="p-8 max-w-[1400px] mx-auto space-y-8">
+<!-- Page Header -->
+<section class="flex justify-between items-end">
+<div class="space-y-1">
+<div class="flex items-center gap-3 mb-2">
+<span class="bg-tertiary-container/20 text-tertiary px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest border border-tertiary/20">Active Champion</span>
+<span class="text-slate-500 font-mono text-xs">ID: RUN #AX-9942-B</span>
+</div>
+<h1 class="text-4xl font-manrope font-extrabold tracking-tight text-on-surface">Champion Performance: <span class="text-primary">XGBoost-V4-Pro</span></h1>
+</div>
+<div class="flex gap-3">
+<button class="px-6 py-2.5 bg-surface-container-high text-on-surface font-manrope font-bold rounded-xl text-sm transition-all hover:bg-surface-bright">Compare Models</button>
+<button class="px-6 py-2.5 bg-primary-container text-white font-manrope font-bold rounded-xl text-sm shadow-lg shadow-primary-container/20 hover:scale-[1.02] active:scale-95 transition-all">Deploy to Prod</button>
+</div>
+</section>
+<!-- Top Bento Row -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Main Primary Metric Card -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-low rounded-xl p-8 flex flex-col justify-between overflow-hidden relative group">
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] -mr-32 -mt-32"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-slate-500 font-manrope font-bold uppercase tracking-wider text-xs">Primary Metric</p>
+<h2 class="text-lg font-manrope font-bold text-on-surface-variant">Area Under Curve (AUC-ROC)</h2>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-tertiary flex items-center gap-1 font-mono text-sm">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                  +0.42% vs V3
+                </span>
+<span class="text-slate-600 text-[10px] uppercase">Last 24h stability</span>
+</div>
+</div>
+<div class="flex items-baseline gap-4 mt-8">
+<span class="text-7xl font-manrope font-extrabold tracking-tighter text-on-surface">0.9841</span>
+<span class="text-slate-500 font-manrope text-2xl font-light">/ 1.0000</span>
+</div>
+</div>
+<div class="mt-8 h-32 w-full relative z-10">
+<div class="absolute bottom-0 left-0 w-full h-full flex items-end gap-1 px-1">
+<!-- Visual Sparkline using CSS divs -->
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[40%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[45%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[42%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[50%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[55%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[60%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[58%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[70%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[75%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[85%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors h-[82%] flex-1 rounded-t-sm"></div>
+<div class="bg-primary h-[90%] flex-1 rounded-t-sm"></div>
+</div>
+</div>
+</div>
+<!-- Metrics Grid Cards -->
+<div class="col-span-12 lg:col-span-4 grid grid-cols-2 gap-6">
+<!-- Precision -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-slate-500 text-[10px] uppercase font-bold tracking-widest mb-4">Precision</p>
+<div class="text-3xl font-manrope font-extrabold text-on-surface">96.8<span class="text-lg opacity-50">%</span></div>
+</div>
+<div class="mt-4">
+<div class="w-full bg-outline-variant/20 h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[96.8%]"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-slate-500">
+<span>TP: 14.2k</span>
+<span class="text-tertiary">Stable</span>
+</div>
+</div>
+</div>
+<!-- Recall -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-slate-500 text-[10px] uppercase font-bold tracking-widest mb-4">Recall</p>
+<div class="text-3xl font-manrope font-extrabold text-on-surface">94.2<span class="text-lg opacity-50">%</span></div>
+</div>
+<div class="mt-4">
+<div class="w-full bg-outline-variant/20 h-1 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full w-[94.2%]"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-slate-500">
+<span>FN: 0.8k</span>
+<span class="text-primary">Improved</span>
+</div>
+</div>
+</div>
+<!-- F1 Score -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-slate-500 text-[10px] uppercase font-bold tracking-widest mb-4">F1 Score</p>
+<div class="text-3xl font-manrope font-extrabold text-on-surface">0.954</div>
+</div>
+<div class="mt-4">
+<div class="w-full bg-outline-variant/20 h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[95.4%]"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-slate-500">
+<span>Harmonic Mean</span>
+<span class="text-tertiary">+0.01</span>
+</div>
+</div>
+</div>
+<!-- Accuracy -->
+<div class="bg-surface-container-low rounded-xl p-6 flex flex-col justify-between hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-slate-500 text-[10px] uppercase font-bold tracking-widest mb-4">Accuracy</p>
+<div class="text-3xl font-manrope font-extrabold text-on-surface">97.2<span class="text-lg opacity-50">%</span></div>
+</div>
+<div class="mt-4">
+<div class="w-full bg-outline-variant/20 h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[97.2%]"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-mono text-slate-500">
+<span>Total Correct</span>
+<span class="text-tertiary-fixed-dim">Peak</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Visualization Section -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- ROC Curve -->
+<div class="bg-surface-container-lowest border border-outline-variant/10 rounded-xl p-8">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-lg font-manrope font-bold text-on-surface">ROC Curve Analysis</h3>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<span class="w-3 h-1 bg-primary rounded-full"></span>
+<span class="text-[10px] text-slate-500 font-mono">Current Champion</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-1 bg-outline-variant rounded-full"></span>
+<span class="text-[10px] text-slate-500 font-mono">Baseline</span>
+</div>
+</div>
+</div>
+<div class="aspect-square relative bg-[#0c0e14] rounded overflow-hidden">
+<!-- ROC SVG Placeholder Grid -->
+<div class="absolute inset-0 grid grid-cols-5 grid-rows-5 border border-outline-variant/5">
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-outline-variant/5"></div><div class="border-r border-outline-variant/5"></div><div class="border-r border-outline-variant/5"></div><div class="border-r border-outline-variant/5"></div><div></div>
+</div>
+<!-- Curve Graphic (SVG simulated via clip-path/grad) -->
+<div class="absolute bottom-0 left-0 w-full h-full p-4">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 100">
+<path d="M0,100 C5,20 20,5 100,0" fill="none" stroke="#4361EE" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M0,100 L100,0" fill="none" stroke="#444655" stroke-dasharray="2" stroke-width="1"></path>
+<circle class="animate-pulse shadow-glow" cx="20" cy="10" fill="#4361EE" r="1.5"></circle>
+</svg>
+</div>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] text-slate-600 font-mono">FALSE POSITIVE RATE</div>
+<div class="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 text-[9px] text-slate-600 font-mono">TRUE POSITIVE RATE</div>
+</div>
+</div>
+<!-- Precision-Recall Curve -->
+<div class="bg-surface-container-lowest border border-outline-variant/10 rounded-xl p-8">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-lg font-manrope font-bold text-on-surface">Precision-Recall Curve</h3>
+<button class="text-primary text-[10px] font-bold uppercase tracking-widest hover:underline transition-all">Details</button>
+</div>
+<div class="aspect-square relative bg-[#0c0e14] rounded overflow-hidden">
+<div class="absolute inset-0 grid grid-cols-5 grid-rows-5 border border-outline-variant/5">
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-r border-b border-outline-variant/5"></div><div class="border-b border-outline-variant/5"></div>
+<div class="border-r border-outline-variant/5"></div><div class="border-r border-outline-variant/5"></div><div class="border-r border-outline-variant/5"></div><div class="border-r border-outline-variant/5"></div><div></div>
+</div>
+<div class="absolute bottom-0 left-0 w-full h-full p-4">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 100">
+<path d="M0,5 C40,5 95,15 100,100" fill="none" stroke="#4edea3" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M0,0 L100,100" opacity="0"></path>
+</svg>
+</div>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] text-slate-600 font-mono">RECALL</div>
+<div class="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 text-[9px] text-slate-600 font-mono">PRECISION</div>
+</div>
+</div>
+</section>
+<!-- Bottom Data Section -->
+<section class="grid grid-cols-12 gap-6 pb-12">
+<!-- Confusion Matrix -->
+<div class="col-span-12 xl:col-span-5 bg-surface-container-low rounded-xl p-8">
+<h3 class="text-lg font-manrope font-bold text-on-surface mb-8">Confusion Matrix</h3>
+<div class="grid grid-cols-3 gap-2">
+<div class="col-span-1"></div>
+<div class="text-center text-[10px] text-slate-500 font-mono uppercase pb-2">Pred: Negative</div>
+<div class="text-center text-[10px] text-slate-500 font-mono uppercase pb-2">Pred: Positive</div>
+<div class="flex items-center pr-4 text-[10px] text-slate-500 font-mono uppercase">Actual: Negative</div>
+<div class="aspect-square bg-primary-container/10 border border-primary/20 rounded-lg flex flex-col items-center justify-center">
+<span class="text-2xl font-mono font-bold text-on-surface">14,842</span>
+<span class="text-[9px] text-slate-500">TN</span>
+</div>
+<div class="aspect-square bg-error-container/5 border border-error/10 rounded-lg flex flex-col items-center justify-center opacity-60">
+<span class="text-2xl font-mono font-bold text-on-surface">241</span>
+<span class="text-[9px] text-slate-500">FP</span>
+</div>
+<div class="flex items-center pr-4 text-[10px] text-slate-500 font-mono uppercase">Actual: Positive</div>
+<div class="aspect-square bg-error-container/10 border border-error/20 rounded-lg flex flex-col items-center justify-center">
+<span class="text-2xl font-mono font-bold text-on-surface">432</span>
+<span class="text-[9px] text-slate-500">FN</span>
+</div>
+<div class="aspect-square bg-tertiary-container/30 border border-tertiary/40 rounded-lg flex flex-col items-center justify-center">
+<span class="text-2xl font-mono font-bold text-on-surface">8,951</span>
+<span class="text-[9px] text-slate-500">TP</span>
+</div>
+</div>
+<p class="mt-6 text-[11px] text-slate-500 italic">Matrix represents balanced validation set (n=24,466).</p>
+</div>
+<!-- Feature Impact -->
+<div class="col-span-12 xl:col-span-7 bg-surface-container-low rounded-xl p-8">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-lg font-manrope font-bold text-on-surface">Feature Importance (SHAP)</h3>
+<select class="bg-surface-container-high border-none rounded-lg text-xs font-mono text-slate-400 focus:ring-1 focus:ring-primary">
+<option>Global Importance</option>
+<option>Cluster A</option>
+<option>Cluster B</option>
+</select>
+</div>
+<div class="space-y-4">
+<!-- Feature Bar 1 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">transaction_amount_norm</span>
+<span class="text-primary">0.342</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<!-- Feature Bar 2 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">user_velocity_6h</span>
+<span class="text-primary">0.218</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary/80 rounded-full" style="width: 62%"></div>
+</div>
+</div>
+<!-- Feature Bar 3 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">merchant_risk_score</span>
+<span class="text-primary">0.154</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary/70 rounded-full" style="width: 48%"></div>
+</div>
+</div>
+<!-- Feature Bar 4 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">geo_location_mismatch</span>
+<span class="text-primary">0.092</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary/60 rounded-full" style="width: 31%"></div>
+</div>
+</div>
+<!-- Feature Bar 5 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">device_os_version</span>
+<span class="text-primary">0.061</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary/50 rounded-full" style="width: 20%"></div>
+</div>
+</div>
+<!-- Feature Bar 6 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">is_holiday_window</span>
+<span class="text-primary">0.045</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary/40 rounded-full" style="width: 14%"></div>
+</div>
+</div>
+<!-- Feature Bar 7 -->
+<div class="space-y-1">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-on-surface">time_since_last_login</span>
+<span class="text-primary">0.031</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-primary/30 rounded-full" style="width: 9%"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Floating Help Trigger -->
+<button class="fixed bottom-8 right-8 w-12 h-12 bg-primary-container text-white rounded-full flex items-center justify-center shadow-xl shadow-primary-container/40 active:scale-90 transition-transform z-50">
+<span class="material-symbols-outlined">help_center</span>
+</button>
+</body></html>

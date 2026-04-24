@@ -72,6 +72,7 @@ export interface Dataset {
   storage_key: string;
   row_count_estimate: number;
   column_count_estimate: number;
+  is_demo: boolean;
   schema_json: DatasetSchema;
   created_at: Date;
 }

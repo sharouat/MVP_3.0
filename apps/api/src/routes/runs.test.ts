@@ -11,6 +11,7 @@ vi.mock('../services/run-service', () => ({
   createRun: vi.fn(),
   getRun: vi.fn(),
   listRuns: vi.fn(),
+  listAllRuns: vi.fn(),
   updateRunStatus: vi.fn(),
 }));
 
@@ -30,18 +31,137 @@ vi.mock('../services/results-service', () => ({
   registerArtifact: vi.fn(),
 }));
 
+
+vi.mock('../services/auth-service', () => ({
+  getSessionUser: vi.fn(),
+}));
+
+vi.mock('../db/client', () => ({
+  db: {
+    query: vi.fn(),
+  },
+}));
+
+vi.mock('../services/storage-service', () => ({
+  getStorageBackend: vi.fn(() => ({
+    getStream: vi.fn(),
+  })),
+}));
+
+vi.mock('../services/dataset-schema-service', () => ({
+  readCsvHeaderFromStorage: vi.fn(),
+}));
+
 import runsRouter from './runs';
-import { createRun, getRun, listRuns, updateRunStatus } from '../services/run-service';
+import { createRun, getRun, listRuns, listAllRuns, updateRunStatus } from '../services/run-service';
 import { enqueueRun } from '../services/queue-service';
 import { createRunStep, updateStepStatus, logRunEvent } from '../services/run-step-service';
 import { getArtifacts, getArtifactsByType, registerArtifact } from '../services/results-service';
+import { getSessionUser } from '../services/auth-service';
+import { db } from '../db/client';
+import { readCsvHeaderFromStorage } from '../services/dataset-schema-service';
 
 describe('Run Routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
+  describe('GET /', () => {
+    it('rejects unauthenticated access to the runs list', async () => {
+      const res = await runsRouter.request('/', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(401);
+      const data = await res.json() as any;
+      expect(data.error.code).toBe('NO_SESSION');
+    });
+
+    it('lists runs when the session is valid', async () => {
+      (getSessionUser as any).mockResolvedValueOnce({
+        id: 'user-123',
+        email: 'demo@aramis.ai',
+        role: 'demo_user',
+      });
+      (listAllRuns as any).mockResolvedValueOnce([
+        {
+          id: 'run-123',
+          projectId: 'proj-123',
+          trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+          testDatasetId: null,
+          targetColumn: 'churn',
+          taskType: 'classification',
+          metric: 'auc',
+          cvStrategy: 'stratified_kfold',
+          modelFamilies: ['logistic_regression'],
+          status: 'CREATED',
+          best_score: null,
+          createdAt: new Date('2026-04-08T10:00:00Z'),
+          updatedAt: new Date('2026-04-08T10:00:00Z'),
+        },
+      ]);
+
+      const res = await runsRouter.request('/', {
+        method: 'GET',
+        headers: {
+          Cookie: 'session=valid-token',
+        },
+      });
+
+      expect(res.status).toBe(200);
+      const data = await res.json() as any;
+      expect(Array.isArray(data)).toBe(true);
+      expect(data).toHaveLength(1);
+      expect(data[0].id).toBe('run-123');
+      expect(getSessionUser).toHaveBeenCalledWith('valid-token');
+    });
+  });
+
   describe('POST /create', () => {
+    it('rejects a target column that is not present in the training dataset', async () => {
+      (getSessionUser as any).mockResolvedValueOnce({
+        id: 'user-123',
+        email: 'demo@aramis.ai',
+        role: 'demo_user',
+      });
+      (db.query as any)
+        .mockResolvedValueOnce({
+          rows: [{ id: 'proj-123' }],
+        })
+        .mockResolvedValueOnce({
+          rows: [{ id: '550e8400-e29b-41d4-a716-446655440000', storage_key: 'datasets/train.csv' }],
+        });
+      (readCsvHeaderFromStorage as any).mockResolvedValueOnce(['actual_target', 'feature_a']);
+
+      const res = await runsRouter.request('/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          Cookie: 'session=valid-token',
+        },
+        body: JSON.stringify({
+          projectId: 'default',
+          trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+          targetColumn: 'missing_target',
+          taskType: 'classification',
+          metric: 'auc',
+          cvStrategy: 'stratified_kfold',
+          modelFamilies: ['logistic_regression'],
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const data = await res.json() as any;
+      expect(data.error.code).toBe('VALIDATION_ERROR');
+      expect(data.error.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            field: 'target_column',
+          }),
+        ])
+      );
+    });
+
     it('accepts valid run creation request and enqueues it', async () => {
       const mockCreatedRun = {
         id: 'run-123',
@@ -67,20 +187,35 @@ describe('Run Routes', () => {
       (createRun as any).mockResolvedValueOnce(mockCreatedRun);
       (updateRunStatus as any).mockResolvedValueOnce(mockQueuedRun);
       (enqueueRun as any).mockResolvedValueOnce({ id: 'job-123' });
+      (getSessionUser as any).mockResolvedValueOnce({
+        id: 'user-123',
+        email: 'demo@aramis.ai',
+        role: 'demo_user',
+      });
+      (db.query as any)
+        .mockResolvedValueOnce({
+          rows: [{ id: 'proj-123' }],
+        })
+        .mockResolvedValueOnce({
+          rows: [{ id: '550e8400-e29b-41d4-a716-446655440000', storage_key: 'datasets/train.csv' }],
+        });
+      (readCsvHeaderFromStorage as any).mockResolvedValueOnce(['churn', 'feature_a']);
 
-      const res = await runsRouter.request('/create', {
+      const res = await runsRouter.request('/', {
         method: 'POST',
         body: JSON.stringify({
-          train_dataset_id: '550e8400-e29b-41d4-a716-446655440000',
-          test_dataset_id: '550e8400-e29b-41d4-a716-446655440001',
-          target_column: 'churn',
-          task_type: 'classification',
+          projectId: 'default',
+          trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+          testDatasetId: '550e8400-e29b-41d4-a716-446655440001',
+          targetColumn: 'churn',
+          taskType: 'classification',
           metric: 'auc',
-          cv_strategy: 'stratified_kfold',
-          model_families: ['logistic_regression', 'xgboost'],
+          cvStrategy: 'stratified_kfold',
+          modelFamilies: ['logistic_regression', 'xgboost'],
         }),
         headers: {
           'content-type': 'application/json',
+          Cookie: 'session=valid-token',
         },
       });
 
@@ -93,13 +228,20 @@ describe('Run Routes', () => {
     });
 
     it('validates all required fields', async () => {
-      const res = await runsRouter.request('/create', {
+      (getSessionUser as any).mockResolvedValueOnce({
+        id: 'user-123',
+        email: 'demo@aramis.ai',
+        role: 'demo_user',
+      });
+
+      const res = await runsRouter.request('/', {
         method: 'POST',
         body: JSON.stringify({
           // all fields missing
         }),
         headers: {
           'content-type': 'application/json',
+          Cookie: 'session=valid-token',
         },
       });
 
@@ -110,19 +252,26 @@ describe('Run Routes', () => {
     });
 
     it('rejects invalid UUID for train_dataset_id', async () => {
-      const res = await runsRouter.request('/create', {
+      (getSessionUser as any).mockResolvedValueOnce({
+        id: 'user-123',
+        email: 'demo@aramis.ai',
+        role: 'demo_user',
+      });
+
+      const res = await runsRouter.request('/', {
         method: 'POST',
         body: JSON.stringify({
-          train_dataset_id: 'not-a-uuid',
-          test_dataset_id: '550e8400-e29b-41d4-a716-446655440001',
-          target_column: 'churn',
-          task_type: 'classification',
+          trainDatasetId: 'not-a-uuid',
+          testDatasetId: '550e8400-e29b-41d4-a716-446655440001',
+          targetColumn: 'churn',
+          taskType: 'classification',
           metric: 'auc',
-          cv_strategy: 'stratified_kfold',
-          model_families: ['logistic_regression'],
+          cvStrategy: 'stratified_kfold',
+          modelFamilies: ['logistic_regression'],
         }),
         headers: {
           'content-type': 'application/json',
+          Cookie: 'session=valid-token',
         },
       });
 
@@ -408,6 +557,7 @@ describe('Run Routes', () => {
       expect(data.best_score).toBe(0.95);
       expect(data.artifacts.length).toBe(1);
       expect(data.artifacts[0].type).toBe('report');
+      expect(data.artifacts[0].download_url).toBe('http://localhost/runs/run-123/artifacts/art-1/download');
     });
 
     it('returns 404 for non-existent run', async () => {
@@ -420,6 +570,35 @@ describe('Run Routes', () => {
       expect(res.status).toBe(404);
       const data = await res.json() as any;
       expect(data.error.code).toBe('RUN_NOT_FOUND');
+    });
+
+    it('preserves best_score when it is zero', async () => {
+      const mockRun = {
+        id: 'run-123',
+        projectId: 'proj-123',
+        trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+        testDatasetId: '550e8400-e29b-41d4-a716-446655440001',
+        targetColumn: 'churn',
+        taskType: 'classification' as const,
+        metric: 'auc',
+        cvStrategy: 'stratified_kfold',
+        modelFamilies: ['logistic_regression'],
+        status: RunStatus.COMPLETED,
+        best_score: 0,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      (getRun as any).mockResolvedValueOnce(mockRun);
+      (getArtifacts as any).mockResolvedValueOnce([]);
+
+      const res = await runsRouter.request('/run-123/results', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const data = await res.json() as any;
+      expect(data.best_score).toBe(0);
     });
   });
 

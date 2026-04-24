@@ -97,8 +97,9 @@ describe('End-to-End Integration', () => {
       (getQueuedJob as any).mockResolvedValueOnce(mockJob);
 
       const job = await getQueuedJob();
-      expect(job.id).toBe(jobId);
-      expect(job.run_id).toBe(runId);
+      expect(job).not.toBeNull();
+      expect(job!.id).toBe(jobId);
+      expect(job!.run_id).toBe(runId);
 
       // Step 3: Worker marks job as started
       (markJobStarted as any).mockResolvedValueOnce({

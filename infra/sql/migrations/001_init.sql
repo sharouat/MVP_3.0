@@ -5,11 +5,12 @@
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255),
   role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'demo_user')),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 
 -- Projects table
 CREATE TABLE IF NOT EXISTS projects (
@@ -19,7 +20,7 @@ CREATE TABLE IF NOT EXISTS projects (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_projects_slug ON projects(slug);
+CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug);
 
 -- Datasets table
 CREATE TABLE IF NOT EXISTS datasets (
@@ -33,8 +34,8 @@ CREATE TABLE IF NOT EXISTS datasets (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_datasets_project ON datasets(project_id);
-CREATE INDEX idx_datasets_name ON datasets(name);
+CREATE INDEX IF NOT EXISTS idx_datasets_project ON datasets(project_id);
+CREATE INDEX IF NOT EXISTS idx_datasets_name ON datasets(name);
 
 -- Runs table (core run record)
 CREATE TABLE IF NOT EXISTS runs (
@@ -42,7 +43,7 @@ CREATE TABLE IF NOT EXISTS runs (
   project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   created_by UUID REFERENCES users(id) ON DELETE SET NULL,
   train_dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE RESTRICT,
-  test_dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE RESTRICT,
+  test_dataset_id UUID REFERENCES datasets(id) ON DELETE RESTRICT,
   target_column VARCHAR(255) NOT NULL,
   id_column VARCHAR(255),
   status VARCHAR(50) NOT NULL DEFAULT 'CREATED'
@@ -66,10 +67,10 @@ CREATE TABLE IF NOT EXISTS runs (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_runs_project ON runs(project_id);
-CREATE INDEX idx_runs_created_by ON runs(created_by);
-CREATE INDEX idx_runs_status ON runs(status);
-CREATE INDEX idx_runs_created_at ON runs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_runs_project ON runs(project_id);
+CREATE INDEX IF NOT EXISTS idx_runs_created_by ON runs(created_by);
+CREATE INDEX IF NOT EXISTS idx_runs_status ON runs(status);
+CREATE INDEX IF NOT EXISTS idx_runs_created_at ON runs(created_at DESC);
 
 -- Run steps table (phase tracking)
 CREATE TABLE IF NOT EXISTS run_steps (
@@ -84,8 +85,9 @@ CREATE TABLE IF NOT EXISTS run_steps (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_run_steps_run ON run_steps(run_id);
-CREATE INDEX idx_run_steps_phase ON run_steps(phase_code);
+CREATE INDEX IF NOT EXISTS idx_run_steps_run ON run_steps(run_id);
+CREATE INDEX IF NOT EXISTS idx_run_steps_phase ON run_steps(phase_code);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_run_steps_run_phase ON run_steps(run_id, phase_code);
 
 -- Run events table (event log for progress tracking)
 CREATE TABLE IF NOT EXISTS run_events (
@@ -96,9 +98,9 @@ CREATE TABLE IF NOT EXISTS run_events (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_run_events_run ON run_events(run_id);
-CREATE INDEX idx_run_events_ts ON run_events(ts DESC);
-CREATE INDEX idx_run_events_type ON run_events(event_type);
+CREATE INDEX IF NOT EXISTS idx_run_events_run ON run_events(run_id);
+CREATE INDEX IF NOT EXISTS idx_run_events_ts ON run_events(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_run_events_type ON run_events(event_type);
 
 -- Artefacts table (file metadata for outputs)
 CREATE TABLE IF NOT EXISTS artefacts (
@@ -113,8 +115,8 @@ CREATE TABLE IF NOT EXISTS artefacts (
   source_phase VARCHAR(255)
 );
 
-CREATE INDEX idx_artefacts_run ON artefacts(run_id);
-CREATE INDEX idx_artefacts_type ON artefacts(artefact_type);
+CREATE INDEX IF NOT EXISTS idx_artefacts_run ON artefacts(run_id);
+CREATE INDEX IF NOT EXISTS idx_artefacts_type ON artefacts(artefact_type);
 
 -- Queued jobs table (job queue for background execution)
 CREATE TABLE IF NOT EXISTS queued_jobs (
@@ -134,9 +136,9 @@ CREATE TABLE IF NOT EXISTS queued_jobs (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_queued_jobs_run ON queued_jobs(run_id);
-CREATE INDEX idx_queued_jobs_status ON queued_jobs(status);
-CREATE INDEX idx_queued_jobs_available_at ON queued_jobs(available_at);
+CREATE INDEX IF NOT EXISTS idx_queued_jobs_run ON queued_jobs(run_id);
+CREATE INDEX IF NOT EXISTS idx_queued_jobs_status ON queued_jobs(status);
+CREATE INDEX IF NOT EXISTS idx_queued_jobs_available_at ON queued_jobs(available_at);
 
 -- ETA history table (MD enrichment: for calibration and analytics)
 CREATE TABLE IF NOT EXISTS eta_history (
@@ -152,8 +154,8 @@ CREATE TABLE IF NOT EXISTS eta_history (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_eta_history_run ON eta_history(run_id);
-CREATE INDEX idx_eta_history_task_type ON eta_history(task_type);
+CREATE INDEX IF NOT EXISTS idx_eta_history_run ON eta_history(run_id);
+CREATE INDEX IF NOT EXISTS idx_eta_history_task_type ON eta_history(task_type);
 
 -- Sessions table (MD enrichment: for session management)
 CREATE TABLE IF NOT EXISTS sessions (
@@ -163,5 +165,5 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_sessions_user ON sessions(user_id);
-CREATE INDEX idx_sessions_expires ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);

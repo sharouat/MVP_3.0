@@ -1,6 +1,1 @@
-{
-  "/_not-found/page": "app/_not-found/page.js",
-  "/page": "app/page.js",
-  "/runs/[id]/page": "app/runs/[id]/page.js",
-  "/runs/create/page": "app/runs/create/page.js"
-}
+{}

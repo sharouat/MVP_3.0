@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS Intelligence | Run #AX-9942-B Performance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#bac3ff",
+                        "primary": "#bac3ff",
+                        "tertiary-container": "#007f57",
+                        "secondary": "#b9c8de",
+                        "primary-container": "#4361ee",
+                        "surface-variant": "#33343b",
+                        "secondary-container": "#39485a",
+                        "on-tertiary": "#003824",
+                        "on-error": "#690005",
+                        "on-primary": "#00218d",
+                        "on-tertiary-container": "#ccffe2",
+                        "on-primary-container": "#f4f2ff",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "surface": "#111319",
+                        "error": "#ffb4ab",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#191b22",
+                        "outline-variant": "#444655",
+                        "surface-dim": "#111319",
+                        "surface-container": "#1e1f26",
+                        "surface-bright": "#373940",
+                        "on-primary-fixed": "#001159",
+                        "on-secondary-container": "#a7b6cc",
+                        "surface-container-high": "#282a30",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container-lowest": "#0c0e14",
+                        "primary-fixed": "#dee1ff",
+                        "primary-fixed-dim": "#bac3ff",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "outline": "#8e8fa1",
+                        "on-secondary": "#233143",
+                        "on-surface-variant": "#c4c5d7",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "on-background": "#e2e2eb",
+                        "error-container": "#93000a",
+                        "tertiary": "#4edea3",
+                        "inverse-surface": "#e2e2eb",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "inverse-on-surface": "#2e3037",
+                        "secondary-fixed": "#d4e4fa",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "on-surface": "#e2e2eb",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface-container-highest": "#33343b",
+                        "inverse-primary": "#2e4edc",
+                        "background": "#111319"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-headline { font-family: 'Manrope', sans-serif; }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(51, 52, 59, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-8 py-4 w-full bg-[#111319] dark:bg-[#111319] font-['Manrope'] tracking-tight">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-[#4361EE]">ARAMIS Intelligence</span>
+<div class="hidden md:flex gap-6">
+<a class="text-slate-400 font-medium hover:text-white transition-colors duration-200 cursor-pointer active:scale-95" href="#">Models</a>
+<a class="text-slate-400 font-medium hover:text-white transition-colors duration-200 cursor-pointer active:scale-95" href="#">Datasets</a>
+<a class="text-[#4361EE] border-b-2 border-[#4361EE] pb-1 font-medium cursor-pointer active:scale-95" href="#">Deployments</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="bg-[#191b22] px-4 py-1.5 rounded-full flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400 text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm text-on-surface w-48" placeholder="Search experiments..." type="text"/>
+</div>
+<div class="flex items-center gap-4 text-slate-400">
+<span class="material-symbols-outlined cursor-pointer hover:text-white">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-white">settings</span>
+<img alt="User profile" class="w-8 h-8 rounded-full border border-outline-variant" data-alt="profile photo of a professional data scientist in a modern office environment with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCABPaY3lkbqL06tZYlPYxXO-AZXz_hyZxPqH0f_IhbIJ4XzIa_jH-HTf03EEc14YfzU0_RToidjLd-bO9HNe-fSNH-YfRaBHfP1cwiagoZwZwXm20alMjGTfHaTDPUUCMixVA-ZZn1QOj0WJlReZT8H8OyFKvlWn9f1oP2Gw-H3muFA8jmkx0HgVke0lmoxYA_OcGBCwAanN8zuxE3Gdzd7Hjq6WD84HfJQGtSkzQhJLE9MLjdUZkRZ9Fklp0aD_3ffoBcdBxsAI9-"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-full w-64 bg-[#191b22] dark:bg-[#191b22] flex flex-col h-full border-r border-transparent font-['Manrope'] text-sm">
+<div class="p-6">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white">insights</span>
+</div>
+<div>
+<h3 class="font-bold text-on-surface">Model Observatory</h3>
+<p class="text-[10px] text-slate-500 tracking-widest uppercase">v2.4.0-alpha</p>
+</div>
+</div>
+<button class="w-full py-3 px-4 bg-primary-container hover:bg-[#4361ee] text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-95 mb-8">
+<span class="material-symbols-outlined text-sm">add</span>
+                New Experiment
+            </button>
+<nav class="space-y-1">
+<a class="bg-[#282a30] text-[#4361EE] border-r-4 border-[#4361EE] flex items-center gap-4 px-6 py-4 w-full transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span> Metrics
+                </a>
+<a class="text-slate-500 hover:text-slate-300 hover:bg-[#282a30] flex items-center gap-4 px-6 py-4 w-full transition-all" href="#">
+<span class="material-symbols-outlined">terminal</span> Logs
+                </a>
+<a class="text-slate-500 hover:text-slate-300 hover:bg-[#282a30] flex items-center gap-4 px-6 py-4 w-full transition-all" href="#">
+<span class="material-symbols-outlined">database</span> Registry
+                </a>
+<a class="text-slate-500 hover:text-slate-300 hover:bg-[#282a30] flex items-center gap-4 px-6 py-4 w-full transition-all" href="#">
+<span class="material-symbols-outlined">science</span> Experiments
+                </a>
+</nav>
+</div>
+<div class="mt-auto p-6 space-y-1 border-t border-outline-variant/10">
+<a class="text-slate-500 hover:text-slate-300 flex items-center gap-4 px-6 py-3 w-full transition-all" href="#">
+<span class="material-symbols-outlined">help</span> Documentation
+            </a>
+<a class="text-slate-500 hover:text-slate-300 flex items-center gap-4 px-6 py-3 w-full transition-all" href="#">
+<span class="material-symbols-outlined">contact_support</span> Support
+            </a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 pt-24 px-8 pb-12">
+<header class="mb-10 flex justify-between items-end">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<span class="px-2 py-0.5 bg-tertiary/10 text-tertiary text-[10px] font-bold rounded-full border border-tertiary/20">COMPLETED</span>
+<span class="text-slate-500 font-mono text-sm">Run #AX-9942-B</span>
+</div>
+<h1 class="text-4xl font-extrabold font-headline tracking-tighter text-on-surface">Performance Deep-Dive</h1>
+<p class="text-on-surface-variant/80 mt-1">Champion Model: Gradient Boosted Trees Ensemble (V4)</p>
+</div>
+<div class="flex gap-3">
+<button class="bg-surface-container-high px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined text-sm">download</span> Export Report
+                </button>
+<button class="bg-primary-container px-4 py-2 rounded-lg text-sm font-bold text-white flex items-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm">rocket_launch</span> Deploy to Production
+                </button>
+</div>
+</header>
+<!-- Bento Grid -->
+<div class="grid grid-cols-12 gap-6 auto-rows-[minmax(180px,auto)]">
+<!-- Champion Metrics Section -->
+<div class="col-span-12 lg:col-span-3 space-y-6">
+<!-- Accuracy -->
+<div class="bg-surface-container-low p-6 rounded-xl border border-transparent hover:bg-surface-container-high transition-all group">
+<div class="flex justify-between items-start mb-4">
+<span class="text-slate-500 font-bold text-xs uppercase tracking-widest">Accuracy</span>
+<span class="material-symbols-outlined text-primary text-xl">verified</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-5xl font-extrabold font-headline tracking-tighter text-on-surface group-hover:text-primary transition-colors">94.2</span>
+<span class="text-xl font-bold text-slate-500">%</span>
+</div>
+<div class="mt-4 flex items-center gap-2 text-xs text-tertiary">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span>+1.4% vs baseline</span>
+</div>
+</div>
+<!-- F1 Score -->
+<div class="bg-surface-container-low p-6 rounded-xl border border-transparent">
+<div class="flex justify-between items-start mb-4">
+<span class="text-slate-500 font-bold text-xs uppercase tracking-widest">F1 Score</span>
+<span class="material-symbols-outlined text-slate-500">info</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-5xl font-extrabold font-headline tracking-tighter text-on-surface">0.92</span>
+</div>
+<div class="mt-4 w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[92%] shadow-[0_0_10px_rgba(67,97,238,0.5)]"></div>
+</div>
+</div>
+</div>
+<!-- Main ROC Curve Graph -->
+<div class="col-span-12 lg:col-span-6 bg-surface-container-low p-8 rounded-xl relative overflow-hidden">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h3 class="font-headline font-bold text-xl text-on-surface">ROC Curve</h3>
+<p class="text-xs text-slate-500 font-mono">Area Under Curve: 0.982</p>
+</div>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<span class="text-[10px] font-bold text-slate-400">CHAMPION</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-dashed border-slate-600"></span>
+<span class="text-[10px] font-bold text-slate-400">BASELINE</span>
+</div>
+</div>
+</div>
+<div class="h-64 w-full relative">
+<!-- Grid Lines Mock -->
+<div class="absolute inset-0 flex flex-col justify-between opacity-10">
+<div class="border-t border-on-surface w-full"></div>
+<div class="border-t border-on-surface w-full"></div>
+<div class="border-t border-on-surface w-full"></div>
+<div class="border-t border-on-surface w-full"></div>
+<div class="border-t border-on-surface w-full"></div>
+</div>
+<!-- SVG Graph -->
+<svg class="w-full h-full" viewbox="0 0 400 200">
+<!-- Baseline -->
+<line stroke="#444655" stroke-dasharray="4" stroke-width="1" x1="0" x2="400" y1="200" y2="0"></line>
+<!-- ROC Curve -->
+<path d="M 0 200 Q 20 20, 400 0" fill="none" stroke="#4361EE" stroke-linecap="round" stroke-width="3"></path>
+<!-- Glow -->
+<path d="M 0 200 Q 20 20, 400 0" fill="none" stroke="#4361EE" stroke-opacity="0.1" stroke-width="8"></path>
+<!-- Hover Point -->
+<circle cx="120" cy="40" fill="#4361EE" r="4"></circle>
+<circle cx="120" cy="40" fill="#4361EE" fill-opacity="0.2" r="8"></circle>
+</svg>
+<!-- Tooltip Mock -->
+<div class="absolute top-4 left-[30%] glass-panel px-3 py-2 rounded-lg border border-outline-variant/20">
+<p class="text-[10px] text-slate-400 font-mono">TPR: 0.88 | FPR: 0.12</p>
+</div>
+</div>
+<div class="flex justify-between mt-4 text-[10px] text-slate-600 font-mono">
+<span>0.0 False Positive Rate</span>
+<span>1.0</span>
+</div>
+</div>
+<!-- Confusion Matrix -->
+<div class="col-span-12 lg:col-span-3 bg-surface-container-low p-6 rounded-xl flex flex-col">
+<h3 class="font-headline font-bold text-lg mb-6">Confusion Matrix</h3>
+<div class="grid grid-cols-2 gap-2 flex-grow">
+<div class="aspect-square bg-primary-container flex flex-col items-center justify-center rounded-lg">
+<span class="text-2xl font-bold text-white">4,281</span>
+<span class="text-[9px] uppercase tracking-tighter opacity-70">True Positive</span>
+</div>
+<div class="aspect-square bg-surface-container-highest/50 flex flex-col items-center justify-center rounded-lg border border-outline-variant/10">
+<span class="text-2xl font-bold text-slate-400">142</span>
+<span class="text-[9px] uppercase tracking-tighter opacity-50">False Negative</span>
+</div>
+<div class="aspect-square bg-surface-container-highest/50 flex flex-col items-center justify-center rounded-lg border border-outline-variant/10">
+<span class="text-2xl font-bold text-slate-400">204</span>
+<span class="text-[9px] uppercase tracking-tighter opacity-50">False Positive</span>
+</div>
+<div class="aspect-square bg-primary-container/60 flex flex-col items-center justify-center rounded-lg">
+<span class="text-2xl font-bold text-white">3,982</span>
+<span class="text-[9px] uppercase tracking-tighter opacity-70">True Negative</span>
+</div>
+</div>
+</div>
+<!-- SHAP Importance -->
+<div class="col-span-12 lg:col-span-4 bg-surface-container-low p-6 rounded-xl">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline font-bold text-lg">SHAP Feature Importance</h3>
+<span class="material-symbols-outlined text-slate-500 text-sm">settings_input_component</span>
+</div>
+<div class="space-y-5">
+<div class="space-y-2">
+<div class="flex justify-between text-xs">
+<span class="text-slate-300 font-mono">user_engagement_score</span>
+<span class="text-primary font-bold">+0.44</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full">
+<div class="h-full bg-primary rounded-full w-[88%]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs">
+<span class="text-slate-300 font-mono">session_duration_min</span>
+<span class="text-primary font-bold">+0.32</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full">
+<div class="h-full bg-primary rounded-full w-[64%] opacity-80"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs">
+<span class="text-slate-300 font-mono">historical_conversion</span>
+<span class="text-primary font-bold">+0.21</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full">
+<div class="h-full bg-primary rounded-full w-[42%] opacity-60"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs">
+<span class="text-slate-300 font-mono">device_tier_premium</span>
+<span class="text-primary font-bold">+0.12</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full">
+<div class="h-full bg-primary rounded-full w-[24%] opacity-40"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Precision-Recall Curve -->
+<div class="col-span-12 lg:col-span-5 bg-surface-container-low p-6 rounded-xl">
+<h3 class="font-headline font-bold text-lg mb-6">Precision-Recall Curve</h3>
+<div class="h-48 w-full">
+<svg class="w-full h-full" viewbox="0 0 300 150">
+<path d="M 0 10 L 150 20 L 250 80 L 300 140" fill="none" stroke="#4361EE" stroke-width="2"></path>
+<path d="M 0 10 L 150 20 L 250 80 L 300 140 L 300 150 L 0 150 Z" fill="url(#grad1)" fill-opacity="0.1"></path>
+<defs>
+<lineargradient id="grad1" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#4361EE;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#4361EE;stop-opacity:0"></stop>
+</lineargradient>
+</defs>
+<circle cx="200" cy="50" fill="#bac3ff" r="3"></circle>
+</svg>
+</div>
+<div class="flex justify-between mt-2 text-[9px] font-mono text-slate-500 uppercase tracking-widest">
+<span>Recall</span>
+<span>Precision</span>
+</div>
+</div>
+<!-- Metric Stability (Sparkline) -->
+<div class="col-span-12 lg:col-span-3 bg-surface-container-low p-6 rounded-xl flex flex-col justify-between">
+<div>
+<h3 class="font-headline font-bold text-lg mb-1">CV Stability</h3>
+<p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Standard Deviation: 0.004</p>
+</div>
+<div class="flex items-end gap-1.5 h-16 mb-2">
+<div class="flex-grow bg-primary-container/20 h-[80%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[85%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[82%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container h-[95%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[78%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[81%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[84%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[79%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[83%] rounded-sm hover:bg-primary transition-colors"></div>
+<div class="flex-grow bg-primary-container/20 h-[80%] rounded-sm hover:bg-primary transition-colors"></div>
+</div>
+<p class="text-[10px] text-slate-400">10-Fold Cross-Validation Fold Stability</p>
+</div>
+<!-- Supplementary Data / Quick Stats -->
+<div class="col-span-12 lg:col-span-12 bg-surface-container-low p-6 rounded-xl overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+<th class="pb-4">Metric Category</th>
+<th class="pb-4">Holdout Score</th>
+<th class="pb-4">Training Score</th>
+<th class="pb-4">Diff</th>
+<th class="pb-4">Status</th>
+</tr>
+</thead>
+<tbody class="text-sm font-medium">
+<tr class="border-b border-outline-variant/10 hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-slate-300">Mean Squared Error</td>
+<td class="py-4">0.142</td>
+<td class="py-4">0.138</td>
+<td class="py-4 text-tertiary">0.004</td>
+<td class="py-4"><span class="px-2 py-0.5 bg-tertiary/10 text-tertiary text-[10px] rounded-full">OPTIMAL</span></td>
+</tr>
+<tr class="border-b border-outline-variant/10 hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-slate-300">Log Loss</td>
+<td class="py-4">0.285</td>
+<td class="py-4">0.279</td>
+<td class="py-4 text-tertiary">0.006</td>
+<td class="py-4"><span class="px-2 py-0.5 bg-tertiary/10 text-tertiary text-[10px] rounded-full">OPTIMAL</span></td>
+</tr>
+<tr class="hover:bg-surface-bright/20 transition-colors">
+<td class="py-4 font-mono text-slate-300">Matthews Correlation</td>
+<td class="py-4">0.841</td>
+<td class="py-4">0.835</td>
+<td class="py-4 text-tertiary">0.006</td>
+<td class="py-4"><span class="px-2 py-0.5 bg-tertiary/10 text-tertiary text-[10px] rounded-full">OPTIMAL</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<!-- FAB Suppression: On Detail/Analytics screens FAB is suppressed per directive -->
+</body></html>

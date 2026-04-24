@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS | Run Detail - Completed</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#4edea3",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#233143",
+                        "surface-variant": "#33343b",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "secondary-container": "#39485a",
+                        "surface-dim": "#111319",
+                        "on-primary-container": "#f4f2ff",
+                        "on-primary-fixed": "#001159",
+                        "on-background": "#e2e2eb",
+                        "error-container": "#93000a",
+                        "inverse-on-surface": "#2e3037",
+                        "outline": "#8e8fa1",
+                        "primary": "#bac3ff",
+                        "secondary": "#b9c8de",
+                        "primary-container": "#4361ee",
+                        "surface-container": "#1e1f26",
+                        "inverse-surface": "#e2e2eb",
+                        "secondary-fixed": "#d4e4fa",
+                        "outline-variant": "#444655",
+                        "on-surface-variant": "#c4c5d7",
+                        "surface-tint": "#bac3ff",
+                        "surface": "#111319",
+                        "on-tertiary-container": "#ccffe2",
+                        "surface-container-low": "#191b22",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container-highest": "#33343b",
+                        "surface-container-lowest": "#0c0e14",
+                        "on-tertiary": "#003824",
+                        "background": "#111319",
+                        "tertiary-container": "#007f57",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "on-primary": "#00218d",
+                        "on-secondary-container": "#a7b6cc",
+                        "inverse-primary": "#2e4edc",
+                        "primary-fixed-dim": "#bac3ff",
+                        "surface-bright": "#373940",
+                        "primary-fixed": "#dee1ff",
+                        "surface-container-high": "#282a30",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-surface": "#e2e2eb",
+                        "on-secondary-fixed": "#0d1c2d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+        .data-mono { font-family: 'Roboto Mono', monospace; }
+        .glass-effect { backdrop-filter: blur(20px); }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-container selection:text-white">
+<!-- TopNavBar from JSON -->
+<nav class="bg-[#111319]/80 backdrop-blur-xl flex justify-between items-center w-full px-8 h-16 fixed top-0 z-50">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-slate-100 font-['Manrope']">ARAMIS</span>
+<div class="hidden md:flex gap-6">
+<a class="text-[#4361ee] border-b-2 border-[#4361ee] pb-1 font-['Manrope'] tracking-tight" href="#">Runs</a>
+<a class="text-slate-400 hover:text-slate-200 transition-colors font-['Manrope'] tracking-tight" href="#">Datasets</a>
+<a class="text-slate-400 hover:text-slate-200 transition-colors font-['Manrope'] tracking-tight" href="#">Models</a>
+<a class="text-slate-400 hover:text-slate-200 transition-colors font-['Manrope'] tracking-tight" href="#">Deployments</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-white/5 transition-all rounded-full">
+<span class="material-symbols-outlined text-slate-400">sensors</span>
+</button>
+<button class="p-2 hover:bg-white/5 transition-all rounded-full relative">
+<span class="material-symbols-outlined text-slate-400">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant/30">
+<img alt="User Profile" data-alt="professional headshot of a developer in a modern office with soft cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACOkoPZOv3jHFZ2-dNIxCzehopEYpFquELRv0TtHCuqqrePsOQK3Kr3Ld6-sIalCOO58mUT5yojouoG04aBH4CanIEod5cudVeojsHHpPpoc9tQoZ4RTxtm6uRZkAnFyv9w5NJVFHs5Ol3Wyf4L-hb_vb9s-67f14AfEYZrEdGbYgDaoxNFSmu5Q3wR4F9u4Ou9VR6HuhSuYMt6X5m8HGUChfHgjDwli1iTPnD3r3B9VYKBgvlr3rVc4F5LCfgzZWiEaSY3uxDM3UR"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar from JSON -->
+<aside class="fixed left-0 h-full w-64 bg-[#191b22] flex flex-col py-6 shadow-2xl shadow-black/20 hidden md:flex mt-16">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div>
+<h3 class="text-lg font-black text-slate-50 font-['Manrope']">ARAMIS</h3>
+<p class="text-xs text-slate-500 font-medium">v2.4.0-pro</p>
+</div>
+</div>
+</div>
+<div class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 mx-2 text-slate-400 hover:bg-[#282a30]/50 rounded-lg transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-[#282a30] text-[#4361ee] rounded-lg mx-2 transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">science</span>
+<span class="font-medium">Experiments</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 mx-2 text-slate-400 hover:bg-[#282a30]/50 rounded-lg transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">database</span>
+<span class="font-medium">Data Factory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 mx-2 text-slate-400 hover:bg-[#282a30]/50 rounded-lg transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">magic_button</span>
+<span class="font-medium">AutoML Wizard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 mx-2 text-slate-400 hover:bg-[#282a30]/50 rounded-lg transition-transform hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-medium">Settings</span>
+</a>
+</div>
+<div class="px-4 mb-6">
+<button class="w-full py-3 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-xl shadow-lg shadow-primary-container/20">
+                New Experiment
+            </button>
+</div>
+<div class="border-t border-outline-variant/10 pt-4">
+<a class="flex items-center gap-3 px-4 py-2 mx-2 text-slate-500 hover:text-slate-300" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-sm font-medium">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 mx-2 text-slate-500 hover:text-slate-300" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="text-sm font-medium">Documentation</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-24 px-8 pb-12 min-h-screen bg-surface">
+<!-- Page Header -->
+<header class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<span class="text-slate-500 text-sm font-medium tracking-widest uppercase">Experiment Run</span><span class="text-primary text-sm font-bold data-mono ml-2">#AX-9942-B</span>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary/10 text-tertiary text-xs font-bold flex items-center gap-1.5 border border-tertiary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span><span class="text-primary text-sm font-bold data-mono ml-2">#AX-9942-B</span>
+                        COMPLETED
+                    </span>
+</div>
+<h1 class="text-4xl font-extrabold tracking-tight text-white mb-2">S15 &amp; S30 Hybrid Run</h1>
+<p class="text-on-surface-variant max-w-2xl">Automated neural architecture search completed across 48 GPU nodes. Hyperparameter optimization finalized with 98.4% convergence accuracy.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-semibold flex items-center gap-2 hover:bg-surface-bright transition-all">
+<span class="material-symbols-outlined text-[20px]">share</span>
+                    Share
+                </button>
+<button class="px-5 py-2.5 rounded-xl bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold flex items-center gap-2 shadow-lg shadow-primary-container/20 hover:scale-[1.02] transition-all">
+<span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                    Export PDF
+                </button>
+</div>
+</header>
+<!-- Premium Dashboard Panel (Bento Grid) -->
+<section class="grid grid-cols-12 gap-6 items-start">
+<!-- LEFT COLUMN: Champion Overview -->
+<div class="col-span-12 lg:col-span-4 space-y-6">
+<!-- Champion Model Score -->
+<div class="bg-surface-container-low rounded-xl p-8 relative overflow-hidden border-l-4 border-primary">
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-8">
+<div>
+<h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-1">Champion Model</h2>
+<h3 class="text-2xl font-bold text-white">XGBoost-V4-Pro</h3>
+</div>
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+<div class="flex flex-col items-center justify-center py-6">
+<div class="relative w-48 h-48">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-highest" cx="96" cy="96" fill="transparent" r="88" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary" cx="96" cy="96" fill="transparent" r="88" stroke="currentColor" stroke-dasharray="552.92" stroke-dashoffset="16.5" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-5xl font-black text-white data-mono">97.4%</span>
+<span class="text-xs font-bold text-slate-500 tracking-tighter uppercase">Overall Score</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-8">
+<div class="p-3 rounded-lg bg-surface-container-high/50">
+<p class="text-xs text-slate-500 font-bold mb-1">PRECISION</p>
+<p class="text-lg font-bold text-white data-mono">0.984</p>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-high/50">
+<p class="text-xs text-slate-500 font-bold mb-1">RECALL</p>
+<p class="text-lg font-bold text-white data-mono">0.962</p>
+</div>
+</div>
+</div>
+<!-- Background aesthetic flare -->
+<div class="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/10 blur-3xl rounded-full"></div>
+</div>
+<!-- Artifacts -->
+<div class="bg-surface-container-low rounded-xl p-6">
+<h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest mb-6">Generated Artifacts</h2>
+<div class="space-y-3">
+<div class="group flex items-center justify-between p-4 bg-surface-container-high rounded-xl hover:bg-surface-bright transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">deployed_code</span>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Model-S30.onnx</p>
+<p class="text-xs text-slate-500">142.5 MB • Ready for edge</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary">download</span>
+</div>
+<div class="group flex items-center justify-between p-4 bg-surface-container-high rounded-xl hover:bg-surface-bright transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-tertiary/10 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Analysis_Report.pdf</p>
+<p class="text-xs text-slate-500">4.2 MB • Interactive Plots</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-500 group-hover:text-tertiary">open_in_new</span>
+</div>
+<div class="group flex items-center justify-between p-4 bg-surface-container-high rounded-xl hover:bg-surface-bright transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">table_chart</span>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Validation_Set.csv</p>
+<p class="text-xs text-slate-500">28.9 MB • Raw predictions</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-500 group-hover:text-secondary">file_download</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Data Visualizations -->
+<div class="col-span-12 lg:col-span-8 space-y-6">
+<!-- Model Ranking Chart -->
+<div class="bg-surface-container-lowest glass-effect rounded-xl p-8">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="text-xl font-bold text-white">Model Ranking</h2>
+<p class="text-sm text-slate-500">Top 5 architectures sorted by cross-validation AUC</p>
+</div>
+<button class="text-xs font-bold text-primary tracking-widest uppercase hover:underline">View All 42 Models</button>
+</div>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+<span>XGBOOST-V4-PRO (CHAMPION)</span>
+<span class="data-mono">0.974</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 97.4%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+<span>LIGHTGBM-OPTIMIZED</span>
+<span class="data-mono">0.958</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full opacity-80" style="width: 95.8%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+<span>CATBOOST-GEN-2</span>
+<span class="data-mono">0.921</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full opacity-60" style="width: 92.1%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+<span>RANDOM-FOREST-ENS</span>
+<span class="data-mono">0.884</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full opacity-40" style="width: 88.4%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold text-slate-400 mb-1">
+<span>LINEAR-REGRESSION-BASELINE</span>
+<span class="data-mono">0.742</span>
+</div>
+<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full opacity-20" style="width: 74.2%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Feature Importance Grid -->
+<div class="bg-surface-container-low rounded-xl p-8">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="text-xl font-bold text-white">Global Feature Importance</h2>
+<p class="text-sm text-slate-500">Shapley values indicating variable influence on predictions</p>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1 rounded-lg bg-surface-container-highest text-xs font-bold text-slate-300">SHAP</span>
+<span class="px-3 py-1 rounded-lg bg-surface-container-highest text-xs font-bold text-slate-300">Gain</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<span class="text-sm font-medium text-slate-200">User_Retention_30d</span>
+<span class="text-[10px] text-tertiary font-bold tracking-widest">+12.4%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full" style="width: 84%"></div>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-500 data-mono w-8 text-right">.84</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<span class="text-sm font-medium text-slate-200">Avg_Session_Depth</span>
+<span class="text-[10px] text-slate-500 font-bold tracking-widest">-2.1%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full opacity-70" style="width: 72%"></div>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-500 data-mono w-8 text-right">.72</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<span class="text-sm font-medium text-slate-200">Geographic_Region_ID</span>
+<span class="text-[10px] text-tertiary font-bold tracking-widest">+4.8%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full opacity-60" style="width: 65%"></div>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-500 data-mono w-8 text-right">.65</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<span class="text-sm font-medium text-slate-200">Purchase_Frequency</span>
+<span class="text-[10px] text-tertiary font-bold tracking-widest">+18.2%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full opacity-50" style="width: 58%"></div>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-500 data-mono w-8 text-right">.58</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<span class="text-sm font-medium text-slate-200">Last_Login_Latency</span>
+<span class="text-[10px] text-error font-bold tracking-widest">-11.5%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full opacity-30" style="width: 42%"></div>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-500 data-mono w-8 text-right">.42</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<span class="text-sm font-medium text-slate-200">Total_Spend_USD</span>
+<span class="text-[10px] text-tertiary font-bold tracking-widest">+0.4%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full opacity-20" style="width: 31%"></div>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-500 data-mono w-8 text-right">.31</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Model Hyperparameters & Environment Details -->
+<section class="mt-12">
+<div class="bg-surface-container rounded-xl overflow-hidden">
+<div class="grid grid-cols-1 md:grid-cols-4 border-b border-outline-variant/10">
+<div class="p-6 border-r border-outline-variant/10">
+<h4 class="text-xs font-bold text-slate-500 uppercase mb-2">Total Compute</h4>
+<p class="text-2xl font-bold text-white data-mono">1,482 <span class="text-sm font-medium text-slate-500">GPU/h</span></p>
+</div>
+<div class="p-6 border-r border-outline-variant/10">
+<h4 class="text-xs font-bold text-slate-500 uppercase mb-2">Data Rows</h4>
+<p class="text-2xl font-bold text-white data-mono">14.2M <span class="text-sm font-medium text-slate-500">Records</span></p>
+</div>
+<div class="p-6 border-r border-outline-variant/10">
+<h4 class="text-xs font-bold text-slate-500 uppercase mb-2">Framework</h4>
+<p class="text-2xl font-bold text-white flex items-center gap-2">PyTorch <span class="px-2 py-0.5 rounded-lg bg-surface-container-highest text-xs text-slate-400">2.1.x</span></p>
+</div>
+<div class="p-6">
+<h4 class="text-xs font-bold text-slate-500 uppercase mb-2">Last Epoch</h4>
+<p class="text-2xl font-bold text-white data-mono">400/400</p>
+</div>
+</div>
+<div class="p-8">
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-lg font-bold text-white">Execution Timeline</h3>
+<div class="flex items-center gap-4 text-xs font-medium text-slate-500">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary"></span> Training</span>
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-tertiary"></span> Validation</span>
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span> Deployment Readiness</span>
+</div>
+</div>
+<!-- Timeline visualization -->
+<div class="relative h-12 w-full bg-surface-container-high rounded-full overflow-hidden flex">
+<div class="h-full bg-primary" style="width: 65%"></div>
+<div class="h-full bg-tertiary" style="width: 25%"></div>
+<div class="h-full bg-secondary" style="width: 10%"></div>
+</div>
+<div class="flex justify-between mt-4 text-[10px] font-bold text-slate-500 data-mono uppercase tracking-widest">
+<span>Started: 2023-11-20 08:00 AM</span>
+<span>Completed: 2023-11-21 04:22 AM</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#111319]/90 backdrop-blur-xl border-t border-outline-variant/10 flex justify-around items-center px-4 z-50">
+<a class="flex flex-col items-center text-primary" href="#">
+<span class="material-symbols-outlined">science</span>
+<span class="text-[10px] font-bold mt-0.5">Runs</span>
+</a>
+<a class="flex flex-col items-center text-slate-500" href="#">
+<span class="material-symbols-outlined">database</span>
+<span class="text-[10px] font-bold mt-0.5">Data</span>
+</a>
+<a class="flex flex-col items-center text-slate-500" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-[10px] font-bold mt-0.5">Models</span>
+</a>
+<a class="flex flex-col items-center text-slate-500" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-bold mt-0.5">Setup</span>
+</a>
+</nav>
+</body></html>

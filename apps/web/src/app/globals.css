@@ -3,28 +3,79 @@
 @tailwind utilities;
 
 @layer base {
-  /* Typography */
+  :root {
+    --surface: #111319;
+    --surface-container-low: #191b22;
+    --surface-container: #1e1f26;
+    --surface-container-high: #282a30;
+    --surface-container-highest: #33343b;
+    --surface-container-lowest: #0c0e14;
+    --on-surface: #e2e2eb;
+    --on-surface-variant: #c4c5d7;
+    --primary: #bac3ff;
+    --primary-container: #4361ee;
+    --tertiary: #4edea3;
+    --error: #ffb4ab;
+    --error-container: #93000a;
+    --outline: #8e8fa1;
+    --outline-variant: #444655;
+  }
+
+  .dark {
+    --surface: #111319;
+    --surface-container-low: #191b22;
+    --surface-container: #1e1f26;
+    --surface-container-high: #282a30;
+    --surface-container-highest: #33343b;
+    --surface-container-lowest: #0c0e14;
+    --on-surface: #e2e2eb;
+    --on-surface-variant: #c4c5d7;
+    --primary: #bac3ff;
+    --primary-container: #4361ee;
+    --tertiary: #4edea3;
+    --error: #ffb4ab;
+    --error-container: #93000a;
+    --outline: #8e8fa1;
+    --outline-variant: #444655;
+  }
+
   body {
-    @apply font-sans text-base leading-normal;
+    font-family: 'Inter', var(--font-inter), system-ui, sans-serif;
+    background-color: #111319;
+    color: #e2e2eb;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Manrope', var(--font-manrope), system-ui, sans-serif;
   }
 
   h1 {
-    @apply text-3xl font-bold;
+    @apply text-3xl font-bold tracking-tight;
   }
 
   h2 {
     @apply text-2xl font-semibold;
+    letter-spacing: -0.02em;
   }
 
   h3 {
     @apply text-xl font-semibold;
+    letter-spacing: -0.02em;
   }
 
-  /* Focus states */
+  /* Material Symbols Outlined — baseline icon settings */
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+
+  /* Focus states — uses Stitch primary accent */
   button:focus-visible,
   a:focus-visible,
   input:focus-visible {
-    @apply outline-2 outline-offset-2 outline-primary;
+    @apply outline-2 outline-offset-2 outline-primary-container;
   }
 }
 
@@ -34,29 +85,29 @@
     @apply transition-all duration-200 ease-out;
   }
 
-  /* Cards */
+  /* Cards — No borders per DESIGN.md "No-Line" rule */
   .card {
-    @apply rounded-lg bg-white p-6 shadow-sm;
+    @apply rounded-xl bg-surface-container-low p-6;
   }
 
-  /* Buttons */
+  /* Buttons — Stitch signature actions */
   .btn {
-    @apply rounded-lg px-4 py-2.5 font-medium transition-smooth disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply rounded-xl px-4 py-2.5 font-medium transition-smooth disabled:opacity-50 disabled:cursor-not-allowed active:scale-95;
   }
 
   .btn-primary {
-    @apply btn bg-primary text-white hover:bg-blue-700;
+    @apply btn bg-primary-container text-white hover:opacity-90;
   }
 
   .btn-secondary {
-    @apply btn bg-neutral-100 text-neutral-900 hover:bg-neutral-200;
+    @apply btn bg-surface-container-highest text-primary hover:bg-surface-container-high;
   }
 
   .btn-ghost {
-    @apply btn text-primary hover:bg-blue-50;
+    @apply btn text-primary hover:bg-surface-container-high;
   }
 
   .btn-danger {
-    @apply btn bg-error text-white hover:bg-red-700;
+    @apply btn bg-error-container text-on-error-container hover:opacity-90;
   }
 }

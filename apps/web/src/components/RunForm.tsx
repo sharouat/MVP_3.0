@@ -1,207 +1,568 @@
-/**
- * Run Creation Form Component
- * Collects all 8 required run parameters
- */
-
+// SURFACE [S8-S14] - RunForm (wizard orchestrator) | Criterion addressed: 1, 2, 3
+// Shared contract version: dataset -> configure -> ARAMIS profile.
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { RunFormDataSchema, type RunFormData as SharedRunFormData } from '@aramis/shared/schemas';
+import { WizardStepper, type WizardStep } from './WizardStepper';
+import { RunSummaryPanel } from './RunSummaryPanel';
+import { api } from '@/lib/api/client';
+import { inferTaskType, readCsvPreviewFromFile } from './run-form-utils';
+import { pickDemoDatasets, validateDatasetUploadFile } from '@/lib/datasetUploadPolicy';
+import { DatasetStep, type Dataset } from './wizard/DatasetStep';
+import { ConfigureStep } from './wizard/ConfigureStep';
+import { ModelsStep, PRESETS, type Preset } from './wizard/ModelsStep';
+import {
+  METRICS,
+  RUN_PROFILE_OPTIONS,
+  createInitialRunFormData,
+  type RunFormDraftData,
+} from './wizard/run-form-contract';
+import { StepTransition, type TransitionDirection } from './wizard/StepTransition';
 
-export interface RunFormData {
-  train_dataset_id: string;
-  test_dataset_id: string;
-  target_column: string;
-  task_type: 'classification' | 'regression';
-  metric: string;
-  cv_strategy: string;
-  model_families: string[];
-}
+export type RunFormData = SharedRunFormData;
 
 interface RunFormProps {
-  onSubmit: (data: RunFormData) => Promise<void>;
+  onSubmit: (data: SharedRunFormData) => Promise<void>;
   isLoading?: boolean;
   error?: string;
+  onDirtyChange?: (isDirty: boolean) => void;
+  initialTrainDatasetId?: string;
 }
 
-export default function RunForm({ onSubmit, isLoading = false, error }: RunFormProps) {
-  const [formData, setFormData] = useState<RunFormData>({
-    train_dataset_id: '',
-    test_dataset_id: '',
-    target_column: '',
-    task_type: 'classification',
-    metric: 'auc',
-    cv_strategy: 'stratified_kfold',
-    model_families: [],
-  });
+interface DatasetUploadResponse {
+  id: string;
+  name: string;
+  storage_key: string;
+}
 
-  const [selectedModels, setSelectedModels] = useState<Set<string>>(new Set());
+type WizardStepId = 'dataset' | 'configure' | 'models';
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
+const STEP_ORDER: WizardStepId[] = ['dataset', 'configure', 'models'];
+
+const WIZARD_STEP_LABELS: WizardStep[] = [
+  { label: 'Select Data', subtitle: 'Training Source', completed: false },
+  { label: 'Configure', subtitle: 'Optimization Goals', completed: false },
+  { label: 'Training', subtitle: 'ARAMIS Profile', completed: false },
+];
+
+function stepIndex(id: WizardStepId): number {
+  return STEP_ORDER.indexOf(id);
+}
+
+function firstErrorMessage(result: ReturnType<typeof RunFormDataSchema.safeParse>): Partial<Record<keyof RunFormDraftData, string>> {
+  if (result.success) return {};
+
+  const next: Partial<Record<keyof RunFormDraftData, string>> = {};
+  for (const issue of result.error.issues) {
+    const key = issue.path[0];
+    if (typeof key === 'string' && !(key in next)) {
+      next[key as keyof RunFormDraftData] = issue.message;
+    }
+  }
+  return next;
+}
+
+export default function RunForm({
+  onSubmit,
+  isLoading = false,
+  error,
+  onDirtyChange,
+  initialTrainDatasetId,
+}: RunFormProps) {
+  const [currentStep, setCurrentStep] = useState<WizardStepId>('dataset');
+  const [completedSteps, setCompletedSteps] = useState<Set<WizardStepId>>(new Set());
+
+  const directionRef = useRef<TransitionDirection>('forward');
+  const prevStepRef = useRef<WizardStepId>('dataset');
+
+  const [datasets, setDatasets] = useState<Dataset[]>([]);
+  const [loadingDatasets, setLoadingDatasets] = useState(true);
+  const [datasetsError, setDatasetsError] = useState<string | null>(null);
+  const [sampleDatasets, setSampleDatasets] = useState<Dataset[]>([]);
+
+  const [selectedTrainDataset, setSelectedTrainDataset] = useState<Dataset | null>(null);
+  const [selectedTestDataset, setSelectedTestDataset] = useState<Dataset | null>(null);
+
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadedColumns, setUploadedColumns] = useState<string[]>([]);
+  const [uploadedRows, setUploadedRows] = useState<string[][]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const [schemaColumns, setSchemaColumns] = useState<string[]>([]);
+  const [schemaRows, setSchemaRows] = useState<string[][]>([]);
+  const [isLoadingSchema, setIsLoadingSchema] = useState(false);
+  const [schemaError, setSchemaError] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<RunFormDraftData>(createInitialRunFormData());
+  const [validationErrors, setValidationErrors] = useState<Partial<Record<keyof RunFormDraftData, string>>>({});
+  const [selectedPreset, setSelectedPreset] = useState<Preset>(null);
+  const preselectedDatasetHandledRef = useRef<string | null>(null);
+
+  const isUploadSource = Boolean(uploadedFile) && !selectedTrainDataset;
+  const activeColumns = isUploadSource ? uploadedColumns : schemaColumns;
+  const normalizedInitialTrainDatasetId = initialTrainDatasetId?.trim() ?? '';
+
+  const isDirty =
+    Boolean(uploadedFile) ||
+    Boolean(formData.targetColumn) ||
+    formData.modelFamilies.length > 0 ||
+    (selectedTrainDataset?.id ?? '') !== normalizedInitialTrainDatasetId ||
+    (selectedTestDataset?.id ?? '') !== '';
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    const fetchDatasets = async () => {
+      try {
+        const data = await api.get<Dataset[]>('/datasets');
+        setDatasets(data);
+        setSampleDatasets(pickDemoDatasets(data));
+      } catch {
+        setDatasetsError('Failed to load existing datasets');
+      } finally {
+        setLoadingDatasets(false);
+      }
+    };
+
+    void fetchDatasets();
+  }, []);
+
+  const markComplete = (step: WizardStepId) =>
+    setCompletedSteps((prev) => new Set([...prev, step]));
+
+  const buildWizardSteps = (): WizardStep[] =>
+    WIZARD_STEP_LABELS.map((step, index) => ({
+      ...step,
+      completed: completedSteps.has(STEP_ORDER[index]),
+    }));
+
+  const navigateToStep = (target: WizardStepId) => {
+    const prevIdx = STEP_ORDER.indexOf(prevStepRef.current);
+    const nextIdx = STEP_ORDER.indexOf(target);
+    directionRef.current = nextIdx > prevIdx ? 'forward' : 'backward';
+    prevStepRef.current = target;
+    setCurrentStep(target);
+  };
+
+  useEffect(() => {
+    if (!normalizedInitialTrainDatasetId || loadingDatasets) {
+      return;
+    }
+
+    if (preselectedDatasetHandledRef.current === normalizedInitialTrainDatasetId) {
+      return;
+    }
+
+    preselectedDatasetHandledRef.current = normalizedInitialTrainDatasetId;
+    const dataset = datasets.find((entry) => entry.id === normalizedInitialTrainDatasetId) ?? null;
+
+    if (!dataset) {
+      setUploadError('Preselected dataset could not be found. Choose another dataset to continue.');
+      return;
+    }
+
+    setUploadError(null);
+    setSelectedTrainDataset(dataset);
+    setSelectedTestDataset(null);
+    setUploadedFile(null);
+    setUploadedColumns([]);
+    setUploadedRows([]);
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      trainDatasetId: dataset.id,
+      testDatasetId: '',
+    }));
+
+    void (async () => {
+      const loaded = await fetchSchema(dataset.id);
+      if (loaded) {
+        markComplete('dataset');
+        navigateToStep('configure');
+      }
+    })();
+  }, [normalizedInitialTrainDatasetId, loadingDatasets, datasets]);
+
+  const processFile = async (file: File) => {
+    const validationError = validateDatasetUploadFile(file);
+    if (validationError) {
+      setUploadError(validationError);
+      return;
+    }
+
+    setUploadError(null);
+
+    try {
+      const { columns, rows } = await readCsvPreviewFromFile(file, 500);
+      setUploadedFile(file);
+      setUploadedColumns(columns);
+      setUploadedRows(rows);
+      setSelectedTrainDataset(null);
+      setSelectedTestDataset(null);
+      setSchemaColumns([]);
+      setSchemaRows([]);
+    } catch {
+      setUploadError('Failed to parse CSV file');
+    }
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) await processFile(file);
+  };
+
+  const handleDrop = async (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) await processFile(file);
+  };
+
+  const handleUploadAndProceed = async () => {
+    if (!uploadedFile) return;
+
+    setIsUploading(true);
+    setUploadProgress(0);
+    setUploadError(null);
+
+    try {
+      const form = new FormData();
+      form.append('file', uploadedFile);
+      form.append('name', uploadedFile.name.replace(/\.csv$/i, ''));
+      form.append('projectId', 'default');
+
+      const uploaded = await api.uploadWithProgress<DatasetUploadResponse>('/datasets/upload', form, (pct) => {
+        setUploadProgress(pct);
+      });
+
+      setSelectedTrainDataset({
+        id: uploaded.id,
+        name: uploaded.name,
+        rowCount: uploadedRows.length,
+        columnCount: uploadedColumns.length,
+        createdAt: new Date().toISOString(),
+      });
+      setSchemaColumns(uploadedColumns);
+      setFormData((prev) => ({ ...prev, trainDatasetId: uploaded.id, testDatasetId: '' }));
+      markComplete('dataset');
+      navigateToStep('configure');
+    } catch {
+      setUploadError('Upload failed - please try again');
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const fetchSchema = async (datasetId: string): Promise<boolean> => {
+    setIsLoadingSchema(true);
+    setSchemaError(null);
+    setSchemaColumns([]);
+    setSchemaRows([]);
+
+    try {
+      const data = await api.get<{ columns: string[]; rows?: string[][] }>(
+        `/datasets/${datasetId}/schema?preview=true`
+      );
+      setSchemaColumns(data.columns);
+      setSchemaRows(data.rows ?? []);
+      return true;
+    } catch {
+      setSchemaError('Could not load dataset columns');
+      return false;
+    } finally {
+      setIsLoadingSchema(false);
+    }
+  };
+
+  const handleSelectTrainDataset = (id: string) => {
+    const dataset = datasets.find((entry) => entry.id === id) ?? null;
+    setSelectedTrainDataset(dataset);
+    setUploadedFile(null);
+    setUploadedColumns([]);
+    setUploadedRows([]);
+    setUploadError(null);
+    setFormData((prev) => ({ ...prev, trainDatasetId: id, testDatasetId: '' }));
+    if (id) {
+      void fetchSchema(id);
+    } else {
+      setSchemaColumns([]);
+      setSchemaRows([]);
+    }
+  };
+
+  const handleSelectTestDataset = (id: string) => {
+    const dataset = datasets.find((entry) => entry.id === id) ?? null;
+    setSelectedTestDataset(dataset);
+    setFormData((prev) => ({ ...prev, testDatasetId: dataset?.id ?? '' }));
+  };
+
+  const handleProceedWithExisting = () => {
+    if (!selectedTrainDataset) {
+      setUploadError('Please select a training dataset');
+      return;
+    }
+    if (isLoadingSchema) {
+      setUploadError('Please wait for column list to load');
+      return;
+    }
+    if (schemaError || schemaColumns.length === 0) {
+      setUploadError('Dataset columns could not be loaded - try a different dataset');
+      return;
+    }
+
+    markComplete('dataset');
+    navigateToStep('configure');
+  };
+
+  const handleSampleDataset = async (dataset: Dataset) => {
+    setUploadedFile(null);
+    setUploadedColumns([]);
+    setUploadedRows([]);
+    setSelectedTrainDataset(dataset);
+    setSelectedTestDataset(null);
+    setFormData((prev) => ({ ...prev, trainDatasetId: dataset.id, testDatasetId: '' }));
+    setUploadError(null);
+
+    try {
+      const loaded = await fetchSchema(dataset.id);
+      if (!loaded) {
+        setSchemaError('Could not load demo dataset columns');
+        return;
+      }
+      markComplete('dataset');
+      navigateToStep('configure');
+    } catch {
+      setSchemaError('Could not load demo dataset columns');
+    }
+  };
+
+  const handleTargetColumnChange = (column: string) => {
+    setValidationErrors((prev) => ({ ...prev, targetColumn: undefined }));
+
+    const rows = isUploadSource ? uploadedRows : schemaRows;
+    const columns = isUploadSource ? uploadedColumns : schemaColumns;
+    const columnIndex = columns.indexOf(column);
+
+    if (rows.length > 0 && columnIndex >= 0) {
+      const values = rows.map((row) => row[columnIndex] ?? '');
+      const inferredTaskType = inferTaskType(values);
+      setFormData((prev) => ({
+        ...prev,
+        targetColumn: column,
+        taskType: inferredTaskType,
+        metric: METRICS[inferredTaskType][0],
+      }));
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, targetColumn: column }));
+  };
+
+  const validateConfigure = (): boolean => {
+    const nextErrors: Partial<Record<keyof RunFormDraftData, string>> = {};
+    if (!formData.targetColumn.trim()) nextErrors.targetColumn = 'Target column is required';
+    if (activeColumns.length > 0 && !activeColumns.includes(formData.targetColumn)) {
+      nextErrors.targetColumn = 'Select a valid column from the dataset';
+    }
+
+    setValidationErrors((prev) => ({ ...prev, ...nextErrors }));
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleConfigureNext = () => {
+    if (!validateConfigure()) return;
+    markComplete('configure');
+    navigateToStep('models');
+  };
+
+  const applyPreset = (preset: Exclude<Preset, null>) => {
+    setSelectedPreset(preset);
+    setValidationErrors((prev) => ({ ...prev, modelFamilies: undefined }));
+    setFormData((prev) => ({
+      ...prev,
+      modelFamilies: [PRESETS[preset].profile],
     }));
   };
 
-  const handleModelToggle = (model: string) => {
-    setSelectedModels((prev) => {
-      const next = new Set(prev);
-      if (next.has(model)) {
-        next.delete(model);
-      } else {
-        next.add(model);
-      }
-      setFormData((prev) => ({
+  const selectProfile = (profile: RunFormDraftData['modelFamilies'][number]) => {
+    setSelectedPreset(null);
+    setValidationErrors((prev) => ({ ...prev, modelFamilies: undefined }));
+    setFormData((prev) => ({
+      ...prev,
+      modelFamilies: [profile],
+    }));
+  };
+
+  const validateModels = (): boolean => {
+    if (formData.modelFamilies.length === 0) {
+      setValidationErrors((prev) => ({
         ...prev,
-        model_families: Array.from(next),
+        modelFamilies: 'Select one supported ARAMIS profile or pick a preset',
       }));
-      return next;
-    });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (selectedModels.size === 0) {
-      alert('Select at least one model family');
-      return;
+      return false;
     }
-    await onSubmit(formData);
+    return true;
   };
 
-  const availableModels = [
-    'logistic_regression',
-    'random_forest',
-    'gradient_boosting',
-    'xgboost',
-    'lightgbm',
-    'neural_network',
-  ];
+  const buildSubmitPayload = (): SharedRunFormData | null => {
+    const result = RunFormDataSchema.safeParse(formData);
+    if (result.success) {
+      return result.data;
+    }
+
+    setValidationErrors((prev) => ({
+      ...prev,
+      ...firstErrorMessage(result),
+    }));
+    return null;
+  };
+
+  const handleLaunch = async () => {
+    if (!validateModels()) return;
+    const payload = buildSubmitPayload();
+    if (!payload) return;
+
+    markComplete('models');
+    await onSubmit(payload);
+  };
+
+  const handleModelsNext = () => {
+    void handleLaunch();
+  };
+
+  const rowCount = isUploadSource ? uploadedRows.length : selectedTrainDataset?.rowCount ?? 0;
+  const rowFactor = rowCount < 10_000 ? 1 : rowCount < 100_000 ? 2 : 4;
+  const selectedProfile = RUN_PROFILE_OPTIONS.find((option) => option.value === formData.modelFamilies[0]);
+  const estimatedMin = selectedPreset
+    ? Math.round(PRESETS[selectedPreset].estimatedMinutes * rowFactor)
+    : selectedProfile
+      ? Math.round(selectedProfile.estimatedMinutes * rowFactor)
+      : null;
+
+  const wizardSteps = buildWizardSteps();
+  const currentIdx = stepIndex(currentStep);
+  const summaryDataset = selectedTrainDataset;
+  const summaryRows = uploadedFile && !selectedTrainDataset ? uploadedRows.length : summaryDataset?.rowCount;
+  const summaryCols = uploadedFile && !selectedTrainDataset ? uploadedColumns.length : summaryDataset?.columnCount;
+  const datasetLabel = (summaryDataset?.name ?? uploadedFile?.name) ?? '';
+  const showSidebar = currentStep !== 'dataset';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-lg shadow">
-      <h2 className="text-2xl font-bold text-aramis-primary">Create New Run</h2>
-
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-
-      {/* Dataset Selection */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Train Dataset ID</label>
-          <input
-            type="text"
-            name="train_dataset_id"
-            value={formData.train_dataset_id}
-            onChange={handleInputChange}
-            placeholder="550e8400-e29b-41d4-a716-446655440000"
-            required
-            className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aramis-primary focus:border-transparent"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Test Dataset ID</label>
-          <input
-            type="text"
-            name="test_dataset_id"
-            value={formData.test_dataset_id}
-            onChange={handleInputChange}
-            placeholder="550e8400-e29b-41d4-a716-446655440001"
-            required
-            className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aramis-primary focus:border-transparent"
+    <div className="flex gap-8">
+      <div className="hidden w-52 shrink-0 lg:block">
+        <div className="sticky top-24">
+          <WizardStepper
+            steps={wizardSteps}
+            currentStep={currentIdx}
+            onStepClick={(index) => {
+              if (completedSteps.has(STEP_ORDER[index])) navigateToStep(STEP_ORDER[index]);
+            }}
           />
         </div>
       </div>
 
-      {/* Target and Task Type */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Target Column</label>
-          <input
-            type="text"
-            name="target_column"
-            value={formData.target_column}
-            onChange={handleInputChange}
-            placeholder="churn"
-            required
-            className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aramis-primary focus:border-transparent"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Task Type</label>
-          <select
-            name="task_type"
-            value={formData.task_type}
-            onChange={handleInputChange}
-            className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aramis-primary focus:border-transparent"
-          >
-            <option value="classification">Classification</option>
-            <option value="regression">Regression</option>
-          </select>
-        </div>
-      </div>
+      <div className="min-w-0 flex-1">
+        <div className={showSidebar ? 'grid gap-8 lg:grid-cols-3' : ''}>
+          <div className={showSidebar ? 'lg:col-span-2' : ''}>
+            <StepTransition stepKey={currentStep} direction={directionRef.current}>
+              {currentStep === 'dataset' && (
+                <DatasetStep
+                  uploadedFile={uploadedFile}
+                  uploadedColumns={uploadedColumns}
+                  uploadedRows={uploadedRows}
+                  isUploading={isUploading}
+                  uploadProgress={uploadProgress}
+                  uploadError={uploadError}
+                  isDragging={isDragging}
+                  datasets={datasets}
+                  loadingDatasets={loadingDatasets}
+                  datasetsError={datasetsError}
+                  sampleDatasets={sampleDatasets}
+                  selectedTrainDataset={selectedTrainDataset}
+                  selectedTestDataset={selectedTestDataset}
+                  isLoadingSchema={isLoadingSchema}
+                  schemaError={schemaError}
+                  schemaColumns={schemaColumns}
+                  onFileChange={handleFileChange}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragEnter={(event) => {
+                    event.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                      setIsDragging(false);
+                    }
+                  }}
+                  onDrop={handleDrop}
+                  onUploadAndProceed={handleUploadAndProceed}
+                  onSelectTrainDataset={handleSelectTrainDataset}
+                  onSelectTestDataset={handleSelectTestDataset}
+                  onProceedWithExisting={handleProceedWithExisting}
+                  onSampleDataset={handleSampleDataset}
+                  onDismissUploadError={() => setUploadError(null)}
+                />
+              )}
 
-      {/* Metric and CV Strategy */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Metric</label>
-          <select
-            name="metric"
-            value={formData.metric}
-            onChange={handleInputChange}
-            className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aramis-primary focus:border-transparent"
-          >
-            <option value="auc">AUC</option>
-            <option value="accuracy">Accuracy</option>
-            <option value="f1">F1 Score</option>
-            <option value="rmse">RMSE</option>
-            <option value="mae">MAE</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">CV Strategy</label>
-          <select
-            name="cv_strategy"
-            value={formData.cv_strategy}
-            onChange={handleInputChange}
-            className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aramis-primary focus:border-transparent"
-          >
-            <option value="stratified_kfold">Stratified K-Fold</option>
-            <option value="kfold">K-Fold</option>
-            <option value="time_series">Time Series</option>
-          </select>
-        </div>
-      </div>
+              {currentStep === 'configure' && (
+                <ConfigureStep
+                  formData={formData}
+                  activeColumns={activeColumns}
+                  validationErrors={validationErrors}
+                  datasetLabel={datasetLabel}
+                  isLoading={isLoading}
+                  onTargetColumnChange={handleTargetColumnChange}
+                  onMetricChange={(metric) => setFormData((prev) => ({ ...prev, metric }))}
+                  onBack={() => navigateToStep('dataset')}
+                  onNext={handleConfigureNext}
+                />
+              )}
 
-      {/* Model Family Selection */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Model Families</label>
-        <div className="grid grid-cols-3 gap-2">
-          {availableModels.map((model) => (
-            <label key={model} className="flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedModels.has(model)}
-                onChange={() => handleModelToggle(model)}
-                className="w-4 h-4 rounded border-gray-300 text-aramis-primary focus:ring-aramis-primary"
+              {currentStep === 'models' && (
+                <ModelsStep
+                  formData={formData}
+                  selectedPreset={selectedPreset}
+                  validationErrors={validationErrors}
+                  error={error}
+                  isLoading={isLoading}
+                  onApplyPreset={applyPreset}
+                  onSelectProfile={selectProfile}
+                  onBack={() => navigateToStep('configure')}
+                  onNext={handleModelsNext}
+                />
+              )}
+            </StepTransition>
+          </div>
+
+          {showSidebar && (
+            <div className="lg:col-span-1">
+              <RunSummaryPanel
+                datasetName={datasetLabel || undefined}
+                rowCount={summaryRows}
+                columnCount={summaryCols}
+                targetColumn={formData.targetColumn || undefined}
+                taskType={formData.taskType}
+                metric={formData.metric}
+                modelFamilies={formData.modelFamilies}
+                estimatedDurationMinutes={estimatedMin}
+                onBack={currentStep === 'configure' ? () => navigateToStep('dataset') : () => navigateToStep('configure')}
+                onLaunch={currentStep === 'models' ? handleLaunch : undefined}
+                isLaunching={isLoading}
+                canLaunch={formData.modelFamilies.length > 0 && !isLoading}
               />
-              <span className="ml-2 text-sm text-gray-700">{model.replace('_', ' ')}</span>
-            </label>
-          ))}
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full bg-aramis-primary hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {isLoading ? 'Creating Run...' : 'Create Run'}
-      </button>
-    </form>
+    </div>
   );
 }

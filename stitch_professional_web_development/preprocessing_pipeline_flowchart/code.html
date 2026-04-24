@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS Intelligence - Preprocessing V2</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-lowest": "#0c0e14",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-bright": "#373940",
+                        "outline": "#8e8fa1",
+                        "on-error": "#690005",
+                        "tertiary": "#4edea3",
+                        "primary-container": "#4361ee",
+                        "surface-container": "#1e1f26",
+                        "inverse-primary": "#2e4edc",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "on-primary": "#00218d",
+                        "outline-variant": "#444655",
+                        "on-surface": "#e2e2eb",
+                        "primary": "#bac3ff",
+                        "error-container": "#93000a",
+                        "primary-fixed": "#dee1ff",
+                        "surface-container-high": "#282a30",
+                        "surface-dim": "#111319",
+                        "primary-fixed-dim": "#bac3ff",
+                        "surface-variant": "#33343b",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-background": "#e2e2eb",
+                        "on-secondary": "#233143",
+                        "tertiary-container": "#007f57",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "on-secondary-container": "#a7b6cc",
+                        "surface-container-highest": "#33343b",
+                        "on-tertiary-container": "#ccffe2",
+                        "surface": "#111319",
+                        "surface-tint": "#bac3ff",
+                        "error": "#ffb4ab",
+                        "background": "#111319",
+                        "on-primary-container": "#f4f2ff",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "secondary": "#b9c8de",
+                        "secondary-container": "#39485a",
+                        "on-tertiary-fixed": "#002113",
+                        "on-tertiary": "#003824",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#2e3037",
+                        "on-primary-fixed": "#001159",
+                        "secondary-fixed": "#d4e4fa",
+                        "surface-container-low": "#191b22",
+                        "on-surface-variant": "#c4c5d7",
+                        "inverse-surface": "#e2e2eb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .digital-observatory-bg {
+            background: radial-gradient(circle at 50% 50%, #1e1f26 0%, #111319 100%);
+        }
+        .node-connector {
+            background: linear-gradient(90deg, #4361ee 0%, rgba(67, 97, 238, 0) 100%);
+            height: 2px;
+        }
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background: rgba(51, 52, 59, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary-container selection:text-white">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#111319] dark:bg-[#111319]/80 backdrop-blur-xl flex justify-between items-center h-16 px-8 w-full font-['Manrope'] tracking-tight">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-slate-100">ARAMIS Intelligence</span>
+<div class="hidden md:flex items-center space-gap-6 gap-6">
+<a class="text-slate-400 font-medium hover:text-slate-200 transition-all duration-300 ease-in-out hover:text-white" href="#">Models</a>
+<a class="text-[#4361ee] font-bold border-b-2 border-[#4361ee] pb-1 transition-all duration-300 ease-in-out hover:text-white" href="#">Pipelines</a>
+<a class="text-slate-400 font-medium hover:text-slate-200 transition-all duration-300 ease-in-out hover:text-white" href="#">Datasets</a>
+<a class="text-slate-400 font-medium hover:text-slate-200 transition-all duration-300 ease-in-out hover:text-white" href="#">Experiments</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-surface-container flex items-center px-3 py-1.5 rounded-lg border border-outline-variant/15">
+<span class="material-symbols-outlined text-outline text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-48 text-on-surface-variant" placeholder="Search resources..." type="text"/>
+</div>
+<button class="text-slate-400 hover:text-white transition-all"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-slate-400 hover:text-white transition-all"><span class="material-symbols-outlined">settings</span></button>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="close-up portrait of a professional data scientist in a dark modern office environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbEzxtThC_m_KwYYRvz9nczU1tXs0u-3PrlW5skRLeR0Yuc6YXGGD_Y3aPxTBt-6bbG_TgOmpHIeOcrBS7sEHiCR1bv_El5ZB_wVQWcgH-huQx79yOf-d3_mTthzqZ29qUQdibmH3zGPpiiVAsi_AZ-PvRK4raYMrvGgW5yA5inX6ypguW-R8qoPs67SxyOHcf_brNSL9Yfe4E34gXq2BvRXFuUkrvdx0HfaZRPmLsWT7exJac14WAh4RToaoydjDODNMhJGIa6vdV"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 bg-[#191b22] flex flex-col py-6 shadow-[40px_0_40px_-5px_rgba(0,0,0,0.06)] z-40 font-['Manrope'] text-sm">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container/20 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">account_tree</span>
+</div>
+<div>
+<h3 class="text-white font-black text-lg leading-none">Preprocessing V2</h3>
+<p class="text-slate-500 text-xs mt-1">Active Session</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col space-y-1">
+<a class="text-slate-500 hover:text-slate-200 px-6 py-3 hover:bg-[#33343b] transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Overview
+            </a>
+<a class="bg-[#282a30] text-[#4361ee] rounded-r-full font-semibold px-6 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_tree</span>
+                Nodes
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-6 py-3 hover:bg-[#33343b] transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">tune</span>
+                Parameters
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-6 py-3 hover:bg-[#33343b] transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">terminal</span>
+                Logs
+            </a>
+<a class="text-slate-500 hover:text-slate-200 px-6 py-3 hover:bg-[#33343b] transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">rocket_launch</span>
+                Deployment
+            </a>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full py-3 bg-gradient-to-r from-primary-container to-[#2e4edc] text-white font-bold rounded-xl active:scale-95 transition-transform flex items-center justify-center gap-2 mb-6">
+<span class="material-symbols-outlined text-sm">play_arrow</span>
+                Execute Pipeline
+            </button>
+<div class="border-t border-outline-variant/10 pt-4 space-y-1">
+<a class="text-slate-500 hover:text-slate-200 px-2 py-2 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">help</span>
+                    Documentation
+                </a>
+<a class="text-slate-500 hover:text-slate-200 px-2 py-2 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">contact_support</span>
+                    Support
+                </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-16 h-screen relative overflow-hidden digital-observatory-bg">
+<!-- Background decorative elements -->
+<div class="absolute inset-0 opacity-20 pointer-events-none">
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-container/20 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-tertiary/10 blur-[120px] rounded-full"></div>
+<div class="absolute inset-0" style="background-image: radial-gradient(#ffffff05 1px, transparent 1px); background-size: 40px 40px;"></div>
+</div>
+<!-- Graph Header -->
+<div class="absolute top-8 left-8 z-10">
+<h1 class="text-3xl font-headline font-extrabold tracking-tight text-white mb-2">Preprocessing Workflow</h1>
+<p class="text-on-surface-variant font-label text-sm opacity-80">Visualizing data transformation lifecycle • Session: Alpha-9</p>
+</div>
+<!-- Interaction Popover (Feature Engineering Highlighted) -->
+<div class="absolute right-8 top-24 w-80 glass-panel border border-outline-variant/15 rounded-xl p-6 z-30 shadow-[0_40px_40px_-5px_rgba(0,0,0,0.3)]">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-primary mb-1 block">Active Node</span>
+<h2 class="text-xl font-headline font-bold text-white">Feature Engineering</h2>
+</div>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="space-y-4">
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/10">
+<p class="text-on-surface-variant text-xs mb-1">Impact Score</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-mono font-bold text-tertiary">+14.2%</span>
+<span class="text-[10px] text-tertiary/60">accuracy uplift</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/10">
+<p class="text-on-surface-variant text-[10px] mb-1">Synthetic Cols</p>
+<p class="text-lg font-mono font-bold text-white">4</p>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/10">
+<p class="text-on-surface-variant text-[10px] mb-1">Processing Time</p>
+<p class="text-lg font-mono font-bold text-white">1.2s</p>
+</div>
+</div>
+<div>
+<p class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest mb-2">Logic Applied</p>
+<div class="bg-surface-container-lowest p-3 rounded-lg font-mono text-[11px] text-primary/80 border border-outline-variant/10">
+                        df['interaction'] = df['v1'] * df['v2']<br/>
+                        df['log_target'] = np.log1p(df['target'])
+                    </div>
+</div>
+<button class="w-full py-2 bg-surface-container-highest text-primary font-bold rounded-lg text-xs hover:bg-surface-bright transition-colors">
+                    Edit Node Parameters
+                </button>
+</div>
+</div>
+<!-- The Flowchart Canvas -->
+<div class="h-full w-full flex items-center justify-center overflow-auto p-20">
+<div class="relative flex items-center gap-16">
+<!-- Node: Data Ingestion -->
+<div class="relative group">
+<div class="w-48 h-32 bg-surface-container-high rounded-xl border border-tertiary/30 p-5 flex flex-col justify-between transition-all group-hover:border-tertiary group-hover:-translate-y-1">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">database</span>
+<span class="text-[10px] px-2 py-0.5 rounded-full bg-tertiary/10 text-tertiary font-bold">COMPLETED</span>
+</div>
+<h4 class="text-sm font-headline font-bold text-white">Data Ingestion</h4>
+<div class="w-full h-1 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-full"></div>
+</div>
+</div>
+<div class="absolute top-1/2 -right-16 w-16 h-[2px] bg-tertiary"></div>
+</div>
+<!-- Node: Data Cleaning -->
+<div class="relative group">
+<div class="w-48 h-32 bg-surface-container-high rounded-xl border border-tertiary/30 p-5 flex flex-col justify-between transition-all group-hover:border-tertiary group-hover:-translate-y-1">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">cleaning_services</span>
+<span class="text-[10px] px-2 py-0.5 rounded-full bg-tertiary/10 text-tertiary font-bold">COMPLETED</span>
+</div>
+<h4 class="text-sm font-headline font-bold text-white">Data Cleaning</h4>
+<div class="w-full h-1 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-full"></div>
+</div>
+</div>
+<div class="absolute top-1/2 -right-16 w-16 h-[2px] bg-tertiary"></div>
+</div>
+<!-- Node: Feature Engineering (Active) -->
+<div class="relative group">
+<div class="w-56 h-40 bg-surface-container-highest rounded-xl border-2 border-primary p-6 flex flex-col justify-between shadow-[0_0_30px_-5px_rgba(67,97,238,0.4)] transition-all group-hover:-translate-y-2">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+</div>
+<div>
+<span class="text-[10px] font-bold text-primary-container tracking-widest uppercase">Current State</span>
+<h4 class="text-base font-headline font-bold text-white">Feature Engineering</h4>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex-1 h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[65%] shadow-[0_0_10px_rgba(67,97,238,0.8)]"></div>
+</div>
+<span class="text-[10px] font-mono text-primary font-bold">65%</span>
+</div>
+</div>
+<!-- Flowing Connector -->
+<div class="absolute top-1/2 -right-16 w-16 h-[2px] overflow-hidden">
+<div class="h-full w-full bg-primary/20"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-primary to-transparent w-full h-full -translate-x-full animate-[flow_2s_infinite]"></div>
+</div>
+</div>
+<!-- Vertical Split Layout for parallel nodes -->
+<div class="flex flex-col gap-8">
+<!-- Node: Categorical Encoding -->
+<div class="relative group">
+<div class="w-48 h-32 bg-surface-container-low rounded-xl border border-outline-variant/30 p-5 flex flex-col justify-between transition-all group-hover:border-primary/50 group-hover:-translate-y-1">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-outline">category</span>
+<span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-variant text-outline-variant font-bold">QUEUED</span>
+</div>
+<h4 class="text-sm font-headline font-bold text-on-surface-variant">Categorical Encoding</h4>
+<div class="w-full h-1 bg-surface-container-lowest rounded-full"></div>
+</div>
+<div class="absolute top-1/2 -right-16 w-16 h-[2px] bg-outline-variant/20"></div>
+</div>
+<!-- Node: Numerical Scaling -->
+<div class="relative group">
+<div class="w-48 h-32 bg-surface-container-low rounded-xl border border-outline-variant/30 p-5 flex flex-col justify-between transition-all group-hover:border-primary/50 group-hover:-translate-y-1">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-outline">straighten</span>
+<span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-variant text-outline-variant font-bold">QUEUED</span>
+</div>
+<h4 class="text-sm font-headline font-bold text-on-surface-variant">Numerical Scaling</h4>
+<div class="w-full h-1 bg-surface-container-lowest rounded-full"></div>
+</div>
+<div class="absolute top-1/2 -right-16 w-16 h-[2px] bg-outline-variant/20"></div>
+</div>
+</div>
+<!-- Node: Class Balancing -->
+<div class="relative group">
+<div class="w-48 h-32 bg-surface-container-low rounded-xl border border-outline-variant/30 p-5 flex flex-col justify-between transition-all group-hover:border-primary/50 group-hover:-translate-y-1">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-outline">balance</span>
+<span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-variant text-outline-variant font-bold">QUEUED</span>
+</div>
+<h4 class="text-sm font-headline font-bold text-on-surface-variant">Class Balancing</h4>
+<div class="w-full h-1 bg-surface-container-lowest rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Canvas Controls -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-surface-container-high/80 backdrop-blur-md px-6 py-3 rounded-2xl border border-outline-variant/20">
+<button class="p-2 text-on-surface-variant hover:text-white"><span class="material-symbols-outlined">zoom_in</span></button>
+<button class="p-2 text-on-surface-variant hover:text-white"><span class="material-symbols-outlined">zoom_out</span></button>
+<div class="h-6 w-[1px] bg-outline-variant/30"></div>
+<button class="p-2 text-on-surface-variant hover:text-white"><span class="material-symbols-outlined">center_focus_strong</span></button>
+<button class="p-2 text-on-surface-variant hover:text-white"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">layers</span></button>
+<div class="h-6 w-[1px] bg-outline-variant/30"></div>
+<span class="text-xs font-mono text-outline-variant">Scale: 1.0x</span>
+</div>
+<!-- Mini-Map -->
+<div class="absolute bottom-8 right-8 w-40 h-24 bg-surface-container-lowest/50 border border-outline-variant/20 rounded-lg overflow-hidden group">
+<div class="absolute inset-0 opacity-30 flex items-center justify-center">
+<div class="w-24 h-[1px] bg-primary"></div>
+<div class="absolute w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+</div>
+<div class="absolute top-1 right-1">
+<span class="text-[8px] font-bold text-outline-variant px-1 uppercase">Nav Map</span>
+</div>
+</div>
+</main>
+<!-- Contextual FAB - Only for relevant screen -->
+<button class="fixed bottom-8 right-56 bg-primary-container text-white p-4 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all z-50">
+<span class="material-symbols-outlined">add</span>
+</button>
+<style>
+        @keyframes flow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</body></html>

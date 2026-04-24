@@ -5,7 +5,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { RunStatus } from '@aramis/shared';
-import { createRun, getRun, listRuns, updateRunStatus } from './run-service';
+import { createRun, getRun, listRuns, updateRunStatus, deleteRun, cancelRun } from './run-service';
 
 // Mock database client
 vi.mock('../db/client', () => ({
@@ -289,6 +289,71 @@ describe('Run Service', () => {
       expect(() =>
         updateRunStatus('run-123', RunStatus.QUEUED)
       ).rejects.toThrow('Invalid state transition');
+    });
+  });
+
+  describe('cancelRun', () => {
+    it('cancels a run in QUEUED status', async () => {
+      const mockRow = {
+        id: 'run-123',
+        project_id: 'proj-123',
+        train_dataset_id: '550e8400-e29b-41d4-a716-446655440000',
+        test_dataset_id: '550e8400-e29b-41d4-a716-446655440001',
+        target_column: 'churn',
+        id_column: null,
+        task_type: 'classification',
+        metric: 'auc',
+        cv_strategy: 'stratified_kfold',
+        model_families: JSON.stringify(['logistic_regression']),
+        status: RunStatus.QUEUED,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      // First call returns existing run, second call returns cancelled run
+      (db.query as any)
+        .mockResolvedValueOnce({ rows: [mockRow] })
+        .mockResolvedValueOnce({ rows: [{ ...mockRow, status: RunStatus.CANCELLED }] });
+
+      const result = await cancelRun('run-123');
+
+      expect(result.status).toBe(RunStatus.CANCELLED);
+      expect(db.query).toHaveBeenCalledTimes(2);
+    });
+
+    it('throws error when cancelling completed run', async () => {
+      const mockRow = {
+        id: 'run-123',
+        project_id: 'proj-123',
+        train_dataset_id: '550e8400-e29b-41d4-a716-446655440000',
+        test_dataset_id: '550e8400-e29b-41d4-a716-446655440001',
+        target_column: 'churn',
+        id_column: null,
+        task_type: 'classification',
+        metric: 'auc',
+        cv_strategy: 'stratified_kfold',
+        model_families: JSON.stringify(['logistic_regression']),
+        status: RunStatus.COMPLETED,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      (db.query as any).mockResolvedValueOnce({ rows: [mockRow] });
+
+      await expect(cancelRun('run-123')).rejects.toThrow('Cannot cancel run');
+    });
+  });
+
+  describe('deleteRun', () => {
+    it('deletes a run from database', async () => {
+      (db.query as any).mockResolvedValueOnce({ rows: [] });
+
+      await deleteRun('run-123');
+
+      expect(db.query).toHaveBeenCalledWith(
+        expect.stringContaining('DELETE FROM runs'),
+        ['run-123']
+      );
     });
   });
 });

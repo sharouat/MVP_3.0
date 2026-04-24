@@ -3,8 +3,6 @@
  * HTTP client for communicating with API queue
  */
 
-import { getWorkerEnv } from '@aramis/config';
-
 export interface QueuedJob {
   id: string;
   run_id: string;
@@ -16,8 +14,15 @@ export interface QueuedJob {
   error_message: string | null;
 }
 
-const env = getWorkerEnv();
 const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:3001';
+const WORKER_API_TOKEN = process.env.WORKER_API_TOKEN || 'aramis-worker-dev-token';
+
+function workerHeaders(): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    'x-aramis-worker-token': WORKER_API_TOKEN,
+  };
+}
 
 /**
  * Get next queued job from API
@@ -26,9 +31,7 @@ export async function getQueuedJob(): Promise<QueuedJob | null> {
   try {
     const response = await fetch(`${API_BASE_URL}/queue/next`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: workerHeaders(),
     });
 
     if (response.status === 204) {
@@ -54,9 +57,7 @@ export async function markJobStarted(jobId: string): Promise<QueuedJob> {
   try {
     const response = await fetch(`${API_BASE_URL}/queue/${jobId}/started`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: workerHeaders(),
     });
 
     if (!response.ok) {
@@ -77,9 +78,7 @@ export async function markJobCompleted(jobId: string): Promise<QueuedJob> {
   try {
     const response = await fetch(`${API_BASE_URL}/queue/${jobId}/completed`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: workerHeaders(),
     });
 
     if (!response.ok) {
@@ -104,9 +103,7 @@ export async function markJobFailed(
   try {
     const response = await fetch(`${API_BASE_URL}/queue/${jobId}/failed`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: workerHeaders(),
       body: JSON.stringify({
         error_code: errorCode,
         error_message: errorMessage,

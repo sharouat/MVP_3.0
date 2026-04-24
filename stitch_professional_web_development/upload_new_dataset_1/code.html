@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Upload Dataset | ARAMIS Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary": "#00218d",
+                        "primary-fixed-dim": "#bac3ff",
+                        "on-surface-variant": "#c4c5d7",
+                        "surface-dim": "#111319",
+                        "surface-container-high": "#282a30",
+                        "surface-bright": "#373940",
+                        "surface": "#111319",
+                        "outline-variant": "#444655",
+                        "surface-container-lowest": "#0c0e14",
+                        "surface-container-highest": "#33343b",
+                        "secondary": "#b9c8de",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "on-primary-container": "#f4f2ff",
+                        "background": "#111319",
+                        "primary": "#bac3ff",
+                        "surface-tint": "#bac3ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface-variant": "#33343b",
+                        "secondary-container": "#39485a",
+                        "outline": "#8e8fa1",
+                        "on-background": "#e2e2eb",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "surface-container-low": "#191b22",
+                        "on-tertiary-fixed": "#002113",
+                        "primary-container": "#4361ee",
+                        "on-secondary": "#233143",
+                        "on-secondary-container": "#a7b6cc",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "inverse-primary": "#2e4edc",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "on-primary-fixed": "#001159",
+                        "tertiary": "#4edea3",
+                        "on-surface": "#e2e2eb",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-tertiary-container": "#ccffe2",
+                        "surface-container": "#1e1f26",
+                        "secondary-fixed": "#d4e4fa",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary": "#003824",
+                        "inverse-on-surface": "#2e3037",
+                        "tertiary-container": "#007f57",
+                        "error-container": "#93000a",
+                        "primary-fixed": "#dee1ff",
+                        "inverse-surface": "#e2e2eb"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-manrope { font-family: 'Manrope', sans-serif; }
+        .mono { font-family: 'Roboto Mono', monospace; }
+        .glass-panel {
+            background: rgba(51, 52, 59, 0.4);
+            backdrop-filter: blur(20px);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111319; }
+        ::-webkit-scrollbar-thumb { background: #33343b; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-container selection:text-white">
+<!-- TopNavBar Shell -->
+<nav class="w-full h-16 sticky top-0 z-50 bg-[#111319] dark:bg-[#111319] flex justify-between items-center px-8 w-full font-manrope tracking-tight">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-[#bac3ff]">ARAMIS Intelligence</span>
+<div class="hidden md:flex gap-6">
+<a class="text-[#8a8d97] hover:text-[#bac3ff] transition-colors duration-200 cursor-pointer active:scale-95 transition-transform" href="#">Models</a>
+<a class="text-[#bac3ff] border-b-2 border-[#4361ee] pb-1 cursor-pointer active:scale-95 transition-transform" href="#">Datasets</a>
+<a class="text-[#8a8d97] hover:text-[#bac3ff] transition-colors duration-200 cursor-pointer active:scale-95 transition-transform" href="#">Deployments</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative flex items-center bg-surface-container-low px-3 py-1.5 rounded-full border border-outline-variant/15">
+<span class="material-symbols-outlined text-outline text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-48 text-on-surface-variant" placeholder="Search platform..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-[#8a8d97] hover:text-[#bac3ff] p-2 rounded-full hover:bg-[#282a30] transition-all">notifications</button>
+<button class="material-symbols-outlined text-[#8a8d97] hover:text-[#bac3ff] p-2 rounded-full hover:bg-[#282a30] transition-all">settings</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="close-up portrait of a professional woman with a clean tech aesthetic background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHMLBHlhkWADq64ovlw4wJi0xAFg77Klm9VpQ0F93soer5SqKqTJgfWP9mgk5T8cayK7ahR4eZs3EzwouGUFBVrvDINBPFanU_-iQMKl-gu4he1VenP0-sYLicC2nYMnLZj8ZNvo2_jkWSFUh7zEUVwCHarE6QiwRtZpa_hSEsNiBUKT6vuDlDExJyaM8m5CEJdnEp2OlDi7iTmbqXak9kG02AtQQIEgOTrXjkvOEBBrca0y_6FYSeILVWby3tRP5-8XsfbSp_DULL"/>
+</div>
+</div>
+</nav>
+<div class="flex">
+<!-- SideNavBar Shell -->
+<aside class="h-[calc(100vh-4rem)] w-64 sticky left-0 top-16 flex flex-col bg-[#191b22] dark:bg-[#191b22] py-6 gap-2 font-manrope font-medium text-sm">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-primary-container rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-lg">data_object</span>
+</div>
+<div>
+<p class="text-lg font-black text-[#bac3ff] leading-none">ARAMIS</p>
+<p class="text-[10px] text-outline uppercase tracking-widest mt-1">AutoML Suite</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-[#8a8d97] hover:bg-[#282a30] hover:text-[#bac3ff] transition-all rounded-r-full hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                    Dashboard
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#bac3ff] bg-[#282a30] rounded-r-full translate-x-1 transition-transform" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">database</span>
+                    Data Studio
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#8a8d97] hover:bg-[#282a30] hover:text-[#bac3ff] transition-all rounded-r-full hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">memory</span>
+                    Model Factory
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#8a8d97] hover:bg-[#282a30] hover:text-[#bac3ff] transition-all rounded-r-full hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">science</span>
+                    Experiments
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#8a8d97] hover:bg-[#282a30] hover:text-[#bac3ff] transition-all rounded-r-full hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">rocket_launch</span>
+                    Inference
+                </a>
+</nav>
+<div class="px-4 mt-auto space-y-1 border-t border-outline-variant/10 pt-4">
+<a class="flex items-center gap-3 px-4 py-2 text-[#8a8d97] hover:text-[#bac3ff] transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">help</span>
+                    Support
+                </a>
+<a class="flex items-center gap-3 px-4 py-2 text-[#8a8d97] hover:text-[#bac3ff] transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">code</span>
+                    API Docs
+                </a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<main class="flex-1 bg-surface min-h-[calc(100vh-4rem)] p-12 overflow-y-auto">
+<div class="max-w-4xl mx-auto">
+<!-- Header -->
+<header class="mb-12">
+<h1 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2 font-manrope">Upload New Dataset</h1>
+<p class="text-on-surface-variant/80 text-lg font-light">Ingest your raw data to begin training sophisticated neural architectures.</p>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Left Column: Inputs -->
+<div class="lg:col-span-2 space-y-8">
+<!-- Drag-and-Drop Area -->
+<section class="relative group">
+<div class="w-full h-80 border-2 border-dashed border-outline-variant/30 bg-surface-container-low rounded-xl flex flex-col items-center justify-center transition-all group-hover:border-primary/40 group-hover:bg-surface-container-high cursor-pointer">
+<div class="w-16 h-16 bg-primary-container/10 rounded-full flex items-center justify-center mb-6 text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl">upload</span>
+</div>
+<h3 class="text-xl font-bold mb-2">Drag and drop your dataset here</h3>
+<p class="text-on-surface-variant text-sm mb-4">or <span class="text-primary font-semibold underline underline-offset-4 cursor-pointer">browse files</span> from your system</p>
+<div class="flex gap-4">
+<span class="px-3 py-1 bg-surface-container-highest rounded text-[10px] font-bold text-outline uppercase tracking-wider">CSV</span>
+<span class="px-3 py-1 bg-surface-container-highest rounded text-[10px] font-bold text-outline uppercase tracking-wider">JSON</span>
+<span class="px-3 py-1 bg-surface-container-highest rounded text-[10px] font-bold text-outline uppercase tracking-wider">PARQUET</span>
+</div>
+</div>
+</section>
+<!-- Metadata Fields -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Dataset Name</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-primary/20 text-on-surface placeholder:text-outline/50 transition-all" placeholder="e.g., Q4 Churn Analysis" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Tags</label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-primary/20 text-on-surface placeholder:text-outline/50 transition-all" placeholder="Marketing, Retention" type="text"/>
+<div class="absolute right-4 flex gap-1">
+<span class="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded font-bold uppercase">Auto</span>
+</div>
+</div>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Description</label>
+<textarea class="w-full bg-surface-container-low border-none rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-primary/20 text-on-surface placeholder:text-outline/50 transition-all resize-none" placeholder="Optional context about data provenance, collection period, or specific anomalies..." rows="4"></textarea>
+</div>
+</div>
+<!-- Right Column: Sidebar / Status -->
+<div class="space-y-6">
+<!-- Validation State -->
+<div class="p-6 bg-surface-container-low rounded-xl border-l-4 border-tertiary">
+<div class="flex items-start gap-4">
+<div class="bg-tertiary/10 p-2 rounded-lg text-tertiary">
+<span class="material-symbols-outlined text-lg">verified</span>
+</div>
+<div>
+<h4 class="font-bold text-on-surface">System Ready</h4>
+<p class="text-sm text-on-surface-variant mt-1 leading-relaxed">Schema validation passed for <span class="mono text-tertiary">historical_data.csv</span></p>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/10 space-y-3">
+<div class="flex justify-between text-xs">
+<span class="text-outline">Rows detected</span>
+<span class="mono font-bold">1.2M</span>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-outline">Columns</span>
+<span class="mono font-bold">42</span>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-outline">File size</span>
+<span class="mono font-bold">142.5 MB</span>
+</div>
+</div>
+</div>
+<!-- Info Card -->
+<div class="p-6 bg-primary-container/5 rounded-xl border border-primary-container/10">
+<h4 class="font-bold text-primary-fixed-dim flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">info</span>
+                                Intelligence Note
+                            </h4>
+<p class="text-xs text-on-surface-variant/80 mt-3 leading-relaxed">
+                                ARAMIS automatically detects time-series patterns and missing values during ingestion. Larger datasets may take up to 3 minutes for full indexing.
+                            </p>
+</div>
+<!-- Aesthetic Decoration -->
+<div class="h-32 rounded-xl bg-gradient-to-br from-surface-container-low to-surface-container-high relative overflow-hidden flex items-center justify-center">
+<div class="absolute inset-0 opacity-20 mix-blend-overlay">
+<img class="w-full h-full object-cover" data-alt="abstract digital visualization of floating data nodes and neural network lines on a deep blue background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7tSoAS8ZY1OV1_UxNKWazADVVbbld1Bkh4X3mJ9W6JFtMGDZXNvDvNdK6TLyabO6aAVxtoSlIrTGZL9eBcI0si96ulPugwYN6IkfCORAIbysDvM-639RQWEKyTQOzhQ_UyPIY9HqZFUyHW5spa7_6dVaOyew3APfdubk_4lWXFWlij1Lok-Lf1QH0VVBJS6nBfx_7j-_7FlpvDFSxAKK65McMujS-TczxziPzQrsODMIXRzNwDpYfRnaeq6gB__RdulbuxGBcZH5a"/>
+</div>
+<span class="relative text-[10px] font-bold tracking-[0.3em] uppercase text-outline/50">Advanced Pipeline v2.4</span>
+</div>
+</div>
+</div>
+<!-- Action Bar -->
+<footer class="mt-12 flex items-center justify-between py-6 border-t border-outline-variant/10">
+<div class="flex items-center gap-2 text-outline">
+<span class="material-symbols-outlined text-sm">security</span>
+<span class="text-xs">AES-256 Encrypted Ingestion</span>
+</div>
+<div class="flex gap-4">
+<button class="px-8 py-3 rounded-xl font-bold text-on-surface-variant hover:bg-surface-container-highest transition-colors active:scale-95">
+                            Cancel
+                        </button>
+<button class="px-10 py-3 bg-gradient-to-r from-primary-container to-[#6366f1] text-white font-bold rounded-xl shadow-lg shadow-primary-container/20 hover:shadow-primary-container/40 transition-all active:scale-95 flex items-center gap-3">
+<span>Upload Dataset</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</div>
+</footer>
+</div>
+</main>
+</div>
+</body></html>

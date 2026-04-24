@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "secondary-fixed": "#d4e4fa",
+                  "secondary-fixed-dim": "#b9c8de",
+                  "inverse-primary": "#2e4edc",
+                  "on-surface-variant": "#c4c5d7",
+                  "surface-variant": "#33343b",
+                  "primary-container": "#4361ee",
+                  "surface-bright": "#373940",
+                  "primary-fixed-dim": "#bac3ff",
+                  "inverse-on-surface": "#2e3037",
+                  "on-secondary-fixed-variant": "#39485a",
+                  "primary": "#bac3ff",
+                  "surface-container-highest": "#33343b",
+                  "primary-fixed": "#dee1ff",
+                  "inverse-surface": "#e2e2eb",
+                  "outline": "#8e8fa1",
+                  "on-primary-fixed": "#001159",
+                  "on-tertiary-fixed-variant": "#005236",
+                  "tertiary": "#4edea3",
+                  "on-error-container": "#ffdad6",
+                  "error": "#ffb4ab",
+                  "tertiary-fixed-dim": "#4edea3",
+                  "tertiary-fixed": "#6ffbbe",
+                  "outline-variant": "#444655",
+                  "error-container": "#93000a",
+                  "surface-container-high": "#282a30",
+                  "on-primary-container": "#f4f2ff",
+                  "background": "#111319",
+                  "on-tertiary": "#003824",
+                  "surface-container-low": "#191b22",
+                  "surface-container-lowest": "#0c0e14",
+                  "on-secondary-container": "#a7b6cc",
+                  "on-secondary": "#233143",
+                  "on-secondary-fixed": "#0d1c2d",
+                  "on-error": "#690005",
+                  "surface-dim": "#111319",
+                  "secondary-container": "#39485a",
+                  "surface-container": "#1e1f26",
+                  "on-tertiary-fixed": "#002113",
+                  "on-tertiary-container": "#ccffe2",
+                  "secondary": "#b9c8de",
+                  "tertiary-container": "#007f57",
+                  "surface-tint": "#bac3ff",
+                  "on-primary-fixed-variant": "#0031c4",
+                  "surface": "#111319",
+                  "on-surface": "#e2e2eb",
+                  "on-primary": "#00218d",
+                  "on-background": "#e2e2eb"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.125rem",
+                  "lg": "0.25rem",
+                  "xl": "0.5rem",
+                  "full": "0.75rem"
+          },
+          "fontFamily": {
+                  "headline": ["Manrope"],
+                  "body": ["Inter"],
+                  "label": ["Inter"]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .glass-effect {
+      backdrop-filter: blur(20px);
+      background: rgba(51, 52, 59, 0.4);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col overflow-hidden">
+<!-- Background Decorative Elements (Observatory Aesthetic) -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary/5 blur-[120px]"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-tertiary/5 blur-[100px]"></div>
+</div>
+<!-- Content Canvas -->
+<main class="relative z-10 flex-grow flex items-center justify-center p-6">
+<div class="w-full max-w-md">
+<!-- Logo Branding -->
+<div class="text-center mb-10">
+<div class="inline-flex items-center gap-3 mb-2">
+<div class="w-10 h-10 bg-primary-container rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+</div>
+<span class="font-headline text-3xl font-extrabold tracking-tighter text-on-surface">ARAMIS</span>
+</div>
+<p class="font-headline text-on-surface-variant/60 tracking-widest text-[10px] font-bold">INTELLIGENCE OBSERVATORY</p>
+</div>
+<!-- Error Alert Example -->
+<div class="mb-6 bg-error-container/20 border-l-4 border-error p-4 rounded-lg flex items-start gap-3">
+<span class="material-symbols-outlined text-error mt-0.5">error</span>
+<div class="flex-grow">
+<h4 class="text-sm font-semibold text-error">Authentication failed</h4>
+<p class="text-xs text-on-error-container/80 mt-1">The credentials you provided do not match our records. Please verify and try again.</p>
+</div>
+</div>
+<!-- Login Card -->
+<div class="bg-surface-container-low p-8 rounded-xl relative overflow-hidden">
+<form class="space-y-6">
+<div class="space-y-2">
+<label class="block text-xs font-bold text-on-surface-variant tracking-wider uppercase" for="email">Email Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">mail</span>
+<input class="w-full bg-surface-container-high border-0 focus:ring-2 focus:ring-primary-container rounded-xl pl-10 pr-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/30 transition-all" id="email" placeholder="architect@aramis.ai" type="email"/>
+</div>
+</div>
+<div class="space-y-2">
+<label class="block text-xs font-bold text-on-surface-variant tracking-wider uppercase" for="password">Password</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">lock</span>
+<input class="w-full bg-surface-container-high border-0 focus:ring-2 focus:ring-primary-container rounded-xl pl-10 pr-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/30 transition-all" id="password" placeholder="••••••••••••" type="password"/>
+</div>
+</div>
+<div class="pt-2">
+<button class="w-full bg-gradient-to-r from-primary-container to-primary-container/80 text-on-primary-container font-headline font-bold py-3.5 rounded-xl transition-all active:scale-[0.98] hover:shadow-[0_0_20px_rgba(67,97,238,0.3)]" type="submit">
+              Sign in
+            </button>
+</div>
+</form>
+<div class="mt-8 pt-8 border-t border-outline-variant/10 flex flex-col items-center gap-4">
+<button class="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-sm">account_circle</span>
+            Use demo account
+          </button>
+</div>
+</div>
+<!-- Footer Metadata -->
+<div class="mt-12 flex justify-between items-center px-2">
+<div class="flex items-center gap-4">
+<span class="text-[10px] text-on-surface-variant/40 font-mono tracking-tighter">v4.2.0-STABLE</span>
+<div class="w-1 h-1 bg-tertiary rounded-full animate-pulse"></div>
+<span class="text-[10px] text-on-surface-variant/40 font-mono tracking-tighter uppercase">Observatory Active</span>
+</div>
+<div class="flex items-center gap-4">
+<a class="text-[10px] font-bold text-on-surface-variant/60 hover:text-primary transition-colors" href="#">SUPPORT</a>
+<a class="text-[10px] font-bold text-on-surface-variant/60 hover:text-primary transition-colors" href="#">SECURITY</a>
+</div>
+</div>
+</div>
+</main>
+<!-- Contextual Visual - Editorial Data Aesthetic -->
+<aside class="hidden lg:block fixed right-0 top-0 bottom-0 w-1/3 bg-surface-container-lowest overflow-hidden border-l border-outline-variant/5">
+<div class="absolute inset-0 opacity-20">
+<img alt="Digital data visualization" class="w-full h-full object-cover grayscale" data-alt="Deep space nebula visualization with digital data points and neural network nodes glowing in soft blue and violet tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_wVPL3kyGiGDmvirT3YxP0pvVEsb-3oTP9J2PRA0wC8sij3G6JKM52pi6BR2Btc_oQu2N-8sAvt_YgUYiVbuU6dsCiFjDCnVwSQ6Y2OfBNkLbY-7qiBarTVG6tH04gWiXTmfsqfTKIpRh6jhzt8VfmgCG20nhVr91maZp9NKwLnNBZvlYEU2pDcwfvrVauWK7ZvP05rhrEccABYjWOyoa5R0qllm0mQS6dyiujB_xvm1v89SeMysz0ILoJw-jQBtxn_U76i_D03ST"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-l from-surface-container-lowest via-surface-container-lowest/80 to-transparent"></div>
+<div class="relative h-full flex flex-col justify-end p-16 space-y-6">
+<div class="space-y-2">
+<span class="text-tertiary font-mono text-xs tracking-widest uppercase">Precision Insight</span>
+<h2 class="font-headline text-4xl font-bold leading-tight text-on-surface">The ultimate lens for model performance.</h2>
+</div>
+<p class="text-on-surface-variant text-lg leading-relaxed max-w-sm">
+        Access the ARAMIS ecosystem to manage datasets, track training runs, and deploy production-grade intelligence.
+      </p>
+<div class="pt-8 flex gap-8">
+<div>
+<div class="text-2xl font-mono font-bold text-on-surface">99.2%</div>
+<div class="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-widest">Confidence Index</div>
+</div>
+<div>
+<div class="text-2xl font-mono font-bold text-on-surface">14ms</div>
+<div class="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-widest">Median Latency</div>
+</div>
+</div>
+</div>
+</aside>
+</body></html>

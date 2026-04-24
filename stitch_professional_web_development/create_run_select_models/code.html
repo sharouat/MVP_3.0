@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS Intelligence - Models</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#007f57",
+                        "surface-container-lowest": "#0c0e14",
+                        "on-surface-variant": "#c4c5d7",
+                        "secondary": "#b9c8de",
+                        "surface-dim": "#111319",
+                        "on-tertiary": "#003824",
+                        "primary-container": "#4361ee",
+                        "outline": "#8e8fa1",
+                        "secondary-fixed": "#d4e4fa",
+                        "on-background": "#e2e2eb",
+                        "outline-variant": "#444655",
+                        "secondary-container": "#39485a",
+                        "inverse-on-surface": "#2e3037",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "on-primary": "#00218d",
+                        "inverse-surface": "#e2e2eb",
+                        "on-error": "#690005",
+                        "inverse-primary": "#2e4edc",
+                        "surface-container-low": "#191b22",
+                        "background": "#111319",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#33343b",
+                        "tertiary": "#4edea3",
+                        "primary": "#bac3ff",
+                        "on-tertiary-container": "#ccffe2",
+                        "surface-bright": "#373940",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container": "#1e1f26",
+                        "primary-fixed": "#dee1ff",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "on-secondary-container": "#a7b6cc",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-tint": "#bac3ff",
+                        "surface": "#111319",
+                        "on-secondary": "#233143",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "error-container": "#93000a",
+                        "surface-variant": "#33343b",
+                        "primary-fixed-dim": "#bac3ff",
+                        "on-primary-fixed": "#001159",
+                        "surface-container-high": "#282a30",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-primary-container": "#f4f2ff",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-surface": "#e2e2eb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(51, 52, 59, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #111319;
+            color: #e2e2eb;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#111319] flex justify-between items-center px-8 h-16 transition-colors duration-200">
+<div class="text-xl font-bold tracking-tighter text-slate-100 font-headline">ARAMIS Intelligence</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-[#4361EE] font-bold font-headline tracking-tight hover:text-white transition-colors duration-200" href="#">Models</a>
+<a class="text-slate-400 font-medium font-headline tracking-tight hover:text-white transition-colors duration-200" href="#">Datasets</a>
+<a class="text-slate-400 font-medium font-headline tracking-tight hover:text-white transition-colors duration-200" href="#">Deployments</a>
+<a class="text-slate-400 font-medium font-headline tracking-tight hover:text-white transition-colors duration-200" href="#">Monitoring</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-slate-400 hover:text-white transition-colors duration-200 scale-95 active:scale-90 duration-150">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-slate-400 hover:text-white transition-colors duration-200 scale-95 active:scale-90 duration-150">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-high border border-outline-variant/20">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="Close-up portrait of a professional man with a neutral expression in a high-tech studio environment with soft blue rim lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWfTy2CDGxKMi9109sSk_4Gk180ytjSZc3H9NhxWEdKtYeiAta1ezCWH4Sq07XMLOFMrImU8QJ_ebZpHR642K85z2mENR2XU42mv_9mSUWpbMnMXHVXloH0E633wlqZPfALqeqM7p7aNC-KfA35nu9B5ZQn1eoWhVezHpPKUEQL2Nn6ptH5WGobgXiy9myGncQz_WtWVyFWTojKBBl29Kr3YpSqklon6np7fJ0fa1PA8zOHVnvZ1f5C2EVGHE-k45T-bZJpzW4AZni"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar (Suppressed for focused wizard journey as per mandate, replaced with Step Navigation) -->
+<main class="pt-24 pb-12 px-8 max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left Content Area (Columns 1-9) -->
+<div class="lg:col-span-9 space-y-10">
+<!-- Header & Stepper -->
+<header>
+<div class="flex items-center justify-between mb-6">
+<div>
+<h1 class="text-3xl font-extrabold tracking-tight font-headline text-on-surface">Experiment Initialization</h1>
+<p class="text-on-surface-variant/80 mt-1">Configure model parameters and selection for the automated pipeline.</p>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-xs font-mono uppercase tracking-widest text-primary mb-2">Step 3 of 4</span>
+<div class="flex gap-2">
+<div class="h-1.5 w-8 rounded-full bg-tertiary"></div>
+<div class="h-1.5 w-8 rounded-full bg-tertiary"></div>
+<div class="h-1.5 w-12 rounded-full bg-primary-container"></div>
+<div class="h-1.5 w-8 rounded-full bg-surface-container-highest"></div>
+</div>
+<span class="text-sm font-semibold mt-2 text-on-surface">Select Models</span>
+</div>
+</div>
+</header>
+<!-- Active Dataset Section -->
+<section class="space-y-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">database</span>
+<h2 class="text-xl font-bold font-headline">Active Dataset</h2>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6 border-l-4 border-primary flex items-center justify-between group">
+<div class="flex items-center gap-5">
+<div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">description</span>
+</div>
+<div>
+<h3 class="text-lg font-bold font-mono text-on-surface">customer_behavior_v4.parquet</h3>
+<div class="flex items-center gap-4 mt-1">
+<span class="text-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">storage</span> 1.2GB
+                                </span>
+<span class="text-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">view_column</span> 42 columns
+                                </span>
+<span class="text-sm text-tertiary bg-tertiary/10 px-2 py-0.5 rounded-full font-medium">Verified</span>
+</div>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</section>
+<!-- Training Presets Section -->
+<section class="space-y-4">
+<h2 class="text-xl font-bold font-headline px-1">Training Presets</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Fast -->
+<div class="bg-surface-container-low p-6 rounded-xl border border-transparent hover:border-primary/30 transition-all cursor-pointer group relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl">bolt</span>
+</div>
+<h3 class="text-lg font-extrabold font-headline mb-2">Fast</h3>
+<p class="text-sm text-on-surface-variant mb-6 leading-relaxed">Prioritize speed for quick baseline iterations.</p>
+<div class="flex flex-wrap gap-2 mb-8">
+<span class="bg-surface-container-highest text-xs px-2 py-1 rounded font-mono">LightGBM</span>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<span class="text-xs text-on-surface-variant font-medium">~4 min training</span>
+<span class="material-symbols-outlined text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</div>
+</div>
+<!-- Balanced -->
+<div class="bg-surface-container-high p-6 rounded-xl border-2 border-primary-container relative group cursor-pointer shadow-lg shadow-primary-container/10">
+<div class="absolute -top-3 left-6 bg-primary-container text-on-primary-container text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">Recommended</div>
+<h3 class="text-lg font-extrabold font-headline mb-2">Balanced</h3>
+<p class="text-sm text-on-surface-variant mb-6 leading-relaxed">Optimal trade-off between accuracy and training time.</p>
+<div class="flex flex-wrap gap-2 mb-8">
+<span class="bg-primary/20 text-primary text-xs px-2 py-1 rounded font-mono">XGBoost</span>
+<span class="bg-primary/20 text-primary text-xs px-2 py-1 rounded font-mono">Random Forest</span>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<span class="text-xs text-on-surface-variant font-medium">~15 min training</span>
+<span class="material-symbols-outlined text-primary">check_circle</span>
+</div>
+</div>
+<!-- Exploration -->
+<div class="bg-surface-container-low p-6 rounded-xl border border-transparent hover:border-primary/30 transition-all cursor-pointer group relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl">biotech</span>
+</div>
+<h3 class="text-lg font-extrabold font-headline mb-2">Exploration</h3>
+<p class="text-sm text-on-surface-variant mb-6 leading-relaxed">Exhaustive search across all available model architectures.</p>
+<div class="flex flex-wrap gap-2 mb-8">
+<span class="bg-surface-container-highest text-xs px-2 py-1 rounded font-mono">All Models</span>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<span class="text-xs text-on-surface-variant font-medium">~45+ min training</span>
+<span class="material-symbols-outlined text-primary opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Custom Model Selection Section -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-xl font-bold font-headline">Custom Model Selection</h2>
+<button class="text-primary text-sm font-semibold hover:underline">Select All</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-px bg-outline-variant/10 rounded-xl overflow-hidden border border-outline-variant/10">
+<!-- Model Item: Logistic Regression -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">timeline</span>
+</div>
+<span class="font-semibold text-on-surface">Logistic Regression</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Model Item: Random Forest -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">account_tree</span>
+</div>
+<span class="font-semibold text-on-surface">Random Forest</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Model Item: Gradient Boosting -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">trending_up</span>
+</div>
+<span class="font-semibold text-on-surface">Gradient Boosting</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Model Item: XGBoost -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">speed</span>
+</div>
+<span class="font-semibold text-on-surface">XGBoost</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Model Item: LightGBM -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">bolt</span>
+</div>
+<span class="font-semibold text-on-surface">LightGBM</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Model Item: Neural Network -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">psychology</span>
+</div>
+<span class="font-semibold text-on-surface">Neural Network</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Model Item: SVM -->
+<div class="bg-surface-container-low p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors border-t border-outline-variant/10 md:border-t-0 lg:border-b-0">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">scatter_plot</span>
+</div>
+<span class="font-semibold text-on-surface">SVM</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Sidebar (Columns 10-12) -->
+<aside class="lg:col-span-3">
+<div class="sticky top-24 space-y-6">
+<div class="bg-surface-container-low rounded-xl p-6 shadow-xl shadow-black/20 border border-outline-variant/10">
+<h3 class="text-lg font-bold font-headline mb-6 border-b border-outline-variant/20 pb-4">Run Summary</h3>
+<div class="space-y-6">
+<!-- Summary Item -->
+<div>
+<label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold block mb-2">Dataset Info</label>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">table_chart</span>
+</div>
+<span class="text-sm font-mono text-on-surface truncate">customer_behavior_v4</span>
+</div>
+</div>
+<!-- Summary Item -->
+<div>
+<label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold block mb-2">Target Column</label>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-primary">target</span>
+</div>
+<span class="text-sm font-mono text-primary font-bold">churn_risk_score</span>
+</div>
+</div>
+<!-- Summary Item -->
+<div>
+<label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold block mb-2">Optimization Metric</label>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-tertiary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-tertiary">analytics</span>
+</div>
+<span class="text-sm font-bold text-on-surface">F1 Score</span>
+</div>
+</div>
+<!-- Selected Models Count -->
+<div class="pt-4 border-t border-outline-variant/20">
+<div class="flex justify-between items-center mb-2">
+<span class="text-sm text-on-surface-variant">Selected Models</span>
+<span class="text-sm font-bold text-on-surface">2</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm text-on-surface-variant">Est. Training Time</span>
+<span class="text-sm font-bold text-on-surface">~15m</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-8 py-4 bg-primary-container hover:bg-primary transition-all rounded-xl text-on-primary-container font-extrabold font-headline text-lg shadow-lg shadow-primary-container/30 active:scale-95 flex items-center justify-center gap-2">
+<span>Launch Experiment</span>
+<span class="material-symbols-outlined">rocket_launch</span>
+</button>
+<p class="text-[10px] text-center text-on-surface-variant/60 mt-4 px-4 leading-tight">
+                        By launching, you agree to Aramis Intelligence's compute usage terms and budget limits.
+                    </p>
+</div>
+<!-- Secondary Info Card -->
+<div class="bg-primary-container/5 rounded-xl p-5 border border-primary-container/10">
+<div class="flex gap-4 items-start">
+<span class="material-symbols-outlined text-primary">info</span>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+<strong class="text-primary">Tip:</strong> Using <span class="text-on-surface">XGBoost</span> with <span class="text-on-surface">F1 Score</span> optimization is highly effective for churn prediction on imbalanced tabular data.
+                        </p>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Visual Enhancements (Background Elements) -->
+<div class="fixed top-0 left-0 w-full h-full -z-10 opacity-30 pointer-events-none">
+<div class="absolute top-[-10%] left-[-5%] w-[40%] h-[50%] rounded-full bg-[#4361EE] blur-[120px] opacity-10"></div>
+<div class="absolute bottom-[-10%] right-[-5%] w-[30%] h-[40%] rounded-full bg-[#4edea3] blur-[150px] opacity-5"></div>
+</div>
+</body></html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Feature Engineering Impact | ARAMIS Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#2e3037",
+                        "primary": "#bac3ff",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "inverse-primary": "#2e4edc",
+                        "secondary-fixed": "#d4e4fa",
+                        "surface-bright": "#373940",
+                        "primary-fixed-dim": "#bac3ff",
+                        "surface-variant": "#33343b",
+                        "primary-container": "#4361ee",
+                        "on-surface-variant": "#c4c5d7",
+                        "tertiary": "#4edea3",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "outline": "#8e8fa1",
+                        "on-primary-fixed": "#001159",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#dee1ff",
+                        "surface-container-highest": "#33343b",
+                        "inverse-surface": "#e2e2eb",
+                        "on-tertiary": "#003824",
+                        "surface-container-low": "#191b22",
+                        "outline-variant": "#444655",
+                        "error-container": "#93000a",
+                        "tertiary-fixed": "#6ffbbe",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-container-high": "#282a30",
+                        "on-primary-container": "#f4f2ff",
+                        "background": "#111319",
+                        "tertiary-container": "#007f57",
+                        "secondary": "#b9c8de",
+                        "surface": "#111319",
+                        "on-surface": "#e2e2eb",
+                        "on-primary": "#00218d",
+                        "on-background": "#e2e2eb",
+                        "surface-tint": "#bac3ff",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "on-secondary": "#233143",
+                        "surface-container-lowest": "#0c0e14",
+                        "on-secondary-container": "#a7b6cc",
+                        "surface-container": "#1e1f26",
+                        "on-tertiary-fixed": "#002113",
+                        "on-tertiary-container": "#ccffe2",
+                        "secondary-container": "#39485a",
+                        "surface-dim": "#111319"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-headline { font-family: 'Manrope', sans-serif; }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        .glass-panel {
+            background: rgba(51, 52, 59, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-container selection:text-white">
+<div class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 left-0 sticky flex flex-col py-6 px-4 bg-[#191b22] dark:bg-[#191b22] shadow-xl shadow-black/20 font-['Manrope'] text-sm">
+<div class="mb-10 px-2">
+<h1 class="text-lg font-bold text-slate-100 tracking-tighter">ARAMIS</h1>
+<div class="mt-4 p-3 bg-[#111319] rounded-xl flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">architecture</span>
+</div>
+<div>
+<p class="text-slate-100 font-bold leading-tight">Project Alpha</p>
+<p class="text-[10px] text-slate-500 font-mono uppercase tracking-widest">ID: 8824-A</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-[#282a30] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">input</span>
+<span>Data Ingestion</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white font-bold bg-[#4361ee]/10 border-l-4 border-[#4361ee] translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span>Feature Engineering</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-[#282a30] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">architecture</span>
+<span>Model Selection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-[#282a30] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+<span>Hyperparameter Tuning</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-[#282a30] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Evaluation</span>
+</a>
+</nav>
+<div class="mt-auto space-y-4 pt-6">
+<button class="w-full bg-[#4361ee] text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-[#4361ee]/20 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">rocket_launch</span>
+                    Deploy Model
+                </button>
+<div class="space-y-1 border-t border-white/5 pt-4">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-[#282a30] transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+<span>Docs</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-[#282a30] transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">contact_support</span>
+<span>Support</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 bg-surface flex flex-col overflow-y-auto">
+<!-- TopNavBar -->
+<header class="w-full top-0 sticky z-20 flex justify-between items-center px-8 py-4 bg-[#111319] dark:bg-[#111319] font-['Manrope'] tracking-tight">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-slate-100">ARAMIS Intelligence</span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-colors duration-200" href="#">Models</a>
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-colors duration-200" href="#">Datasets</a>
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-colors duration-200" href="#">Deployments</a>
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-colors duration-200" href="#">Compute</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">search</span>
+<input class="bg-[#191b22] border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-1 focus:ring-primary-container text-slate-200 w-64" placeholder="Search experiments..." type="text"/>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[#282a30] transition-colors text-slate-400">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-[#282a30] transition-colors text-slate-400">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-slate-700 ml-2 overflow-hidden ring-1 ring-white/10">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="professional male portrait with minimalist background for user profile avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxKy3eibw6hquNmc-jO_RGDF7cOFBDGSwq4PwFEbVxgz2neTj25BejBZWg7n-88E3nXCOrZI6xeGp_y2wi8yBLY00Ume3prZW2V2ElBg9f9GWnGme9F6k19yN9IT_n0s9_bWUkk4ZfRNxpNekyNV6VgsYD3Nn3D2rFRjK6XVcqsVJaRc91aSMEdSoTNep9lWAis2aLuNUsgDFJHbt7tqkO3avtKvw6LQRzpEkIG0xdx3HZgCNzuRSQUM9b-dVVZlsOOOWV4f60xz-x"/>
+</div>
+</div>
+</header>
+<div class="p-8 max-w-7xl mx-auto w-full space-y-8">
+<!-- Summary Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<span class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase">Node Complete</span>
+<span class="text-outline text-[10px] font-mono">EXECUTION_TIME: 18m 42s</span>
+</div>
+<h2 class="text-5xl font-extrabold font-headline tracking-tighter text-on-surface">Feature Engineering Impact</h2>
+</div>
+<div class="flex gap-4">
+<button class="bg-surface-container-high text-on-surface-variant px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined text-sm">download</span>
+                            Export Report
+                        </button>
+<button class="bg-primary-container text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm">play_arrow</span>
+                            Retrain Pipeline
+                        </button>
+</div>
+</div>
+<!-- Key Impact Metrics (Asymmetric Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<div class="md:col-span-5 p-8 bg-surface-container-low rounded-xl relative overflow-hidden group">
+<div class="absolute -right-12 -top-12 w-48 h-48 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors"></div>
+<p class="text-on-surface-variant font-headline font-bold uppercase tracking-widest text-xs mb-1">Accuracy Uplift</p>
+<div class="flex items-baseline gap-2">
+<span class="text-6xl font-extrabold font-headline text-primary-container tracking-tighter">+14.2%</span>
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+</div>
+<p class="mt-4 text-outline text-sm font-body max-w-xs">Significant gain in F1-score observed after non-linear feature interactions expansion.</p>
+</div>
+<div class="md:col-span-4 p-8 bg-surface-container-low rounded-xl">
+<p class="text-on-surface-variant font-headline font-bold uppercase tracking-widest text-xs mb-1">Features Reduced</p>
+<div class="flex items-baseline gap-4">
+<span class="text-5xl font-extrabold font-headline text-slate-100">186</span>
+<div class="flex flex-col">
+<span class="text-outline text-xs line-through">242 total</span>
+<span class="text-tertiary text-xs font-bold">56 dropped</span>
+</div>
+</div>
+<div class="mt-6 w-full bg-[#111319] h-2 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full w-[76%] rounded-full"></div>
+</div>
+</div>
+<div class="md:col-span-3 p-8 bg-surface-container-low rounded-xl flex flex-col justify-between">
+<div>
+<p class="text-on-surface-variant font-headline font-bold uppercase tracking-widest text-xs mb-1">Dimensionality Reduction</p>
+<span class="text-5xl font-extrabold font-headline text-slate-100">23%</span>
+</div>
+<div class="p-3 bg-surface-container-high rounded-xl mt-4">
+<p class="text-[10px] text-outline font-mono leading-relaxed">Compressed feature space using variance thresholding and PCA components.</p>
+</div>
+</div>
+</div>
+<!-- Bento Grid Content -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- Feature Contribution Chart -->
+<div class="bg-surface-container-low p-8 rounded-xl space-y-6">
+<div class="flex justify-between items-center">
+<h3 class="text-xl font-bold font-headline text-slate-100">Top 10 Impactful Features</h3>
+<span class="text-outline text-xs font-mono">SHAP VALUE ANALYSIS</span>
+</div>
+<div class="space-y-4">
+<!-- Chart Bar Row -->
+<div class="group">
+<div class="flex justify-between text-xs mb-1.5 px-1">
+<span class="text-slate-300 font-medium">customer_lifetime_interaction_poly_2</span>
+<span class="text-primary font-mono">0.241</span>
+</div>
+<div class="w-full bg-[#111319] h-2.5 rounded-full">
+<div class="bg-primary-container h-full w-[94%] rounded-full shadow-[0_0_12px_rgba(67,97,238,0.3)] group-hover:w-[96%] transition-all"></div>
+</div>
+</div>
+<!-- More rows -->
+<div class="group">
+<div class="flex justify-between text-xs mb-1.5 px-1">
+<span class="text-slate-400">transaction_velocity_encoded</span>
+<span class="text-primary font-mono">0.198</span>
+</div>
+<div class="w-full bg-[#111319] h-2.5 rounded-full">
+<div class="bg-[#8884d8] h-full w-[82%] rounded-full group-hover:w-[84%] transition-all"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between text-xs mb-1.5 px-1">
+<span class="text-slate-400">regional_cluster_pca_1</span>
+<span class="text-primary font-mono">0.165</span>
+</div>
+<div class="w-full bg-[#111319] h-2.5 rounded-full">
+<div class="bg-[#8884d8] h-full w-[68%] rounded-full group-hover:w-[70%] transition-all opacity-80"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between text-xs mb-1.5 px-1">
+<span class="text-slate-400">device_fingerprint_hash</span>
+<span class="text-primary font-mono">0.134</span>
+</div>
+<div class="w-full bg-[#111319] h-2.5 rounded-full">
+<div class="bg-[#8884d8] h-full w-[54%] rounded-full group-hover:w-[56%] transition-all opacity-60"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between text-xs mb-1.5 px-1">
+<span class="text-slate-400">seasonal_trend_adjusted</span>
+<span class="text-primary font-mono">0.092</span>
+</div>
+<div class="w-full bg-[#111319] h-2.5 rounded-full">
+<div class="bg-[#8884d8] h-full w-[40%] rounded-full group-hover:w-[42%] transition-all opacity-40"></div>
+</div>
+</div>
+<div class="pt-4 flex justify-center">
+<button class="text-primary text-xs font-bold uppercase tracking-widest hover:underline">View All 186 Features</button>
+</div>
+</div>
+</div>
+<!-- Comparison Plot (Performance Chart) -->
+<div class="bg-surface-container-low p-8 rounded-xl flex flex-col">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-xl font-bold font-headline text-slate-100">Before vs After Performance</h3>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-slate-500"></div>
+<span class="text-[10px] text-outline font-bold">BEFORE</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-primary-container"></div>
+<span class="text-[10px] text-primary font-bold">AFTER</span>
+</div>
+</div>
+</div>
+<div class="flex-1 relative min-h-[300px] border-l border-b border-white/5">
+<!-- Background Grid -->
+<div class="absolute inset-0 flex flex-col justify-between py-1">
+<div class="w-full border-t border-white/5"></div>
+<div class="w-full border-t border-white/5"></div>
+<div class="w-full border-t border-white/5"></div>
+<div class="w-full border-t border-white/5"></div>
+<div class="w-full"></div>
+</div>
+<!-- Simple Line Graph Placeholder -->
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Before Line -->
+<path d="M 0 75 L 25 70 L 50 78 L 75 72 L 100 74" fill="none" stroke="#444655" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+<!-- After Line -->
+<path d="M 0 50 L 25 45 L 50 35 L 75 42 L 100 38" fill="none" stroke="#4361ee" stroke-width="3" vector-effect="non-scaling-stroke"></path>
+<!-- Points for After -->
+<circle cx="0" cy="50" fill="#4361ee" r="1.5"></circle>
+<circle cx="25" cy="45" fill="#4361ee" r="1.5"></circle>
+<circle cx="50" cy="35" fill="#4361ee" r="1.5"></circle>
+<circle cx="75" cy="42" fill="#4361ee" r="1.5"></circle>
+<circle cx="100" cy="38" fill="#4361ee" r="1.5"></circle>
+</svg>
+<!-- X Axis Labels -->
+<div class="absolute -bottom-6 left-0 right-0 flex justify-between px-2">
+<span class="text-[10px] text-outline font-mono">FOLD 1</span>
+<span class="text-[10px] text-outline font-mono">FOLD 2</span>
+<span class="text-[10px] text-outline font-mono">FOLD 3</span>
+<span class="text-[10px] text-outline font-mono">FOLD 4</span>
+<span class="text-[10px] text-outline font-mono">FOLD 5</span>
+</div>
+</div>
+<p class="mt-10 text-[11px] text-outline text-center italic">Accuracy improved consistently across all cross-validation folds (n=5).</p>
+</div>
+</div>
+<!-- Transformation Breakdown -->
+<div class="glass-panel p-8 rounded-xl border border-white/5 overflow-hidden relative">
+<div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 blur-[100px] pointer-events-none"></div>
+<div class="flex items-center justify-between mb-8">
+<div>
+<h3 class="text-2xl font-bold font-headline text-slate-100">Transformation Matrix</h3>
+<p class="text-on-surface-variant text-sm mt-1">Operational audit of engineeered pipelines.</p>
+</div>
+<div class="text-right">
+<span class="text-on-surface-variant text-xs font-mono uppercase tracking-widest block">Total Compute Cost</span>
+<span class="text-slate-100 font-bold font-headline text-xl">1.42 TPU-h</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">
+<th class="pb-4 px-2">Operation Name</th>
+<th class="pb-4 px-2">Input Shape</th>
+<th class="pb-4 px-2 text-center">Compute Cost</th>
+<th class="pb-4 px-2 text-center">Success Rate</th>
+<th class="pb-4 px-2 text-right">Impact Score</th>
+</tr>
+</thead>
+<tbody class="text-sm font-body divide-y divide-white/5">
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="py-5 px-2">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-lg">science</span>
+<span class="text-slate-200 font-semibold">Polynomial Expansion</span>
+</div>
+</td>
+<td class="py-5 px-2 text-outline font-mono text-xs">(N, 12) → (N, 78)</td>
+<td class="py-5 px-2 text-center">
+<span class="bg-[#111319] px-3 py-1 rounded-full text-xs text-slate-300">0.82 TPU-h</span>
+</td>
+<td class="py-5 px-2 text-center">
+<div class="flex items-center justify-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+<span class="text-slate-300">99.8%</span>
+</div>
+</td>
+<td class="py-5 px-2 text-right">
+<span class="text-tertiary font-bold font-mono">HIGH</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="py-5 px-2">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-lg">straighten</span>
+<span class="text-slate-200 font-semibold">Standardization</span>
+</div>
+</td>
+<td class="py-5 px-2 text-outline font-mono text-xs">(N, 186) → (N, 186)</td>
+<td class="py-5 px-2 text-center">
+<span class="bg-[#111319] px-3 py-1 rounded-full text-xs text-slate-300">0.08 TPU-h</span>
+</td>
+<td class="py-5 px-2 text-center">
+<div class="flex items-center justify-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+<span class="text-slate-300">100%</span>
+</div>
+</td>
+<td class="py-5 px-2 text-right">
+<span class="text-outline font-bold font-mono">MED</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="py-5 px-2">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-lg">category</span>
+<span class="text-slate-200 font-semibold">Target Encoding</span>
+</div>
+</td>
+<td class="py-5 px-2 text-outline font-mono text-xs">(N, 4) → (N, 4)</td>
+<td class="py-5 px-2 text-center">
+<span class="bg-[#111319] px-3 py-1 rounded-full text-xs text-slate-300">0.52 TPU-h</span>
+</td>
+<td class="py-5 px-2 text-center">
+<div class="flex items-center justify-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+<span class="text-slate-300">98.2%</span>
+</div>
+</td>
+<td class="py-5 px-2 text-right">
+<span class="text-tertiary font-bold font-mono">V.HIGH</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#bac3ff",
+                        "on-surface-variant": "#c4c5d7",
+                        "surface-dim": "#111319",
+                        "tertiary": "#4edea3",
+                        "primary-container": "#4361ee",
+                        "on-primary-fixed": "#001159",
+                        "secondary-fixed-dim": "#b9c8de",
+                        "surface-container-lowest": "#0c0e14",
+                        "surface-container-highest": "#33343b",
+                        "tertiary-container": "#007f57",
+                        "outline": "#8e8fa1",
+                        "on-surface": "#e2e2eb",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-tertiary": "#003824",
+                        "on-secondary-fixed": "#0d1c2d",
+                        "on-background": "#e2e2eb",
+                        "surface-variant": "#33343b",
+                        "primary-fixed-dim": "#bac3ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-primary": "#00218d",
+                        "on-secondary": "#233143",
+                        "surface-container": "#1e1f26",
+                        "error": "#ffb4ab",
+                        "secondary": "#b9c8de",
+                        "secondary-container": "#39485a",
+                        "inverse-surface": "#e2e2eb",
+                        "outline-variant": "#444655",
+                        "surface-container-high": "#282a30",
+                        "on-tertiary-container": "#ccffe2",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-primary-fixed-variant": "#0031c4",
+                        "on-tertiary-fixed": "#002113",
+                        "on-secondary-fixed-variant": "#39485a",
+                        "surface": "#111319",
+                        "primary-fixed": "#dee1ff",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-container": "#f4f2ff",
+                        "error-container": "#93000a",
+                        "surface-tint": "#bac3ff",
+                        "secondary-fixed": "#d4e4fa",
+                        "on-secondary-container": "#a7b6cc",
+                        "inverse-on-surface": "#2e3037",
+                        "background": "#111319",
+                        "inverse-primary": "#2e4edc",
+                        "surface-container-low": "#191b22",
+                        "surface-bright": "#373940"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "mono": ["Roboto Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .file-list-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .file-list-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .file-list-scroll::-webkit-scrollbar-thumb {
+            background: #33343b;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex items-center justify-center p-6 selection:bg-primary-container selection:text-white">
+<!-- Modal Backdrop -->
+<div class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-md z-0"></div>
+<!-- File Explorer Modal -->
+<div class="relative z-10 w-full max-w-6xl h-[819px] flex flex-col bg-surface-container-low rounded-xl shadow-2xl overflow-hidden ring-1 ring-outline-variant/15">
+<!-- Top Bar (Contextual Header) -->
+<header class="flex items-center justify-between px-8 py-4 bg-surface-container-low border-b border-transparent">
+<div class="flex items-center gap-4">
+<span class="text-xl font-headline font-bold tracking-tighter text-primary">ARAMIS Intelligence</span>
+<div class="h-4 w-px bg-outline-variant/30 mx-2"></div>
+<div class="flex items-center gap-2 text-on-surface-variant font-medium text-sm">
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>Datasets</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-surface">Alpha_Pipeline_v2</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+<input class="bg-surface-container-high border-none rounded-full pl-10 pr-4 py-1.5 text-sm w-64 focus:ring-1 focus:ring-primary-container placeholder:text-outline/60" placeholder="Search datasets..." type="text"/>
+</div>
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">close</span>
+</button>
+</div>
+</header>
+<div class="flex-1 flex overflow-hidden">
+<!-- Sidebar (Shared Component Blueprint) -->
+<aside class="w-64 flex flex-col bg-surface-container-low p-4 gap-2 border-r border-transparent">
+<div class="mb-6 px-2">
+<div class="text-xs font-headline font-bold uppercase tracking-widest text-outline mb-4">Storage</div>
+<nav class="space-y-1">
+<!-- Explorer is active as per semantic shell mandate -->
+<a class="flex items-center gap-3 px-3 py-2 bg-surface-container-high text-primary rounded-lg font-bold group transition-all" href="#">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">folder_open</span>
+<span class="text-sm">Explorer</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-500 hover:text-slate-300 hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-sm">Recent</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-500 hover:text-slate-300 hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-sm">Shared</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-500 hover:text-slate-300 hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="text-sm">Archive</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto px-2">
+<div class="bg-surface-container-high/50 rounded-xl p-4 mb-4">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-medium text-on-surface-variant">Storage Use</span>
+<span class="text-xs font-mono text-primary">82%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[82%]"></div>
+</div>
+</div>
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-surface-container-highest text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-bright transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-sm">cloud_upload</span>
+                        Upload Dataset
+                    </button>
+</div>
+</aside>
+<!-- Main File View -->
+<main class="flex-1 flex flex-col bg-surface-container-lowest">
+<!-- Column Headers -->
+<div class="flex items-center px-8 py-3 text-xs font-headline font-bold uppercase tracking-wider text-outline/70 border-b border-transparent">
+<div class="w-10 flex justify-center">
+<input class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 px-4">Name</div>
+<div class="w-32 px-4">Size</div>
+<div class="w-48 px-4 text-right">Date Modified</div>
+</div>
+<!-- File List -->
+<div class="flex-1 overflow-y-auto file-list-scroll px-4 py-2">
+<div class="space-y-1">
+<!-- Folder Entry -->
+<div class="flex items-center px-4 py-3 rounded-lg hover:bg-surface-container-high/40 group transition-colors">
+<div class="w-10 flex justify-center">
+<input class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 flex items-center gap-3 px-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">folder</span>
+<span class="text-sm font-medium">Training_Logs</span>
+</div>
+<div class="w-32 px-4 text-xs font-mono text-outline/60">--</div>
+<div class="w-48 px-4 text-right text-xs font-mono text-outline/60">Oct 24, 2023</div>
+</div>
+<!-- Parquet File Entry -->
+<div class="flex items-center px-4 py-3 rounded-lg bg-surface-container-high/20 hover:bg-surface-container-high/40 group transition-colors">
+<div class="w-10 flex justify-center">
+<input checked="" class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 flex items-center gap-3 px-4">
+<div class="w-8 h-8 flex items-center justify-center bg-tertiary-container/20 rounded text-tertiary">
+<span class="material-symbols-outlined text-lg">database</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium">customer_churn_full.parquet</span>
+<span class="text-[10px] text-tertiary uppercase font-bold tracking-widest">Optimized Parquet</span>
+</div>
+</div>
+<div class="w-32 px-4 text-xs font-mono text-on-surface">1.2 GB</div>
+<div class="w-48 px-4 text-right text-xs font-mono text-on-surface">Oct 26, 2023</div>
+</div>
+<!-- CSV File Entry -->
+<div class="flex items-center px-4 py-3 rounded-lg hover:bg-surface-container-high/40 group transition-colors">
+<div class="w-10 flex justify-center">
+<input class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 flex items-center gap-3 px-4">
+<div class="w-8 h-8 flex items-center justify-center bg-primary-container/20 rounded text-primary">
+<span class="material-symbols-outlined text-lg">table_chart</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium">validation_metrics.csv</span>
+<span class="text-[10px] text-primary/70 uppercase font-bold tracking-widest">Comma Separated</span>
+</div>
+</div>
+<div class="w-32 px-4 text-xs font-mono text-outline/60">452 KB</div>
+<div class="w-48 px-4 text-right text-xs font-mono text-outline/60">2 hours ago</div>
+</div>
+<!-- JSON File Entry -->
+<div class="flex items-center px-4 py-3 rounded-lg bg-surface-container-high/20 hover:bg-surface-container-high/40 group transition-colors">
+<div class="w-10 flex justify-center">
+<input checked="" class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 flex items-center gap-3 px-4">
+<div class="w-8 h-8 flex items-center justify-center bg-orange-500/10 rounded text-orange-400">
+<span class="material-symbols-outlined text-lg">code</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium">hyperparameter_config.json</span>
+<span class="text-[10px] text-orange-400/70 uppercase font-bold tracking-widest">JSON Object</span>
+</div>
+</div>
+<div class="w-32 px-4 text-xs font-mono text-on-surface">12 KB</div>
+<div class="w-48 px-4 text-right text-xs font-mono text-on-surface">Just now</div>
+</div>
+<!-- More Entries to show scroll -->
+<div class="flex items-center px-4 py-3 rounded-lg hover:bg-surface-container-high/40 group transition-colors">
+<div class="w-10 flex justify-center">
+<input class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 flex items-center gap-3 px-4">
+<div class="w-8 h-8 flex items-center justify-center bg-surface-container-highest rounded text-outline">
+<span class="material-symbols-outlined text-lg">description</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium">README.md</span>
+<span class="text-[10px] text-outline/70 uppercase font-bold tracking-widest">Markdown</span>
+</div>
+</div>
+<div class="w-32 px-4 text-xs font-mono text-outline/60">4 KB</div>
+<div class="w-48 px-4 text-right text-xs font-mono text-outline/60">Oct 12, 2023</div>
+</div>
+<div class="flex items-center px-4 py-3 rounded-lg hover:bg-surface-container-high/40 group transition-colors">
+<div class="w-10 flex justify-center">
+<input class="rounded-sm bg-surface-container-high border-outline-variant text-primary-container focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="flex-1 flex items-center gap-3 px-4">
+<div class="w-8 h-8 flex items-center justify-center bg-tertiary-container/20 rounded text-tertiary">
+<span class="material-symbols-outlined text-lg">database</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-medium">raw_telemetry_stream.parquet</span>
+<span class="text-[10px] text-tertiary uppercase font-bold tracking-widest">Optimized Parquet</span>
+</div>
+</div>
+<div class="w-32 px-4 text-xs font-mono text-outline/60">4.8 GB</div>
+<div class="w-48 px-4 text-right text-xs font-mono text-outline/60">Yesterday</div>
+</div>
+</div>
+</div>
+<!-- Footer Action Area -->
+<footer class="p-6 bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-4">
+<span class="text-sm font-medium text-outline">2 files selected</span>
+<button class="text-xs font-bold text-primary-container hover:text-primary uppercase tracking-tighter">Clear Selection</button>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-6 py-2.5 text-sm font-bold text-on-surface hover:bg-surface-container-high rounded-lg transition-all">Cancel</button>
+<button class="px-8 py-2.5 text-sm font-bold text-on-primary-container bg-gradient-to-r from-primary-container to-primary hover:opacity-90 rounded-lg shadow-[0_0_20px_rgba(67,97,238,0.3)] transition-all active:scale-95">
+                            Select Files
+                        </button>
+</div>
+</footer>
+</main>
+</div>
+</div>
+<!-- Background Decoration (Observatory Vibe) -->
+<div class="fixed top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-primary-container/5 blur-[120px] pointer-events-none"></div>
+<div class="fixed bottom-[-5%] left-[-5%] w-[30%] h-[30%] rounded-full bg-tertiary/5 blur-[100px] pointer-events-none"></div>
+</body></html>

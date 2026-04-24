@@ -2,18 +2,15 @@
  * Authentication Routes
  * POST /auth/login
  * POST /auth/logout
+ * GET /auth/me
  */
 
 import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
+import { verifyCredentials, createSession, getSessionUser, deleteSession, type User } from '../services/auth-service';
+import { requireAuth } from '../middleware/auth';
 
 const authRouter = new Hono();
-
-// Demo credentials (hardcoded for V1)
-const DEMO_USERS = {
-  'demo@aramis.ai': 'demo123',
-  'admin@aramis.ai': 'admin123',
-};
 
 // POST /auth/login
 authRouter.post('/login', async (c) => {
@@ -53,9 +50,9 @@ authRouter.post('/login', async (c) => {
       );
     }
 
-    // Verify credentials
-    const correctPassword = DEMO_USERS[email as keyof typeof DEMO_USERS];
-    if (!correctPassword || correctPassword !== password) {
+    // Verify credentials from database
+    const user = await verifyCredentials(email, password);
+    if (!user) {
       return c.json(
         {
           error: {
@@ -69,8 +66,8 @@ authRouter.post('/login', async (c) => {
       );
     }
 
-    // Create session token (in V1, just a simple string; in V2 use JWT)
-    const token = `session_${Date.now()}_${Math.random().toString(36)}`;
+    // Create session
+    const token = await createSession(user.id);
 
     // Set secure session cookie
     setCookie(c, 'session', token, {
@@ -83,15 +80,16 @@ authRouter.post('/login', async (c) => {
     return c.json(
       {
         user: {
-          id: email === 'admin@aramis.ai' ? 'admin-1' : 'demo-1',
-          email,
-          role: email === 'admin@aramis.ai' ? 'admin' : 'demo_user',
+          id: user.id,
+          email: user.email,
+          role: user.role,
         },
         token,
       },
       200
     );
   } catch (error) {
+    console.error('Login error:', error);
     return c.json(
       {
         error: {
@@ -106,9 +104,44 @@ authRouter.post('/login', async (c) => {
   }
 });
 
-// POST /auth/logout
-authRouter.post('/logout', (c) => {
+// GET /auth/me
+authRouter.get('/me', requireAuth, async (c) => {
   try {
+    const user = (c as any).get('user') as User;
+    return c.json(
+      {
+        user: {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+        },
+      },
+      200
+    );
+  } catch (error) {
+    console.error('Get user error:', error);
+    return c.json(
+      {
+        error: {
+          type: 'internal_server_error',
+          code: 'GET_USER_FAILED',
+          message: 'Failed to get user',
+          timestamp: new Date().toISOString(),
+        },
+      },
+      500
+    );
+  }
+});
+
+// POST /auth/logout
+authRouter.post('/logout', async (c) => {
+  try {
+    const token = getCookie(c, 'session');
+    if (token) {
+      await deleteSession(token);
+    }
+
     deleteCookie(c, 'session');
 
     return c.json(
@@ -118,6 +151,7 @@ authRouter.post('/logout', (c) => {
       200
     );
   } catch (error) {
+    console.error('Logout error:', error);
     return c.json(
       {
         error: {

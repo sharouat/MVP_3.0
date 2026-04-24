@@ -22,10 +22,18 @@ export async function processNextJob(): Promise<void> {
     await markJobStarted(job.id);
 
     // Execute the run
-    await executeRun(job.run_id);
+    const result = await executeRun(job.run_id);
 
-    // Mark job as completed
-    await markJobCompleted(job.id);
+    if (result.success) {
+      await markJobCompleted(job.id);
+    } else {
+      // executeRun swallowed an error and returned { success: false }.
+      // If the run was cancelled by the user, the runs table already says
+      // CANCELLED and the guards in queue-service prevent overwrite — so
+      // markJobFailed is still the correct call to drain queued_jobs.
+      const message = result.message || 'Execution failed';
+      await markJobFailed(job.id, 'EXECUTION_FAILED', message);
+    }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     await markJobFailed(job.id, 'EXECUTION_FAILED', errorMessage);

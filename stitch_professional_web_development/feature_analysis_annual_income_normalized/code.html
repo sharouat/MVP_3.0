@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARAMIS | Feature Deep-Dive</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#0c0e14",
+                    "surface-container-highest": "#33343b",
+                    "secondary": "#b9c8de",
+                    "on-primary-fixed-variant": "#0031c4",
+                    "on-primary-container": "#f4f2ff",
+                    "background": "#111319",
+                    "on-primary": "#00218d",
+                    "surface-dim": "#111319",
+                    "surface-container-high": "#282a30",
+                    "surface-bright": "#373940",
+                    "surface": "#111319",
+                    "outline-variant": "#444655",
+                    "on-surface-variant": "#c4c5d7",
+                    "primary-fixed-dim": "#bac3ff",
+                    "tertiary-fixed": "#6ffbbe",
+                    "surface-tint": "#bac3ff",
+                    "on-secondary-fixed-variant": "#39485a",
+                    "on-secondary-fixed": "#0d1c2d",
+                    "on-background": "#e2e2eb",
+                    "surface-variant": "#33343b",
+                    "secondary-container": "#39485a",
+                    "outline": "#8e8fa1",
+                    "primary": "#bac3ff",
+                    "secondary-fixed-dim": "#b9c8de",
+                    "on-primary-fixed": "#001159",
+                    "on-error": "#690005",
+                    "inverse-primary": "#2e4edc",
+                    "surface-container-low": "#191b22",
+                    "on-tertiary-fixed": "#002113",
+                    "on-secondary-container": "#a7b6cc",
+                    "error": "#ffb4ab",
+                    "primary-container": "#4361ee",
+                    "on-secondary": "#233143",
+                    "secondary-fixed": "#d4e4fa",
+                    "surface-container": "#1e1f26",
+                    "primary-fixed": "#dee1ff",
+                    "inverse-surface": "#e2e2eb",
+                    "tertiary-container": "#007f57",
+                    "error-container": "#93000a",
+                    "inverse-on-surface": "#2e3037",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "on-tertiary": "#003824",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "on-surface": "#e2e2eb",
+                    "on-error-container": "#ffdad6",
+                    "tertiary": "#4edea3",
+                    "on-tertiary-container": "#ccffe2"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"],
+                    "mono": ["Roboto Mono"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-headline { font-family: 'Manrope', sans-serif; }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background: rgba(25, 27, 34, 0.8);
+        }
+        .glow-blue {
+            box-shadow: 0 0 20px -5px rgba(67, 97, 238, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #33343b; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary-container selection:text-white overflow-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#111319] backdrop-blur-xl bg-opacity-80 flex justify-between items-center px-8 h-16 w-full shadow-[0_40px_40px_-5px_rgba(0,0,0,0.06)]">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-bold tracking-tighter text-[#bac3ff] font-['Manrope']">ARAMIS</span>
+<div class="hidden md:flex gap-6">
+<a class="text-slate-400 font-medium hover:text-[#bac3ff] transition-colors duration-300 font-['Manrope'] tracking-tight" href="#">Models</a>
+<a class="text-slate-400 font-medium hover:text-[#bac3ff] transition-colors duration-300 font-['Manrope'] tracking-tight" href="#">Datasets</a>
+<a class="text-slate-400 font-medium hover:text-[#bac3ff] transition-colors duration-300 font-['Manrope'] tracking-tight" href="#">Experiments</a>
+<a class="text-slate-400 font-medium hover:text-[#bac3ff] transition-colors duration-300 font-['Manrope'] tracking-tight" href="#">Deployment</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<input class="bg-surface-container-high border-none rounded-full px-4 py-1.5 text-sm w-64 focus:ring-1 focus:ring-primary" placeholder="Search parameters..." type="text"/>
+</div>
+<span class="material-symbols-outlined text-slate-400 cursor-pointer hover:text-primary transition-colors">notifications</span>
+<span class="material-symbols-outlined text-slate-400 cursor-pointer hover:text-primary transition-colors">settings</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User profile" data-alt="Close-up portrait of a professional data scientist in a dimly lit modern office space" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzCgBep8fhEWHjCGE4RMoAxs5P5badBKKlgC8AJp3WPoF4kFyOL8grYLGKRGaG76xEP_jsEBa6XQAPq-72YrpOMT0UTicpLmpcboADFwcJkUfCEunmRDtbih1o5RxS_o-Y-WOelOAs-j9nBi-1FYqXl0U9OBbtGCP2Eq2bMf6UI1tEu_46Ni4IDWTKbCBij_WLUkcAw6WIPFPxYiqhKdJHMPCYmoBFraIsCfnkzxDPZIKrI13gNgngyxAel5hlfpq8u_A4EnqT9fbo"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 z-40 bg-[#191b22] flex flex-col pt-20 pb-8 font-['Manrope'] text-sm font-semibold">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white font-black text-xl">A</div>
+<div>
+<h3 class="text-on-surface font-bold leading-tight">Project Alpha</h3>
+<p class="text-[10px] text-slate-500 uppercase tracking-widest">Active AutoML Run</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<div class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-[#33343b] transition-all">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</div>
+<div class="bg-[#282a30] text-[#4361ee] rounded-lg mx-2 px-4 py-3 flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">architecture</span>
+<span>Feature Engineering</span>
+</div>
+<div class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-[#33343b] transition-all">
+<span class="material-symbols-outlined">model_training</span>
+<span>Training</span>
+</div>
+<div class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-[#33343b] transition-all">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Model Registry</span>
+</div>
+<div class="text-slate-500 hover:text-slate-200 px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-[#33343b] transition-all">
+<span class="material-symbols-outlined">visibility</span>
+<span>Explainability</span>
+</div>
+</nav>
+<div class="px-4 mt-auto space-y-1 border-t border-outline-variant pt-4">
+<div class="text-slate-500 hover:text-slate-200 px-4 py-2 flex items-center gap-3 cursor-pointer text-xs">
+<span class="material-symbols-outlined text-lg">description</span>
+<span>Documentation</span>
+</div>
+<div class="text-slate-500 hover:text-slate-200 px-4 py-2 flex items-center gap-3 cursor-pointer text-xs">
+<span class="material-symbols-outlined text-lg">contact_support</span>
+<span>Support</span>
+</div>
+<button class="w-full mt-4 bg-primary-container text-white py-2.5 rounded-xl font-bold active:scale-95 transition-transform">
+                New Experiment
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pl-64 pt-16 h-screen overflow-y-auto custom-scrollbar">
+<div class="p-8 max-w-7xl mx-auto space-y-8">
+<!-- Header Section -->
+<header class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-high text-on-surface hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div>
+<div class="flex items-center gap-3">
+<h1 class="text-3xl font-headline font-extrabold tracking-tight text-on-surface">Feature Analysis: Annual_Income_Normalized</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary/10 text-tertiary text-[10px] font-bold uppercase tracking-widest border border-tertiary/20">Active</span>
+</div>
+<p class="text-on-surface-variant/60 text-sm mt-1">Detailed statistical and impact deep-dive for predictive modeling</p>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="px-4 py-2 rounded-xl bg-surface-container-high text-on-surface font-semibold text-sm hover:bg-surface-bright transition-colors">Download Report</button>
+<button class="px-4 py-2 rounded-xl bg-primary-container text-white font-semibold text-sm shadow-lg shadow-primary-container/20 hover:brightness-110 active:scale-95 transition-all">Optimize Feature</button>
+</div>
+</header>
+<!-- Grid Layout -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Left Column: Metrics & Distribution -->
+<div class="col-span-12 lg:col-span-8 space-y-6">
+<!-- Distribution Chart (Bento Card) -->
+<section class="bg-surface-container-low rounded-xl p-6 relative overflow-hidden">
+<div class="flex items-center justify-between mb-8">
+<h2 class="text-lg font-headline font-bold">Distribution &amp; Density</h2>
+<div class="flex gap-2">
+<span class="flex items-center gap-1.5 text-[10px] text-on-surface-variant uppercase font-bold tracking-tighter">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Histogram
+                                </span>
+<span class="flex items-center gap-1.5 text-[10px] text-on-surface-variant uppercase font-bold tracking-tighter">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> KDE
+                                </span>
+</div>
+</div>
+<div class="h-64 flex items-end justify-between gap-1 relative">
+<!-- Visual Histogram Mockup -->
+<div class="w-full bg-primary/10 rounded-t-sm h-[20%] transition-all hover:bg-primary/30"></div>
+<div class="w-full bg-primary/15 rounded-t-sm h-[35%]"></div>
+<div class="w-full bg-primary/20 rounded-t-sm h-[55%]"></div>
+<div class="w-full bg-primary/40 rounded-t-sm h-[85%] glow-blue"></div>
+<div class="w-full bg-primary/60 rounded-t-sm h-[95%] glow-blue"></div>
+<div class="w-full bg-primary/80 rounded-t-sm h-[75%]"></div>
+<div class="w-full bg-primary/60 rounded-t-sm h-[60%]"></div>
+<div class="w-full bg-primary/40 rounded-t-sm h-[40%]"></div>
+<div class="w-full bg-primary/20 rounded-t-sm h-[25%]"></div>
+<div class="w-full bg-primary/10 rounded-t-sm h-[15%]"></div>
+<!-- KDE Line SVG Overlay -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" preserveaspectratio="none">
+<path d="M 0,220 Q 200,-50 400,180 T 1200,240" fill="none" stroke="#4edea3" stroke-width="2.5"></path>
+</svg>
+</div>
+<div class="flex justify-between mt-4 text-[10px] font-mono text-on-surface-variant/40">
+<span>0.00</span>
+<span>25,000</span>
+<span>50,000</span>
+<span>75,000</span>
+<span>100,000+</span>
+</div>
+</section>
+<!-- SHAP Impact View (High-end Card) -->
+<section class="bg-surface-container-low rounded-xl p-6">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-lg font-headline font-bold">SHAP Global Importance</h2>
+<div class="text-xs text-on-surface-variant bg-surface-container-high px-3 py-1 rounded-full">Impact on Churn Probability</div>
+</div>
+<div class="space-y-4">
+<div class="relative h-24 w-full flex items-center justify-center bg-surface-container-lowest rounded-xl overflow-hidden">
+<!-- Beeswarm Plot Representation -->
+<div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#4361ee 1px, transparent 1px); background-size: 10px 10px;"></div>
+<div class="relative flex items-center gap-[2px]">
+<!-- High Impact Dots -->
+<div class="flex flex-col gap-1 translate-x-[-120px]">
+<div class="w-2 h-2 rounded-full bg-error blur-[1px]"></div>
+<div class="w-2 h-2 rounded-full bg-error"></div>
+</div>
+<div class="flex flex-col gap-1 translate-x-[-40px]">
+<div class="w-2.5 h-2.5 rounded-full bg-error/80"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-error/60"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-error"></div>
+</div>
+<!-- Center Density -->
+<div class="flex flex-col gap-1">
+<div class="w-3 h-3 rounded-full bg-slate-500"></div>
+<div class="w-3 h-3 rounded-full bg-slate-400"></div>
+<div class="w-3 h-3 rounded-full bg-slate-600"></div>
+<div class="w-3 h-3 rounded-full bg-slate-500"></div>
+</div>
+<!-- Low Impact Dots -->
+<div class="flex flex-col gap-1 translate-x-[60px]">
+<div class="w-2.5 h-2.5 rounded-full bg-primary/60"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-primary/80"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+</div>
+<div class="flex flex-col gap-1 translate-x-[140px]">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="w-2 h-2 rounded-full bg-primary blur-[1px]"></div>
+</div>
+</div>
+<div class="absolute bottom-2 left-4 text-[9px] font-bold text-error">NEGATIVE IMPACT</div>
+<div class="absolute bottom-2 right-4 text-[9px] font-bold text-primary">POSITIVE IMPACT</div>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                                Higher values of <span class="font-mono text-primary">Annual_Income_Normalized</span> show a strong positive correlation with retention probability, reducing churn risk by approximately <span class="text-tertiary font-bold">14.2%</span>.
+                            </p>
+</div>
+</section>
+</div>
+<!-- Right Column: Key Metrics & Correlations -->
+<div class="col-span-12 lg:col-span-4 space-y-6">
+<!-- Key Metrics Card -->
+<section class="bg-primary-container text-white rounded-xl p-6 shadow-2xl shadow-primary-container/20">
+<h2 class="text-sm font-headline font-bold opacity-80 mb-6 uppercase tracking-widest">Statistical Summary</h2>
+<div class="grid grid-cols-2 gap-y-6">
+<div>
+<p class="text-[10px] opacity-70 mb-1 uppercase font-bold">Mean</p>
+<p class="text-2xl font-headline font-extrabold tracking-tight">$74,203</p>
+</div>
+<div>
+<p class="text-[10px] opacity-70 mb-1 uppercase font-bold">Median</p>
+<p class="text-2xl font-headline font-extrabold tracking-tight">$68,500</p>
+</div>
+<div>
+<p class="text-[10px] opacity-70 mb-1 uppercase font-bold">Std Dev</p>
+<p class="text-2xl font-headline font-extrabold tracking-tight">12.4k</p>
+</div>
+<div>
+<p class="text-[10px] opacity-70 mb-1 uppercase font-bold">Missing</p>
+<p class="text-2xl font-headline font-extrabold tracking-tight">0.04%</p>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-white/20">
+<div class="flex justify-between items-center text-xs">
+<span class="opacity-80">Data Quality Score</span>
+<span class="font-bold">98/100</span>
+</div>
+<div class="w-full bg-white/20 h-1 rounded-full mt-2 overflow-hidden">
+<div class="bg-white h-full w-[98%]"></div>
+</div>
+</div>
+</section>
+<!-- Correlation Insights -->
+<section class="bg-surface-container-low rounded-xl p-6">
+<h2 class="text-lg font-headline font-bold mb-4">Top Correlations</h2>
+<div class="space-y-3">
+<!-- Correlation Item -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-high/50 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-sm">link</span>
+</div>
+<div>
+<p class="text-xs font-bold">Credit_Score</p>
+<p class="text-[10px] text-on-surface-variant">Strong Positive</p>
+</div>
+</div>
+<div class="text-sm font-mono font-bold text-tertiary">+0.84</div>
+</div>
+<!-- Correlation Item -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-high/50 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-sm">link</span>
+</div>
+<div>
+<p class="text-xs font-bold">Tenure_Months</p>
+<p class="text-[10px] text-on-surface-variant">Moderate Positive</p>
+</div>
+</div>
+<div class="text-sm font-mono font-bold text-tertiary">+0.52</div>
+</div>
+<!-- Correlation Item -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-high/50 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-error/10 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-sm">link_off</span>
+</div>
+<div>
+<p class="text-xs font-bold">Debt_Ratio</p>
+<p class="text-[10px] text-on-surface-variant">Strong Negative</p>
+</div>
+</div>
+<div class="text-sm font-mono font-bold text-error">-0.71</div>
+</div>
+</div>
+</section>
+<!-- Advanced Insights Placeholder -->
+<div class="rounded-xl overflow-hidden relative group aspect-video">
+<img class="w-full h-full object-cover grayscale opacity-30 group-hover:grayscale-0 group-hover:opacity-60 transition-all duration-700" data-alt="Abstract data visualization with flowing blue lines and digital particles on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8drocKIiEGoUSJ8Xq0SjoNPnj_ChxpVpajaGwiUUfm4Rx_5csK357kQlyRxcr7k2-BvAHap6cY-7_HgBC9c1ePovQ5u2l3tEfoRoRx--oGKqOUrGzJ8xh8AkocOeCRKhyDmSTIE4uYOBGrq8qJTzUoszfOuto3dNSyyg3KTDswiUR3jYLeYMpLjVGIR_QBoh-4h5vEUwMixuCRNPxrCYCDEZnRkgt_qGXLeDWT_wh3XQoMrr0fous3FUlc-YRqSlWhtb33vuTHYH8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+<div class="absolute bottom-4 left-4 right-4">
+<h4 class="text-xs font-bold text-white mb-1">AI Recommendation</h4>
+<p class="text-[10px] text-slate-400">Consider log-transforming this feature to reduce skewness and improve training convergence.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Meta -->
+<footer class="flex justify-between items-center pt-8 border-t border-outline-variant text-[10px] text-on-surface-variant/40 uppercase font-bold tracking-[0.2em]">
+<div>Last Synced: 2 Minutes Ago</div>
+<div>Hash: F89A-231C-LL09</div>
+<div>Aramis Engine v2.4.1</div>
+</footer>
+</div>
+</main>
+</body></html>

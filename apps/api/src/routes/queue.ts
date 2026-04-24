@@ -5,13 +5,14 @@
 
 import { Hono } from 'hono';
 import { getQueuedJob, markJobStarted, markJobCompleted, markJobFailed } from '../services/queue-service';
+import { requireWorkerAuth } from '../middleware/auth';
 
 const queueRouter = new Hono();
 
 /**
  * GET /queue/next - Get next pending job (worker endpoint)
  */
-queueRouter.get('/next', async (c) => {
+queueRouter.get('/next', requireWorkerAuth, async (c) => {
   try {
     const job = await getQueuedJob();
 
@@ -40,9 +41,9 @@ queueRouter.get('/next', async (c) => {
 /**
  * PATCH /queue/:id/started - Mark job as started
  */
-queueRouter.patch('/:id/started', async (c) => {
+queueRouter.patch('/:id/started', requireWorkerAuth, async (c) => {
   try {
-    const jobId = c.req.param('id');
+    const jobId = c.req.param('id')!;
 
     const job = await markJobStarted(jobId);
 
@@ -66,9 +67,9 @@ queueRouter.patch('/:id/started', async (c) => {
 /**
  * PATCH /queue/:id/completed - Mark job as completed
  */
-queueRouter.patch('/:id/completed', async (c) => {
+queueRouter.patch('/:id/completed', requireWorkerAuth, async (c) => {
   try {
-    const jobId = c.req.param('id');
+    const jobId = c.req.param('id')!;
 
     const job = await markJobCompleted(jobId);
 
@@ -92,9 +93,9 @@ queueRouter.patch('/:id/completed', async (c) => {
 /**
  * PATCH /queue/:id/failed - Mark job as failed
  */
-queueRouter.patch('/:id/failed', async (c) => {
+queueRouter.patch('/:id/failed', requireWorkerAuth, async (c) => {
   try {
-    const jobId = c.req.param('id');
+    const jobId = c.req.param('id')!;
     const body = (await c.req.json()) as any;
 
     const job = await markJobFailed(jobId, body.error_code || 'UNKNOWN', body.error_message || '');

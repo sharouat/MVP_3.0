@@ -4,6 +4,7 @@
  */
 
 import { db } from '../db/client';
+import { broadcastRunUpdate } from '../routes/updates';
 
 export interface QueuedJob {
   id: string;
@@ -66,7 +67,17 @@ export async function markJobStarted(jobId: string): Promise<QueuedJob> {
   `;
 
   const result = await db.query(sql, [jobId]);
-  return rowToJob(result.rows[0]);
+  const job = rowToJob(result.rows[0]);
+
+  // Also transition the owning run to RUNNING
+  await db.query(
+    `UPDATE runs SET status = 'RUNNING', started_at = NOW(), updated_at = NOW() WHERE id = $1`,
+    [job.run_id]
+  );
+
+  broadcastRunUpdate(job.run_id, { type: 'status', run: { id: job.run_id, status: 'RUNNING' } });
+
+  return job;
 }
 
 /**
@@ -81,7 +92,24 @@ export async function markJobCompleted(jobId: string): Promise<QueuedJob> {
   `;
 
   const result = await db.query(sql, [jobId]);
-  return rowToJob(result.rows[0]);
+  const job = rowToJob(result.rows[0]);
+
+  // Only advance to COMPLETED if the run wasn't already cancelled mid-execution
+  const updated = await db.query(
+    `UPDATE runs SET status = 'COMPLETED', finished_at = NOW(), updated_at = NOW()
+     WHERE id = $1 AND status != 'CANCELLED'
+     RETURNING id`,
+    [job.run_id]
+  );
+
+  if (updated.rowCount && updated.rowCount > 0) {
+    broadcastRunUpdate(job.run_id, {
+      type: 'status',
+      run: { id: job.run_id, status: 'COMPLETED', progress_percent: 100, eta_remaining_seconds: 0 },
+    });
+  }
+
+  return job;
 }
 
 /**
@@ -100,7 +128,24 @@ export async function markJobFailed(
   `;
 
   const result = await db.query(sql, [jobId, errorCode, errorMessage]);
-  return rowToJob(result.rows[0]);
+  const job = rowToJob(result.rows[0]);
+
+  // Don't overwrite a CANCELLED run with FAILED
+  const updated = await db.query(
+    `UPDATE runs SET status = 'FAILED', finished_at = NOW(), updated_at = NOW(), error_code = $2, error_message = $3
+     WHERE id = $1 AND status != 'CANCELLED'
+     RETURNING id`,
+    [job.run_id, errorCode, errorMessage]
+  );
+
+  if (updated.rowCount && updated.rowCount > 0) {
+    broadcastRunUpdate(job.run_id, {
+      type: 'status',
+      run: { id: job.run_id, status: 'FAILED', error_code: errorCode, error_message: errorMessage },
+    });
+  }
+
+  return job;
 }
 
 /**

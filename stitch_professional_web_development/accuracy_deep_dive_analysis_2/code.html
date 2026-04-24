@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#39485a",
+            "on-secondary-container": "#a7b6cc",
+            "on-primary-fixed-variant": "#0031c4",
+            "secondary-container": "#39485a",
+            "surface-tint": "#bac3ff",
+            "on-surface-variant": "#c4c5d7",
+            "surface-container-high": "#282a30",
+            "secondary-fixed": "#d4e4fa",
+            "on-tertiary-container": "#ccffe2",
+            "background": "#111319",
+            "outline-variant": "#444655",
+            "secondary": "#b9c8de",
+            "tertiary-fixed-dim": "#4edea3",
+            "tertiary-container": "#007f57",
+            "primary-container": "#4361ee",
+            "primary": "#bac3ff",
+            "on-surface": "#e2e2eb",
+            "on-secondary-fixed": "#0d1c2d",
+            "inverse-surface": "#e2e2eb",
+            "secondary-fixed-dim": "#b9c8de",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#002113",
+            "inverse-primary": "#2e4edc",
+            "tertiary-fixed": "#6ffbbe",
+            "surface-container-highest": "#33343b",
+            "on-primary-container": "#f4f2ff",
+            "surface-dim": "#111319",
+            "tertiary": "#4edea3",
+            "on-primary": "#00218d",
+            "primary-fixed": "#dee1ff",
+            "on-secondary": "#233143",
+            "on-background": "#e2e2eb",
+            "on-tertiary": "#003824",
+            "surface-bright": "#373940",
+            "outline": "#8e8fa1",
+            "surface-container-low": "#191b22",
+            "surface": "#111319",
+            "surface-variant": "#33343b",
+            "on-tertiary-fixed-variant": "#005236",
+            "on-primary-fixed": "#001159",
+            "on-error-container": "#ffdad6",
+            "error": "#ffb4ab",
+            "surface-container": "#1e1f26",
+            "primary-fixed-dim": "#bac3ff",
+            "error-container": "#93000a",
+            "surface-container-lowest": "#0c0e14",
+            "inverse-on-surface": "#2e3037"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "fontFamily": {
+            "headline": ["Manrope"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["Roboto Mono"]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .glass-effect {
+      background: rgba(40, 42, 48, 0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .asymmetric-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 2rem;
+    }
+    .glow-line {
+      filter: drop-shadow(0 0 8px rgba(67, 97, 238, 0.6));
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body overflow-x-hidden">
+<!-- TopNavBar Shell -->
+<header class="fixed top-0 w-full z-50 bg-[#191b22] shadow-[0_40px_40px_-5px_rgba(0,0,0,0.06)] h-16 flex justify-between items-center px-8 font-manrope tracking-tight">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-[#bac3ff]">ARAMIS</span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-[#4361ee] border-b-2 border-[#4361ee] pb-1 cursor-pointer active:opacity-80" href="#">Workspace</a>
+<a class="text-slate-400 font-medium hover:text-white transition-colors duration-200 cursor-pointer active:opacity-80" href="#">Models</a>
+<a class="text-slate-400 font-medium hover:text-white transition-colors duration-200 cursor-pointer active:opacity-80" href="#">Deployments</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+<input class="bg-surface-container-high border-none rounded-xl pl-10 pr-4 py-1.5 text-sm focus:ring-1 focus:ring-primary-container w-64" placeholder="Search experiments..." type="text"/>
+</div>
+<button class="text-slate-400 hover:text-white"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-slate-400 hover:text-white"><span class="material-symbols-outlined">settings</span></button>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest flex items-center justify-center">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="close-up portrait of a professional woman in a modern tech environment with soft bokeh background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3ZAUqulcxh9sGQGy_4wKKP2HiNuQomib7Pu2Ju3BiNeB_tcuadFnJgn82QvRhFgINWCdCg3HsgWlENh9WzPPZJOS4vcrzepJgWMfifL73OdgNpDHbD9uG2Tw18_cH9d1wGEPYmfnWSnj7VSlPikEDcoiSC0IulCV25O0kGXiHf1Zbgr1pZdE-98_aMcw2dXckHnXZwyacluqCzDYSCy7hJ0fKl2XYbl8weQ66CKCA1N5o0LrtjCikvx-mopngi8_edvCoeigj61fZ"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-16 h-full w-64 bg-[#111319] border-r border-transparent flex flex-col font-manrope text-sm hidden md:flex">
+<div class="p-6">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white">layers</span>
+</div>
+<div>
+<p class="font-bold text-white leading-none">Project Aramis</p>
+<p class="text-xs text-slate-500">Active Training</p>
+</div>
+</div>
+<button class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-2 mb-8 shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-sm">add</span>
+        New Experiment
+      </button>
+<nav class="space-y-1">
+<div class="text-slate-500 font-medium hover:bg-[#282a30] hover:text-white transition-all duration-200 cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">dashboard</span>
+          Overview
+        </div>
+<div class="text-slate-500 font-medium hover:bg-[#282a30] hover:text-white transition-all duration-200 cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">database</span>
+          Data Lab
+        </div>
+<div class="text-slate-500 font-medium hover:bg-[#282a30] hover:text-white transition-all duration-200 cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">memory</span>
+          AutoML
+        </div>
+<div class="text-[#4361ee] font-bold bg-[#191b22] cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">science</span>
+          Experiments
+        </div>
+<div class="text-slate-500 font-medium hover:bg-[#282a30] hover:text-white transition-all duration-200 cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">analytics</span>
+          Metrics
+        </div>
+</nav>
+</div>
+<div class="mt-auto p-6 space-y-1">
+<div class="text-slate-500 font-medium hover:bg-[#282a30] hover:text-white transition-all duration-200 cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">help_outline</span>
+        Help
+      </div>
+<div class="text-slate-500 font-medium hover:bg-[#282a30] hover:text-white transition-all duration-200 cursor-pointer flex items-center gap-3 px-6 py-4 rounded-xl">
+<span class="material-symbols-outlined">description</span>
+        Documentation
+      </div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-24 px-8 pb-12 min-h-screen">
+<!-- Hero Header -->
+<header class="mb-12">
+<nav class="flex items-center gap-2 text-xs font-medium text-on-surface-variant/60 mb-3 uppercase tracking-widest">
+<span>Models</span>
+<span class="material-symbols-outlined text-[10px]">chevron_right</span>
+<span>XGBoost-V4-Pro</span>
+<span class="material-symbols-outlined text-[10px]">chevron_right</span>
+<span class="text-primary">Accuracy Deep-Dive</span>
+</nav>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="text-4xl md:text-5xl font-extrabold font-headline tracking-tighter text-on-surface mb-2">Accuracy Trend Analysis</h1>
+<p class="text-on-surface-variant/80 max-w-2xl font-body">Detailed performance trajectory of XGBoost-V4-Pro over 100 training epochs with multi-dimensional metric correlation.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">download</span>
+            Download Data
+          </button>
+<button class="bg-primary-container text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-primary-container/30 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">refresh</span>
+            Rerun Analysis
+          </button>
+</div>
+</div>
+</header>
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<!-- Peak Accuracy -->
+<div class="glass-effect rounded-xl p-6 border border-outline-variant/10 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-5xl text-tertiary">trending_up</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider mb-2">Peak Accuracy</p>
+<div class="flex items-baseline gap-2">
+<h3 class="text-3xl font-mono font-bold text-tertiary">0.9740</h3>
+<span class="text-xs text-on-surface-variant/60 font-mono">at Epoch 82</span>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[98.4%]" style="width: 97.4%;"></div>
+</div>
+</div>
+<!-- Min Accuracy -->
+<div class="glass-effect rounded-xl p-6 border border-outline-variant/10 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-5xl text-error">trending_down</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider mb-2">Min Accuracy</p>
+<div class="flex items-baseline gap-2">
+<h3 class="text-3xl font-mono font-bold text-on-surface">0.6410</h3>
+<span class="text-xs text-on-surface-variant/60 font-mono">Initial</span>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error w-[64.1%] opacity-60"></div>
+</div>
+</div>
+<!-- Moving Average -->
+<div class="glass-effect rounded-xl p-6 border border-outline-variant/10 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-5xl text-primary">analytics</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant/60 uppercase tracking-wider mb-2">Moving Average</p>
+<div class="flex items-baseline gap-2">
+<h3 class="text-3xl font-mono font-bold text-primary">0.9234</h3>
+<span class="text-xs text-on-surface-variant/60 font-mono">Last 10 epochs</span>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[92.3%]"></div>
+</div>
+</div>
+</div>
+<!-- Main Visualization Section -->
+<div class="asymmetric-grid mb-8">
+<!-- Chart Area -->
+<section class="bg-surface-container-low rounded-xl p-8 flex flex-col">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-8">
+<h4 class="text-lg font-bold font-headline">Training Progress</h4>
+<div class="flex bg-surface-container-high p-1 rounded-lg">
+<button class="px-4 py-1.5 rounded-md text-xs font-bold bg-primary text-on-primary">Step</button>
+<button class="px-4 py-1.5 rounded-md text-xs font-medium text-on-surface-variant/70 hover:text-on-surface">Epoch</button>
+<button class="px-4 py-1.5 rounded-md text-xs font-medium text-on-surface-variant/70 hover:text-on-surface">Time</button>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 px-3 py-1.5 bg-surface-container-high rounded-xl">
+<span class="text-[10px] font-bold text-on-surface-variant/60 uppercase">Epoch Range</span>
+<span class="text-xs font-mono font-bold text-primary">0 - 100</span>
+<span class="material-symbols-outlined text-sm cursor-pointer">tune</span>
+</div>
+<button class="p-1.5 hover:bg-surface-container-high rounded-lg text-on-surface-variant"><span class="material-symbols-outlined">zoom_in</span></button>
+</div>
+</div>
+<!-- Simulated High-Fidelity Graph -->
+<div class="relative flex-grow h-[450px] bg-surface-container-lowest/30 rounded-xl overflow-hidden p-4 border border-outline-variant/5">
+<!-- Grid Lines -->
+<div class="absolute inset-0 grid grid-cols-10 grid-rows-5 pointer-events-none opacity-20">
+<div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-b border-outline-variant"></div>
+<div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-b border-outline-variant"></div>
+<div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-b border-outline-variant"></div>
+<div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-r border-b border-outline-variant"></div><div class="border-b border-outline-variant"></div>
+<div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div class="border-r border-outline-variant"></div><div></div>
+</div>
+<!-- Accuracy Line (SVG) -->
+<svg class="absolute inset-0 w-full h-full preserve-3d" viewbox="0 0 1000 400">
+<path class="glow-line" d="M0,350 Q50,330 100,300 T200,280 T300,200 T400,180 T500,120 T600,100 T700,60 T800,55 T900,45 T1000,30" fill="none" stroke="#4361ee" stroke-width="3"></path>
+<!-- Area under curve -->
+<path class="opacity-20" d="M0,350 Q50,330 100,300 T200,280 T300,200 T400,180 T500,120 T600,100 T700,60 T800,55 T900,45 T1000,30 L1000,400 L0,400 Z" fill="url(#gradient-area)"></path>
+<defs>
+<lineargradient id="gradient-area" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4361ee"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</lineargradient>
+</defs>
+<!-- Data Points for hover simulation -->
+<circle cx="800" cy="55" fill="#4361ee" r="4"></circle>
+<circle class="opacity-20 animate-pulse" cx="800" cy="55" fill="#4361ee" r="10"></circle>
+</svg>
+<!-- Y-Axis Labels -->
+<div class="absolute left-2 inset-y-4 flex flex-col justify-between text-[10px] font-mono text-on-surface-variant/40">
+<span>1.0</span><span>0.8</span><span>0.6</span><span>0.4</span><span>0.2</span><span>0.0</span>
+</div>
+<!-- Tooltip Simulation -->
+<div class="absolute left-[780px] -translate-x-1/2 glass-effect p-3 rounded-lg border border-primary/20 shadow-xl pointer-events-none top-[25px]">
+<p class="text-[10px] font-bold text-primary uppercase mb-1">Epoch 82</p>
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between gap-4">
+<span class="text-[10px] text-on-surface-variant">Accuracy:</span>
+<span class="text-xs font-mono font-bold">0.9740</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<span class="text-[10px] text-on-surface-variant">Loss:</span>
+<span class="text-xs font-mono font-bold text-error">0.0121</span>
+</div>
+</div>
+</div>
+</div>
+<!-- X-Axis Labels -->
+<div class="flex justify-between px-8 mt-4 text-[10px] font-mono text-on-surface-variant/40">
+<span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+</div>
+</section>
+<!-- Sidebar Deep Dive Info -->
+<aside class="flex flex-col gap-6">
+<!-- Educational Insight Card -->
+<div class="bg-surface-container-high rounded-xl p-6 border-l-4 border-primary">
+<div class="flex items-center gap-2 mb-4 text-primary">
+<span class="material-symbols-outlined text-lg">lightbulb</span>
+<h5 class="font-bold text-sm uppercase tracking-tight">Expert Insight</h5>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+<span class="font-bold text-on-surface">What is Good Accuracy?</span> In this classification context, accuracy above 0.95 indicates a highly robust model.
+          </p>
+<p class="text-sm text-on-surface-variant/80 italic leading-relaxed">
+            "However, always correlate this with the F1-Score to ensure class balance isn't skewing the results."
+          </p>
+</div>
+<!-- Model Context -->
+<div class="bg-surface-container-low rounded-xl p-6">
+<h5 class="text-xs font-bold text-on-surface-variant/60 uppercase tracking-widest mb-4">Model Metadata</h5>
+<div class="space-y-4">
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/5">
+<span class="text-xs text-on-surface-variant">Optimizer</span>
+<span class="text-xs font-mono font-bold text-on-surface">AdamW</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/5">
+<span class="text-xs text-on-surface-variant">Learning Rate</span>
+<span class="text-xs font-mono font-bold text-on-surface">1e-4</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/5">
+<span class="text-xs text-on-surface-variant">Batch Size</span>
+<span class="text-xs font-mono font-bold text-on-surface">64</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="text-xs text-on-surface-variant">Regularization</span>
+<span class="text-xs font-mono font-bold text-on-surface">L2 (0.01)</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Card -->
+<div class="bg-gradient-to-br from-surface-container-high to-surface-container-low rounded-xl p-6 border border-outline-variant/10">
+<h5 class="text-xs font-bold text-on-surface mb-3">Model Verification</h5>
+<img alt="Heatmap visual" class="w-full h-24 object-cover rounded-lg mb-4 opacity-60" data-alt="abstract heatmap visualization with deep blues and bright purples showing data density clusters" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfpdsrrhOfnKrLVOh1DHah4xeSrQo9Z4ElUDPKEpzpXe89Cl_TW-gS7_jn-gAH-LgXxzsoCDLgiRfc-bZakUPQzoQfF-oIovM4LyfKNoAjgylHwmOIb-d3OlpIlXELemKYVqkrg3YpxQdE0I2gHTuip-BwHlQZ6OGwXUB4TJ0pXPNNnBruzX6Pa1om1EPQP0fQPe3DjNNEgeWuTc8EKylrMLVPnAowPc4f_Jlz7Es489FKTYhg4ygmmoicPcVdkLvLwIOyt7YcQu8g"/>
+<p class="text-[11px] text-on-surface-variant/70 mb-4">Verify current accuracy against the cross-validation set (n=4,500).</p>
+<button class="w-full py-2 bg-on-surface text-surface text-xs font-bold rounded-lg hover:opacity-90 transition-opacity">Launch Validator</button>
+</div>
+</aside>
+</div>
+<!-- Bottom Action Row -->
+<footer class="flex flex-col md:flex-row items-center justify-between p-6 bg-surface-container-low rounded-xl">
+<div class="flex items-center gap-6 mb-4 md:mb-0">
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-bold tracking-tighter">Current Status</span>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="text-sm font-bold text-on-surface">Production Ready</span>
+</div>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant/20 hidden md:block"></div>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-bold tracking-tighter">Deployment Score</span>
+<span class="text-sm font-mono font-bold text-primary">94/100</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-xs text-on-surface-variant px-3">View related metrics:</span>
+<button class="bg-surface-container-high hover:bg-surface-container-highest p-2 rounded-lg text-on-surface-variant"><span class="material-symbols-outlined text-sm">bar_chart</span></button>
+<button class="bg-surface-container-high hover:bg-surface-container-highest p-2 rounded-lg text-on-surface-variant"><span class="material-symbols-outlined text-sm">bubble_chart</span></button>
+<button class="bg-surface-container-high hover:bg-surface-container-highest p-2 rounded-lg text-on-surface-variant"><span class="material-symbols-outlined text-sm">scatter_plot</span></button>
+</div>
+</footer>
+</main>
+<!-- Mobile Bottom Nav -->
+<nav class="fixed bottom-0 left-0 right-0 h-16 bg-[#111319] border-t border-transparent flex items-center justify-around md:hidden glass-effect z-50">
+<div class="flex flex-col items-center gap-1 text-[#4361ee]">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px]">Home</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">science</span>
+<span class="text-[10px]">Experiments</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">database</span>
+<span class="text-[10px]">Data</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px]">Profile</span>
+</div>
+</nav>
+</body></html>
