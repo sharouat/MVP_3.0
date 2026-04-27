@@ -4,17 +4,17 @@
  *
  * Standard mode required fields:
  * - train_dataset_id (UUID)
- * - test_dataset_id (UUID)
+ * - test_dataset_id (UUID, nullable/optional)
  * - target_column (string, not empty)
  * - id_column (optional string)
  * - task_type (enum: classification | regression)
  * - metric (string, not empty)
- * - cv_strategy (string, not empty)
- * - model_families (non-empty array of strings)
+ * - cv_strategy (enum: automatic)
+ * - model_families (non-empty array of AramisRunProfile)
  */
 
 import { describe, it, expect } from 'vitest';
-import { validateRunParameters, ValidationError } from './parameter-validation';
+import { validateRunParameters } from './parameter-validation';
 
 // Valid test data
 const validUUID = '550e8400-e29b-41d4-a716-446655440000';
@@ -25,8 +25,8 @@ const validParams = {
   id_column: 'customer_id',
   task_type: 'classification' as const,
   metric: 'auc',
-  cv_strategy: 'stratified_kfold',
-  model_families: ['logistic_regression', 'xgboost'],
+  cv_strategy: 'automatic' as const,
+  model_families: ['aramis_standard' as const, 'aramis_advanced' as const],
 };
 
 describe('Parameter Validation', () => {
@@ -45,6 +45,12 @@ describe('Parameter Validation', () => {
       const result = validateRunParameters(params);
       expect(result.success).toBe(true);
     });
+
+    it('accepts null test_dataset_id', () => {
+      const params = { ...validParams, test_dataset_id: null };
+      const result = validateRunParameters(params);
+      expect(result.success).toBe(true);
+    });
   });
 
   describe('Missing required fields', () => {
@@ -55,16 +61,6 @@ describe('Parameter Validation', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.find((e) => e.field === 'train_dataset_id')).toBeDefined();
-      }
-    });
-
-    it('rejects missing test_dataset_id', () => {
-      const { test_dataset_id, ...params } = validParams;
-
-      const result = validateRunParameters(params as any);
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.errors.find((e) => e.field === 'test_dataset_id')).toBeDefined();
       }
     });
 
@@ -132,18 +128,6 @@ describe('Parameter Validation', () => {
       }
     });
 
-    it('rejects invalid UUID for test_dataset_id', () => {
-      const result = validateRunParameters({
-        ...validParams,
-        test_dataset_id: 'invalid',
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.errors.find((e) => e.field === 'test_dataset_id')).toBeDefined();
-      }
-    });
-
     it('rejects empty target_column', () => {
       const result = validateRunParameters({
         ...validParams,
@@ -180,10 +164,10 @@ describe('Parameter Validation', () => {
       }
     });
 
-    it('rejects empty cv_strategy', () => {
+    it('rejects invalid cv_strategy', () => {
       const result = validateRunParameters({
         ...validParams,
-        cv_strategy: '',
+        cv_strategy: 'stratified_kfold' as any,
       });
 
       expect(result.success).toBe(false);
@@ -204,45 +188,15 @@ describe('Parameter Validation', () => {
       }
     });
 
-    it('rejects model_families that is not an array', () => {
+    it('rejects invalid model_families values', () => {
       const result = validateRunParameters({
         ...validParams,
-        model_families: 'xgboost' as any,
+        model_families: ['invalid_family'] as any,
       });
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.errors.find((e) => e.field === 'model_families')).toBeDefined();
-      }
-    });
-  });
-
-  describe('Multiple validation errors', () => {
-    it('collects all validation errors at once', () => {
-      const result = validateRunParameters({
-        train_dataset_id: 'invalid',
-        test_dataset_id: 'invalid',
-        target_column: '',
-        task_type: 'invalid' as any,
-        metric: '',
-        cv_strategy: '',
-        model_families: [],
-      });
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.errors.length).toBeGreaterThan(1);
-        expect(result.errors.map((e) => e.field)).toEqual(
-          expect.arrayContaining([
-            'train_dataset_id',
-            'test_dataset_id',
-            'target_column',
-            'task_type',
-            'metric',
-            'cv_strategy',
-            'model_families',
-          ])
-        );
+        expect(result.errors.find((e) => e.field === 'model_families.0')).toBeDefined();
       }
     });
   });

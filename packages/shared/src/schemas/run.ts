@@ -72,9 +72,6 @@ export const CreateRunRequestSchema = z.object({
   seed: z.number().int().optional(),
   enable_pseudo_labeling: z.boolean().optional(),
   enable_ensemble: z.boolean().optional(),
-  enable_residual_stacking: z.boolean().optional(),
-  enable_target_encoding: z.boolean().optional(),
-  max_models_per_family: z.number().int().min(1).optional(),
   time_budget_minutes: z.number().positive().optional(),
   custom_preprocessing: z.string().optional(),
 });

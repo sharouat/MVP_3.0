@@ -14,6 +14,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { DemoNotice } from '@/components/DemoNotice';
+import { ViewBlockSource } from '@/components/ViewBlockSource';
 
 export default function ModelInspectorPage() {
   const params = useParams<{ id: string; modelId: string }>();
@@ -22,27 +23,39 @@ export default function ModelInspectorPage() {
   const router = useRouter();
   const { isLoading: isAuthLoading, isAuthenticated, authState } = useAuth();
 
+  interface ModelCurves {
+    run_id: string;
+    model_key: string;
+    roc_curve: { fpr: number[]; tpr: number[] } | null;
+    pr_curve: { precision: number[]; recall: number[] } | null;
+  }
+
   const [run, setRun] = useState<Run | null>(null);
   const [results, setResults] = useState<Results | null>(null);
+  const [curves, setCurves] = useState<ModelCurves | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-const fetchData = useCallback(async () => {
+
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [rawRun, rawResults] = await Promise.all([
+      const modelKey = encodeURIComponent(modelId);
+      const [rawRun, rawResults, rawCurves] = await Promise.all([
         api.get<Record<string, unknown>>(`/runs/detail/${runId}`),
         api.get<Results>(`/runs/${runId}/results`),
+        api.get<ModelCurves>(`/runs/${runId}/models/${modelKey}/curves`).catch(() => null),
       ]);
       setRun(mapRun(rawRun));
       setResults(rawResults);
+      setCurves(rawCurves);
     } catch (err: unknown) {
       const msg = (err as { message?: string })?.message ?? 'Failed to load model data';
       setError(msg);
     } finally {
       setIsLoading(false);
     }
-  }, [runId]);
+  }, [runId, modelId]);
 
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated) fetchData();
@@ -199,9 +212,9 @@ const fetchData = useCallback(async () => {
         </header>
 
         <DemoNotice
-          tone="decorative"
-          title="Illustrative model diagnostics"
-          message="Primary scores and artifact links come from backend results. Evaluation curves and hyperparameter blocks on this page are illustrative, not serialized model diagnostics."
+          tone="proxy"
+          title="Data provenance"
+          message="Primary scores, feature importance, and artifact links come from backend results. ROC/PR curves come from the backend when the worker stored them — a notice appears in each curve panel if unavailable. Hyperparameter details are not exposed by the current API."
           className="mb-8"
         />
 
@@ -216,14 +229,12 @@ const fetchData = useCallback(async () => {
               label={run.metric.replace(/_/g, ' ')}
               value={score.toFixed(4)}
               delta={baselineDelta != null ? `${Number(baselineDelta) >= 0 ? '+' : ''}${baselineDelta}%` : undefined}
-              sparkColor="#4361ee"
             />
             {/* Std Dev */}
             <MetricCard
               label="Std Deviation"
               value={std != null ? `±${std.toFixed(5)}` : '--'}
               tag={std != null && std < 0.01 ? 'STABLE' : undefined}
-              sparkColor="#4edea3"
             />
             {/* Public score */}
             <MetricCard
@@ -235,57 +246,6 @@ const fetchData = useCallback(async () => {
               label="Overall Rank"
               value={`#${rank} / ${sortedModels.length}`}
             />
-          </div>
-        </section>
-
-        {/* ── ROC Curve (decorative SVG) ──────────────────────────────────── */}
-        <section className="mb-10">
-          <h3 className="font-headline font-bold text-sm tracking-widest text-on-surface-variant/80 uppercase mb-6">Evaluation Curves</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* ROC */}
-            <div className="bg-surface-container-low rounded-xl p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h4 className="font-headline font-bold text-on-surface">ROC Curve</h4>
-                <span className="text-xs font-mono text-on-surface-variant/60">AUC: {score.toFixed(4)}</span>
-              </div>
-              <div className="h-48 w-full relative bg-surface-container-lowest rounded-lg border border-outline-variant/10 overflow-hidden">
-                <div className="absolute inset-0 p-4">
-                  <div className="w-full h-full border-l border-b border-outline-variant/30 relative">
-                    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                      <line x1="0" y1="100" x2="100" y2="0" stroke="#444655" strokeDasharray="4" strokeWidth="0.5" />
-                      <path d="M 0 100 Q 8 8, 100 0" fill="none" stroke="#4361EE" strokeWidth="3" />
-                      <path d="M 0 100 Q 8 8, 100 0" fill="none" stroke="#4361EE" strokeOpacity="0.1" strokeWidth="8" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-between mt-2 text-[9px] font-mono text-on-surface-variant/40">
-                <span>FPR 0.0</span><span>1.0</span>
-              </div>
-            </div>
-
-            {/* Precision-Recall */}
-            <div className="bg-surface-container-low rounded-xl p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h4 className="font-headline font-bold text-on-surface">Precision-Recall</h4>
-              </div>
-              <div className="h-48 w-full relative bg-surface-container-lowest rounded-lg border border-outline-variant/10 overflow-hidden p-4">
-                <svg className="w-full h-full" viewBox="0 0 300 150" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id={`pr-grad-${modelId}`} x1="0%" x2="0%" y1="0%" y2="100%">
-                      <stop offset="0%" style={{ stopColor: '#4361EE', stopOpacity: 1 }} />
-                      <stop offset="100%" style={{ stopColor: '#4361EE', stopOpacity: 0 }} />
-                    </linearGradient>
-                  </defs>
-                  <path d="M 0 10 L 150 20 L 250 80 L 300 140" fill="none" stroke="#4361EE" strokeWidth="2" />
-                  <path d="M 0 10 L 150 20 L 250 80 L 300 140 L 300 150 L 0 150 Z" fill={`url(#pr-grad-${modelId})`} fillOpacity="0.15" />
-                  <circle cx="200" cy="50" fill="#bac3ff" r="3" />
-                </svg>
-              </div>
-              <div className="flex justify-between mt-2 text-[9px] font-mono text-on-surface-variant/40 uppercase tracking-widest">
-                <span>Recall</span><span>Precision</span>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -386,6 +346,49 @@ const fetchData = useCallback(async () => {
           </div>
         </section>
 
+        {/* ── ROC / PR Curves ─────────────────────────────────────────────── */}
+        {run.taskType === 'classification' && (
+          <section className="mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* ROC Curve */}
+              <div className="bg-surface-container-low rounded-2xl border border-outline-variant/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-outline-variant/10">
+                  <h3 className="text-sm font-bold font-headline text-on-surface-variant uppercase tracking-widest">ROC Curve</h3>
+                </div>
+                <div className="p-6">
+                  {curves?.roc_curve ? (
+                    <RocCurveChart fpr={curves.roc_curve.fpr} tpr={curves.roc_curve.tpr} />
+                  ) : (
+                    <DemoNotice
+                      tone="proxy"
+                      title="ROC curve unavailable"
+                      message="Curve data is stored by ARAMIS workers for classification runs. Not available for this run."
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* PR Curve */}
+              <div className="bg-surface-container-low rounded-2xl border border-outline-variant/10 overflow-hidden">
+                <div className="px-6 py-4 border-b border-outline-variant/10">
+                  <h3 className="text-sm font-bold font-headline text-on-surface-variant uppercase tracking-widest">Precision–Recall Curve</h3>
+                </div>
+                <div className="p-6">
+                  {curves?.pr_curve ? (
+                    <PrCurveChart precision={curves.pr_curve.precision} recall={curves.pr_curve.recall} />
+                  ) : (
+                    <DemoNotice
+                      tone="proxy"
+                      title="PR curve unavailable"
+                      message="Curve data is stored by ARAMIS workers for classification runs. Not available for this run."
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* ── Footer ─────────────────────────────────────────────────────── */}
         <footer className="border-t border-outline-variant/10 pt-8 flex items-center gap-4">
           <Link href={`/runs/${runId}/models`} className="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors font-semibold text-sm">
@@ -409,13 +412,11 @@ function MetricCard({
   value,
   delta,
   tag,
-  sparkColor,
 }: {
   label: string;
   value: string;
   delta?: string;
   tag?: string;
-  sparkColor?: string;
 }) {
   return (
     <div className="bg-surface-container-low p-5 rounded-xl border border-transparent hover:border-primary/20 transition-all">
@@ -425,21 +426,31 @@ function MetricCard({
         {tag && <span className="text-[10px] font-bold text-tertiary-fixed-dim">{tag}</span>}
       </div>
       <div className="text-2xl font-mono font-bold text-on-surface">{value}</div>
-      {sparkColor && (
-        <div className="mt-4 h-8 w-full bg-surface-container-high relative rounded overflow-hidden">
-          <div className="absolute bottom-0 left-0 h-full w-full opacity-20 bg-gradient-to-t from-primary to-transparent" />
-          <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
-            <path
-              d="M0 25 L40 22 L80 28 L120 15 L160 18 L200 5 L240 10"
-              fill="none"
-              stroke={sparkColor}
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </div>
-      )}
     </div>
   );
 }
 
+// ── ROC Curve Chart ───────────────────────────────────────────────────────────
+
+function RocCurveChart({ fpr, tpr }: { fpr: number[]; tpr: number[] }) {
+  const W = 240, H = 160;
+  const pts = fpr.map((x, i) => `${x * W},${(1 - tpr[i]) * H}`).join(' ');
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-40 text-primary">
+      <line x1="0" y1={H} x2={W} y2="0" stroke="currentColor" strokeOpacity="0.15" strokeDasharray="4 4" />
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+// ── PR Curve Chart ────────────────────────────────────────────────────────────
+
+function PrCurveChart({ precision, recall }: { precision: number[]; recall: number[] }) {
+  const W = 240, H = 160;
+  const pts = recall.map((x, i) => `${x * W},${(1 - precision[i]) * H}`).join(' ');
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-40 text-tertiary">
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}

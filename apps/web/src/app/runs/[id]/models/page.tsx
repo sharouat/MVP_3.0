@@ -3,34 +3,20 @@
 // ROC visualization (decorative SVG), and model highlight cards.
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { api, mapRun, type Run, type Results } from '@/lib/api/client';
+import { useRunData } from '@/hooks/useRunData';
 import { getChampionFromResults } from '@/lib/champion';
 import { normaliseModelKey, LOWER_IS_BETTER } from '@/lib/modelName';
+import { MODEL_ICONS } from '@/lib/modelIcons';
 import { metricScoreBarPercent } from '@/lib/scoreDisplay';
 import { StatusBadge } from '@/components/StatusBadge';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { DemoNotice } from '@/components/DemoNotice';
-
-// ── Model icon mapping ──────────────────────────────────────────────────────
-const MODEL_ICONS: Record<string, string> = {
-  xgboost: 'forest',
-  lightgbm: 'energy_savings_leaf',
-  catboost: 'pets',
-  random_forest: 'park',
-  extra_trees: 'nature',
-  ridge: 'show_chart',
-  lasso: 'trending_down',
-  elastic_net: 'cable',
-  svm: 'scatter_plot',
-  knn: 'hub',
-  neural_net: 'psychology',
-  linear: 'timeline',
-};
+import { ViewBlockSource } from '@/components/ViewBlockSource';
 
 // Colors for ROC legend and highlight cards (cycle)
 const MODEL_COLORS = [
@@ -55,33 +41,9 @@ export default function ModelComparisonPage() {
   const params = useParams<{ id: string }>();
   const runId = params.id;
   const router = useRouter();
-  const { isLoading: isAuthLoading, isAuthenticated, authState } = useAuth();
+  const { authState } = useAuth();
+  const { run, results, isLoading, error, refetch } = useRunData(runId);
 
-  const [run, setRun] = useState<Run | null>(null);
-  const [results, setResults] = useState<Results | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-const fetchData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [rawRun, rawResults] = await Promise.all([
-        api.get<Record<string, unknown>>(`/runs/detail/${runId}`),
-        api.get<Results>(`/runs/${runId}/results`),
-      ]);
-      setRun(mapRun(rawRun));
-      setResults(rawResults);
-    } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message ?? 'Failed to load model data';
-      setError(msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [runId]);
-
-  useEffect(() => {
-    if (!isAuthLoading && isAuthenticated) fetchData();
-  }, [isAuthLoading, isAuthenticated, fetchData]);
 
   useEffect(() => {
     document.title = run
@@ -90,7 +52,7 @@ const fetchData = useCallback(async () => {
   }, [run]);
 
   // ── Loading ───────────────────────────────────────────────────────────────
-  if (isAuthLoading || isLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-surface-container-lowest">
         <div className="max-w-7xl mx-auto px-8 py-10 space-y-6">
@@ -112,7 +74,7 @@ const fetchData = useCallback(async () => {
     return (
       <div className="min-h-screen bg-surface-container-lowest flex items-center justify-center p-8">
         <div className="max-w-md w-full">
-          <ErrorAlert title="Model Data Unavailable" message={error} onRetry={fetchData} />
+          <ErrorAlert title="Model Data Unavailable" message={error} onRetry={refetch} />
         </div>
       </div>
     );
@@ -184,6 +146,7 @@ const fetchData = useCallback(async () => {
               <p className="text-primary font-mono text-xs tracking-widest uppercase">Run #{runId.slice(0, 8)}</p>
             </div>
             <h1 className="text-5xl font-extrabold tracking-tight font-headline text-on-surface">Compare Models</h1>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant/40 font-bold">Aggregate view · derived from /results</span>
             <p className="text-on-surface-variant/60 text-sm mt-1">
               {models.length} model{models.length !== 1 ? 's' : ''} evaluated &middot; Metric: <span className="font-mono text-primary">{run.metric}</span>
             </p>
@@ -324,8 +287,8 @@ const fetchData = useCallback(async () => {
                     </svg>
                   </div>
                 </div>
-                <div className="text-[10px] text-on-surface-variant/40 absolute bottom-2 right-4">False Positive Rate</div>
-                <div className="text-[10px] text-on-surface-variant/40 absolute top-4 left-[-20px] -rotate-90 origin-bottom-left">True Positive Rate</div>
+                <div className="text-[10px] text-on-surface-variant/40 absolute bottom-2 right-4">{run.taskType === 'regression' ? 'Predicted Value' : 'False Positive Rate'}</div>
+                <div className="text-[10px] text-on-surface-variant/40 absolute top-4 left-[-20px] -rotate-90 origin-bottom-left">{run.taskType === 'regression' ? 'Actual Value' : 'True Positive Rate'}</div>
               </div>
 
               {/* Legend */}

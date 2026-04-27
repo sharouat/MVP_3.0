@@ -11,10 +11,7 @@ import { api, mapRun, type Run, type Results, type TopFeature } from '@/lib/api/
 import { DemoNotice } from '@/components/DemoNotice';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
-
-function formatMetricName(metric: string): string {
-  return metric.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
+import { formatMetricName } from '@/lib/format';
 
 export default function FeatureDetailPage() {
   const params = useParams<{ id: string; featureId: string }>();

@@ -33,6 +33,7 @@ export default function CreateRunPage() {
   const [launchMsgIdx, setLaunchMsgIdx] = useState(0);
   const [launchProgress, setLaunchProgress] = useState(0);
   const launchRunIdRef = useRef<string | null>(null);
+  const esRef = useRef<EventSource | null>(null);
 
   // ── Dirty / leave-confirmation state ─────────────────────────────────────
   const [isDirty, setIsDirty] = useState(false);
@@ -74,6 +75,20 @@ export default function CreateRunPage() {
     setShowLeaveDialog(false);
     pendingNavRef.current = null;
   };
+
+  const handleSkip = useCallback(() => {
+    setLaunchState('done');
+    if (launchRunIdRef.current) {
+      router.push(`/runs/${launchRunIdRef.current}`);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (launchState !== 'animating') return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') handleSkip(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [launchState, handleSkip]);
 // Run the launch animation sequence once triggered
   useEffect(() => {
     if (launchState !== 'animating') return;
@@ -116,6 +131,18 @@ export default function CreateRunPage() {
       launchRunIdRef.current = run.id;
       toast.success('Run created — experiment queued');
       setLaunchState('animating');
+
+      const es = api.sse(`/runs/${run.id}/updates`);
+      esRef.current = es;
+      es.onmessage = () => {
+        es.close();
+        esRef.current = null;
+        router.push(`/runs/${run.id}`);
+      };
+      setTimeout(() => {
+        esRef.current?.close();
+        esRef.current = null;
+      }, 5000);
     } catch (err: unknown) {
       const msg = (err as { message?: string })?.message ?? 'Failed to create run';
       setSubmitError(msg);
@@ -230,21 +257,15 @@ export default function CreateRunPage() {
             })}
           </div>
 
-          {/* Status Metadata Footer */}
-          <div className="mt-16 grid grid-cols-3 gap-8 w-full max-w-2xl border-t border-outline-variant/10 pt-8">
-            <div className="text-center">
-              <div className="text-[10px] uppercase tracking-widest text-on-surface-variant/40 font-headline mb-1">Latency</div>
-              <div className="font-mono text-on-surface">14ms</div>
-            </div>
-            <div className="text-center border-x border-outline-variant/10 px-4">
-              <div className="text-[10px] uppercase tracking-widest text-on-surface-variant/40 font-headline mb-1">Compute Core</div>
-              <div className="font-mono text-on-surface">ARAMIS-V4</div>
-            </div>
-            <div className="text-center">
-              <div className="text-[10px] uppercase tracking-widest text-on-surface-variant/40 font-headline mb-1">Memory Load</div>
-              <div className="font-mono text-on-surface">2.4 GB</div>
-            </div>
-          </div>
+          {/* Skip button */}
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="mt-10 text-sm text-on-surface-variant/50 hover:text-on-surface-variant transition-colors"
+          >
+            Skip →
+          </button>
+
         </div>
       </div>
     );

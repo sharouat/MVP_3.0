@@ -88,6 +88,14 @@ export const COLORS = {
     onContainer: '#ffdad6',
   },
 
+  // Warning — caution states (amber, not destructive)
+  warning: {
+    base: '#ffb950',
+    container: '#7a4f00',
+    onWarning: '#3d2700',
+    onContainer: '#ffddb5',
+  },
+
   // Inverse tokens (for snackbars, tooltips on light surfaces)
   inverse: {
     surface: '#e2e2eb',
@@ -168,8 +176,8 @@ export const TYPOGRAPHY = {
 export const RADIUS = {
   xs: '0.125rem',   // 2px  — production default
   sm: '0.25rem',    // 4px
-  md: '0.5rem',     // 8px  — standard card (DESIGN.md §7 Radius-LG)
-  lg: '0.5rem',     // 8px
+  md: '0.5rem',     // 8px  — standard card
+  lg: '0.75rem',    // 12px — generous card corner
   xl: '0.75rem',    // 12px — generous card corner (DESIGN.md §5)
   pill: '9999px',   // status pills & chips (DESIGN.md §7 Radius-Full)
 } as const;
@@ -217,6 +225,27 @@ export const ANIMATION = {
 
   // Hover lift for interactive cards
   hoverLift: 'hover:translate-x-1 transition-all',
+} as const;
+
+// ---------------------------------------------------------------------------
+// CHART — semantic tokens for SVG / canvas visualizations
+// ---------------------------------------------------------------------------
+
+export const CHART = {
+  // Positive outcome — champion model, completed phase, upward trend
+  success: '#00c853',
+  // Caution — baseline marker, in-progress, orange accent
+  warning: '#ff6d00',
+  // Negative outcome — failed phase, downward trend
+  error: '#d50000',
+  // Ordered series palette — assign to models/bars by index
+  series: ['#4edea3', '#4361ee', '#bac3ff', '#b9c8de', '#ffb4ab'],
+  // Neutral text used inside SVG elements (not CSS classes)
+  neutral: {
+    text:       '#616161',
+    subtleText: '#9e9e9e',
+    dimText:    '#b0b0b0',
+  },
 } as const;
 
 // ---------------------------------------------------------------------------

@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { api, mapRun } from '@/lib/api/client';
 import type { Run } from '@/lib/api/client';
 import { canAccessProtectedRoute, mutationAllowedForAuthState } from '@/lib/auth-state';
+import { useNotifications } from '@/contexts/NotificationsContext';
 import { sortRuns } from './runs-list-utils';
 
 type TabFilter = 'ALL' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
@@ -30,6 +31,7 @@ const TAB_CONFIG: Array<{ key: TabFilter; label: string; statusMatch: string[] }
 export default function RunsListPage() {
   const router = useRouter();
   const { user, logout, isLoading: isAuthLoading, isAuthenticated, authState, authError } = useAuth();
+  const { addNotification } = useNotifications();
 
   const [runs, setRuns] = useState<Run[]>([]);
   const [totalRuns, setTotalRuns] = useState<number | null>(null);
@@ -47,6 +49,7 @@ export default function RunsListPage() {
   const [deletingRunId, setDeletingRunId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showAuthBanner, setShowAuthBanner] = useState(false);
+  const [consecutiveErrors, setConsecutiveErrors] = useState(0);
 
   useEffect(() => {
     document.title = 'Runs · ARAMIS';
@@ -61,7 +64,14 @@ export default function RunsListPage() {
       const mapped = res.runs.map((r) => mapRun(r as Record<string, unknown>));
       setRuns((prev) => {
         const newById = new Map(mapped.map((r) => [r.id, r]));
-        const updatedPrev = prev.map((r) => newById.get(r.id) ?? r);
+        const updatedPrev = prev.map((r) => {
+          const updated = newById.get(r.id) ?? r;
+          if (r.status !== 'COMPLETED' && updated.status === 'COMPLETED') {
+            toast.success(`Run ${updated.id.slice(0, 8)} completed`);
+            addNotification(`Run ${updated.id.slice(0, 8)} completed`, 'success');
+          }
+          return updated;
+        });
         const existingIds = new Set(prev.map((r) => r.id));
         const brandNew = mapped.filter((r) => !existingIds.has(r.id));
         return [...brandNew, ...updatedPrev];
@@ -70,9 +80,11 @@ export default function RunsListPage() {
       setOffset(PAGE_SIZE);
       setHasMore(mapped.length === PAGE_SIZE);
       setError(null);
+      setConsecutiveErrors(0);
     } catch (err: unknown) {
       const msg = (err as { message?: string })?.message ?? 'Failed to load runs';
       setError(msg);
+      setConsecutiveErrors((n) => n + 1);
     } finally {
       setIsLoading(false);
     }
@@ -101,14 +113,16 @@ export default function RunsListPage() {
 
     void fetchRuns();
 
-    let interval: ReturnType<typeof setInterval> | null = setInterval(fetchRuns, 10_000);
+    // Exponential backoff: 10s base, doubles per consecutive error, capped at 60s
+    const backoffDelay = Math.min(10_000 * Math.pow(2, consecutiveErrors), 60_000);
+    let interval: ReturnType<typeof setInterval> | null = setInterval(fetchRuns, backoffDelay);
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
         if (interval) { clearInterval(interval); interval = null; }
       } else {
         void fetchRuns();
-        interval = setInterval(fetchRuns, 10_000);
+        interval = setInterval(fetchRuns, backoffDelay);
       }
     };
 
@@ -117,7 +131,7 @@ export default function RunsListPage() {
       if (interval) clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isAuthLoading, isAuthenticated, authState]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isAuthLoading, isAuthenticated, authState, consecutiveErrors]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDelete = async () => {
     if (!mutationAllowedForAuthState(authState)) {
@@ -164,6 +178,11 @@ export default function RunsListPage() {
     return metricSet.size <= 1;
   }, [runs]);
 
+  const lastCompleted = useMemo(
+    () => runs.find((r) => r.status === 'COMPLETED'),
+    [runs]
+  );
+
   const filteredRuns = useMemo(() => {
     let result = activeTab === 'ALL' ? runs : runs.filter((r) => tabConfig.statusMatch.includes(r.status));
 
@@ -184,6 +203,7 @@ export default function RunsListPage() {
   useEffect(() => {
     if (sortBy === 'score' && !scoreSortComparable) {
       setSortBy('created');
+      toast.info('Sort reset — scores span multiple metrics');
     }
   }, [sortBy, scoreSortComparable]);
 
@@ -277,6 +297,47 @@ export default function RunsListPage() {
           />
         )}
 
+        {/* ── KPI Bar ────────────────────────────────────────── */}
+        <RunKPIs runs={runs} totalRuns={totalRuns} />
+
+        {/* ── Last Completed Run Hero ────────────────────────── */}
+        {lastCompleted && (
+          <Link
+            href={`/runs/${lastCompleted.id}`}
+            className="flex items-center gap-5 bg-surface-container-low rounded-xl px-5 py-4 border border-outline-variant/10 hover:border-primary/30 transition-colors group"
+          >
+            <span
+              className="material-symbols-outlined text-tertiary text-2xl"
+              style={{ fontVariationSettings: "'FILL' 1" }}
+              aria-hidden="true"
+            >
+              task_alt
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant/50 font-bold mb-0.5">
+                Last Completed Run
+              </p>
+              <p className="text-sm font-mono font-bold text-on-surface truncate">
+                {lastCompleted.id.slice(0, 12)}
+              </p>
+            </div>
+            <div className="text-right shrink-0">
+              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant/50 font-bold mb-0.5">
+                {lastCompleted.metric.replace(/_/g, ' ')}
+              </p>
+              <p className="text-lg font-bold font-headline text-tertiary">
+                {lastCompleted.bestScore != null ? lastCompleted.bestScore.toFixed(4) : '--'}
+              </p>
+            </div>
+            <span
+              className="material-symbols-outlined text-on-surface-variant/40 group-hover:text-primary transition-colors"
+              aria-hidden="true"
+            >
+              chevron_right
+            </span>
+          </Link>
+        )}
+
         {error ? (
           <ErrorAlert
             title="Failed to load runs"
@@ -288,9 +349,6 @@ export default function RunsListPage() {
           />
         ) : (
           <>
-            {/* ── KPI Bar ────────────────────────────────────────── */}
-            <RunKPIs runs={runs} totalRuns={totalRuns} />
-
             {/* ── Tab Filter + Search ────────────────────────────── */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center p-1 bg-surface-container-low rounded-xl w-fit" role="tablist" aria-label="Filter runs">

@@ -3,6 +3,7 @@
 'use client';
 
 import type { Phase } from '@/lib/api/client';
+import { formatDuration } from '@/lib/format';
 
 const PHASE_SHORT: Record<string, string> = {
   CSV_PARSE:           'Read',
@@ -28,12 +29,6 @@ const PHASE_FULL: Record<string, string> = {
   PHASE4_SUBMISSION:   'Validation and packaging of results',
 };
 
-function formatDuration(ms: number | null | undefined): string {
-  if (!ms || isNaN(ms)) return '';
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
-}
 
 interface RunTimelineProps {
   phases: Phase[];

@@ -74,7 +74,21 @@
       "Bash(1 cat:*)",
       "Bash(echo \"EXIT: $?\")",
       "Bash(sort -t'=' -k6 -rn)",
-      "Bash(sort -t'=' -k2 -rn)"
+      "Bash(sort -t'=' -k2 -rn)",
+      "Bash(rtk pnpm *)",
+      "Bash(rtk vitest *)",
+      "Bash(pnpm --filter api vitest run)",
+      "Bash(pnpm --filter api test run)",
+      "Bash(pnpm --filter worker test run)",
+      "Bash(pnpm --filter config test run)",
+      "Bash(pnpm --filter api tsc --noEmit)",
+      "Bash(npx tsc *)",
+      "PowerShell(& powershell.exe -NoProfile -Command \"Get-Content 'C:\\\\Perso\\\\Data Science\\\\MVP_3.0\\\\start.ps1' | Out-Null; Write-Output 'Syntax OK'\")",
+      "PowerShell(cd \"C:\\\\Perso\\\\Data Science\\\\MVP_3.0\"; powershell.exe -NoProfile -File \".\\\\start.ps1\" -Stop 2>&1)",
+      "PowerShell(cd \"C:\\\\Perso\\\\Data Science\\\\MVP_3.0\"; powershell.exe -NoProfile -NonInteractive -Command \"& { `$ErrorActionPreference='Stop'; . '.\\\\start.ps1' }\" 2>&1 | Select-Object -First 30)",
+      "PowerShell(powershell.exe -NoProfile -Command \"$err = $null; [System.Management.Automation.Language.Parser]::ParseFile\\('C:\\\\Perso\\\\Data Science\\\\MVP_3.0\\\\start.ps1', [ref]$null, [ref]$err\\); if \\($err\\) { Write-Output 'PARSE ERRORS:'; $err | ForEach-Object { Write-Output \\('  ' + $_.Message + ' @ line ' + $_.Extent.StartLineNumber\\) } } else { Write-Output 'OK - parses cleanly' }\")",
+      "PowerShell(cd \"C:\\\\Perso\\\\Data Science\\\\MVP_3.0\"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \".\\\\start.ps1\" -Stop 2>&1)",
+      "Bash(npx vitest *)"
     ]
   }
 }

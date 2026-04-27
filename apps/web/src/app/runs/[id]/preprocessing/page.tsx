@@ -5,7 +5,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { api, mapRun, type Run, type Results } from '@/lib/api/client';
@@ -13,30 +13,37 @@ import { DemoNotice } from '@/components/DemoNotice';
 import { StatusBadge } from '@/components/StatusBadge';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
-
-function formatMetricName(metric: string): string {
-  return metric.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
+import { ViewBlockSource } from '@/components/ViewBlockSource';
 
 export default function PreprocessingPage() {
   const params = useParams<{ id: string }>();
   const runId = params.id;
-  const router = useRouter();
-  const { isLoading: isAuthLoading, isAuthenticated, authState } = useAuth();
+  const { isLoading: isAuthLoading, isAuthenticated } = useAuth();
+
+  interface PrepSummary {
+    run_id: string;
+    missing_values: Record<string, number>;
+    encoded_columns: string[];
+    scaling_params: Record<string, unknown>;
+  }
 
   const [run, setRun] = useState<Run | null>(null);
+  const [prepSummary, setPrepSummary] = useState<PrepSummary | null>(null);
   const [results, setResults] = useState<Results | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-const fetchData = useCallback(async () => {
+
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [rawRun, res] = await Promise.all([
+      const [rawRun, summary, res] = await Promise.all([
         api.get<Record<string, unknown>>(`/runs/detail/${runId}`),
-        api.get<Results>(`/runs/${runId}/results`),
+        api.get<PrepSummary>(`/runs/${runId}/preprocessing_summary`).catch(() => null),
+        api.get<Results>(`/runs/${runId}/results`).catch(() => null),
       ]);
       setRun(mapRun(rawRun));
+      setPrepSummary(summary);
       setResults(res);
     } catch (err: unknown) {
       setError((err as { message?: string })?.message ?? 'Failed to load preprocessing data');
@@ -81,7 +88,7 @@ const fetchData = useCallback(async () => {
     );
   }
 
-  if (!run || !results) return null;
+  if (!run) return null;
 
   if (run.status !== 'COMPLETED') {
     return (
@@ -98,22 +105,19 @@ const fetchData = useCallback(async () => {
     );
   }
 
-  const nTrain = results.n_train;
-  const topFeatures = results.top_features ?? [];
-  const topFeatureName = topFeatures[0]?.name ?? 'top_feature';
-  const featureCount = topFeatures.length;
+  const nTrain = results?.n_train ?? null;
+  const topFeatures = results?.top_features ?? [];
+  const topFeatureName = 'top_feature';
   const targetCol = run.targetColumn;
   const datasetName = run.trainDatasetName ?? 'dataset';
   const isClassification = run.taskType === 'classification';
-
-  // Uplift derived from baseline vs best
-  const uplift = (results.best_score != null && results.baseline_score != null)
-    ? ((results.best_score - results.baseline_score) / Math.abs(results.baseline_score || 1)) * 100
-    : null;
-
-  // Phase 2 stats
-  const passedPhase2 = results.phase2_confirmed_count ?? featureCount;
-  const rejected = results.phase2_rejected_count ?? 0;
+  const uplift: number | null = null;
+  const encodedColumns = prepSummary?.encoded_columns ?? [];
+  const missingValues = prepSummary?.missing_values ?? {};
+  const missingCount = Object.keys(missingValues).length;
+  const featureCount = encodedColumns.length > 0 ? encodedColumns.length : topFeatures.length;
+  const passedPhase2 = featureCount;
+  const rejected = 0;
 
   return (
     <div id="main-content" className="min-h-screen bg-surface-container-lowest">

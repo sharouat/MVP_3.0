@@ -11,9 +11,9 @@ interface DemoNoticeProps {
 
 const TONE_STYLES: Record<DemoNoticeTone, { border: string; bg: string; text: string; icon: string }> = {
   demo: {
-    border: 'border-yellow-400/20',
-    bg: 'bg-yellow-400/5',
-    text: 'text-yellow-400',
+    border: 'border-warning/20',
+    bg: 'bg-warning/5',
+    text: 'text-warning',
     icon: 'science',
   },
   decorative: {

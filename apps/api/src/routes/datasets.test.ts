@@ -19,6 +19,14 @@ vi.mock('../services/auth-service', () => ({
   getSessionUser: vi.fn(),
 }));
 
+vi.mock('../services/authz-service', () => ({
+  assertDatasetAccess: vi.fn().mockResolvedValue(undefined),
+  AccessDeniedError: class AccessDeniedError extends Error {
+    readonly statusCode = 404;
+    constructor(msg = 'Not found') { super(msg); this.name = 'AccessDeniedError'; }
+  },
+}));
+
 vi.mock('../services/dataset-schema-service', () => ({
   readCsvHeaderFromStorage: vi.fn(),
 }));
@@ -53,8 +61,8 @@ describe('Dataset Routes', () => {
     it('lists datasets when the session is valid', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       (db.query as any).mockResolvedValueOnce({
         rows: [
@@ -94,8 +102,8 @@ describe('Dataset Routes', () => {
     it('exposes the explicit demo dataset flag', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       (db.query as any).mockResolvedValueOnce({
         rows: [
@@ -127,8 +135,8 @@ describe('Dataset Routes', () => {
     it('rejects files larger than MAX_UPLOAD_MB before storage writes', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       const body = new FormData();
       body.append('name', 'Too Large');
@@ -156,8 +164,8 @@ describe('Dataset Routes', () => {
     it('accepts csv uploads when the extension is correct but the mime type is generic', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       storageMock.put.mockResolvedValueOnce(undefined);
       (db.query as any)
@@ -211,8 +219,8 @@ describe('Dataset Routes', () => {
     it('returns the parsed dataset columns when the session is valid', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       (db.query as any).mockResolvedValueOnce({
         rows: [

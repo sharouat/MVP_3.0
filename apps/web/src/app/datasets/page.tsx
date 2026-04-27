@@ -6,10 +6,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api/client';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 
 interface Dataset {
   id: string;
@@ -41,6 +43,23 @@ export default function DatasetsPage() {
 
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [deletingDatasetId, setDeletingDatasetId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingDatasetId || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await api.delete(`/datasets/${deletingDatasetId}`);
+      setDatasets((prev) => prev.filter((d) => d.id !== deletingDatasetId));
+      toast.success('Dataset deleted');
+    } catch (err: unknown) {
+      toast.error((err as { message?: string })?.message ?? 'Failed to delete dataset');
+    } finally {
+      setIsDeleting(false);
+      setDeletingDatasetId(null);
+    }
+  };
 const fetchDatasets = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -221,6 +240,14 @@ const fetchDatasets = useCallback(async () => {
                       >
                         <span className="material-symbols-outlined text-sm" aria-hidden="true">download</span>
                       </a>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingDatasetId(d.id)}
+                        className="p-1.5 rounded-lg text-on-surface-variant/30 hover:text-error hover:bg-error/10 transition-all"
+                        title="Delete dataset"
+                      >
+                        <span className="material-symbols-outlined text-sm" aria-hidden="true">delete_forever</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -279,6 +306,14 @@ const fetchDatasets = useCallback(async () => {
                             >
                               <span className="material-symbols-outlined text-sm" aria-hidden="true">download</span>
                             </a>
+                            <button
+                              type="button"
+                              onClick={() => setDeletingDatasetId(d.id)}
+                              className="p-1.5 rounded-lg text-on-surface-variant/30 hover:text-error hover:bg-error/10 transition-all"
+                              title="Delete dataset"
+                            >
+                              <span className="material-symbols-outlined text-sm" aria-hidden="true">delete_forever</span>
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -306,6 +341,17 @@ const fetchDatasets = useCallback(async () => {
           </Link>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={deletingDatasetId !== null}
+        title="Delete Dataset"
+        message="This will permanently delete the dataset and its storage file. This action cannot be undone."
+        confirmText={isDeleting ? 'Deleting…' : 'Delete'}
+        isDangerous
+        isLoading={isDeleting}
+        onConfirm={() => void handleDeleteConfirm()}
+        onCancel={() => setDeletingDatasetId(null)}
+      />
     </div>
   );
 }

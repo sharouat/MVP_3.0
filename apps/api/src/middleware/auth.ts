@@ -1,10 +1,7 @@
-/**
- * Authentication Middleware
- * Hono middleware for protecting routes
- */
-
+import { timingSafeEqual } from 'crypto';
 import { Context, Next } from 'hono';
 import { getCookie } from 'hono/cookie';
+import { getApiEnv } from '@aramis/config';
 import { getSessionUser, User } from '../services/auth-service';
 
 declare global {
@@ -15,10 +12,6 @@ declare global {
   }
 }
 
-/**
- * Middleware to require authentication
- * Verifies session token and attaches user to context
- */
 export async function requireAuth(c: Context, next: Next) {
   const token = getCookie(c, 'session');
 
@@ -53,7 +46,6 @@ export async function requireAuth(c: Context, next: Next) {
       );
     }
 
-    // Store user in context for use in route handlers
     c.set('user', user);
     return await next();
   } catch (error) {
@@ -74,8 +66,17 @@ export async function requireAuth(c: Context, next: Next) {
 
 function hasValidWorkerToken(c: Context): boolean {
   const token = c.req.header('x-aramis-worker-token');
-  const expected = process.env.WORKER_API_TOKEN || 'aramis-worker-dev-token';
-  return Boolean(token) && token === expected;
+  if (!token) return false;
+
+  const expected = getApiEnv().WORKER_API_TOKEN;
+
+  const tokenBuf = Buffer.from(token);
+  const expectedBuf = Buffer.from(expected);
+
+  // timingSafeEqual requires equal-length buffers — reject immediately on mismatch
+  if (tokenBuf.length !== expectedBuf.length) return false;
+
+  return timingSafeEqual(tokenBuf, expectedBuf);
 }
 
 export async function requireWorkerAuth(c: Context, next: Next) {
@@ -98,8 +99,7 @@ export async function requireWorkerAuth(c: Context, next: Next) {
 
 export async function requireAuthOrWorker(c: Context, next: Next) {
   if (hasValidWorkerToken(c)) {
-    await next();
-    return;
+    return await next();
   }
 
   return requireAuth(c, next);

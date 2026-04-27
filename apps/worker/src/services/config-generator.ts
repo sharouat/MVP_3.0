@@ -5,14 +5,49 @@
 
 import { resolve } from 'path';
 
+// Metrics accepted by ARAMIS — must be kept in sync with TASK_METRIC_OPTIONS in @aramis/shared
+const METRIC_ALLOWLIST = new Set([
+  'roc_auc', 'accuracy', 'f1',
+  'rmse', 'mae', 'smape', 'rmsle', 'r2',
+]);
+
+// Column names: start with letter/digit/underscore, max 128 chars
+const COLUMN_NAME_RE = /^[A-Za-z0-9_][A-Za-z0-9_\-. ]{0,127}$/;
+
+/**
+ * Escape a value for safe embedding inside a TOML double-quoted string.
+ * Rejects control characters outright; escapes backslash and double-quote.
+ */
+function tomlStr(value: string): string {
+  // Reject any control character (U+0000–U+001F) — these cannot appear in TOML basic strings
+  if (/[\x00-\x1f]/.test(value)) {
+    throw new Error(`TOML injection: control character in value: ${JSON.stringify(value)}`);
+  }
+  // Escape backslash first, then double-quote
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function assertColumnName(value: string, field: string): void {
+  if (!COLUMN_NAME_RE.test(value)) {
+    throw new Error(
+      `Invalid ${field}: must match /^[A-Za-z0-9_][A-Za-z0-9_\\-. ]{0,127}$/, got: ${JSON.stringify(value)}`
+    );
+  }
+}
+
+function assertMetric(value: string): void {
+  if (!METRIC_ALLOWLIST.has(value)) {
+    throw new Error(
+      `Invalid metric "${value}". Allowed: ${[...METRIC_ALLOWLIST].join(', ')}`
+    );
+  }
+}
+
 export interface RunConfigSnapshot {
   seed?: number;
   n_folds?: number;
   enable_ensemble?: boolean;
   enable_pseudo_labeling?: boolean;
-  enable_residual_stacking?: boolean;
-  enable_target_encoding?: boolean;
-  max_models_per_family?: number;
   time_budget_minutes?: number;
 }
 
@@ -136,15 +171,22 @@ export function generateConfig(
   const testPath = testCsvPath ? normalizePath(testCsvPath) : null;
   const outputPath = normalizePath(outputDir);
 
+  // Validate user-controlled fields before any interpolation
+  assertColumnName(run.targetColumn, 'targetColumn');
+  assertMetric(run.metric);
+  if (run.idColumn) {
+    assertColumnName(run.idColumn, 'idColumn');
+  }
+
   const tomlLines: string[] = [];
 
   // [data] section
   tomlLines.push('[data]');
-  tomlLines.push(`input_csv = "${trainPath}"`);
+  tomlLines.push(`input_csv = "${tomlStr(trainPath)}"`);
   if (run.idColumn) {
-    tomlLines.push(`id_col = "${run.idColumn}"`);
+    tomlLines.push(`id_col = "${tomlStr(run.idColumn)}"`);
   }
-  tomlLines.push(`target = "${run.targetColumn}"`);
+  tomlLines.push(`target = "${tomlStr(run.targetColumn)}"`);
   tomlLines.push(`separator = ","`);
   tomlLines.push(`encoding = "utf-8"`);
   tomlLines.push(`decimal_separator = "."`);
@@ -158,7 +200,7 @@ export function generateConfig(
 
   // [io] section
   tomlLines.push('[io]');
-  tomlLines.push(`output_path = "${outputPath}"`);
+  tomlLines.push(`output_path = "${tomlStr(outputPath)}"`);
   tomlLines.push('');
 
   // [repro] section
@@ -187,7 +229,7 @@ export function generateConfig(
 
   // [metrics] section
   tomlLines.push('[metrics]');
-  tomlLines.push(`primary = "${run.metric}"`);
+  tomlLines.push(`primary = "${tomlStr(run.metric)}"`);
   tomlLines.push('');
 
   // [scenario] section
@@ -266,8 +308,8 @@ export function generateConfig(
   if (testPath) {
     tomlLines.push('[submission]');
     tomlLines.push('enabled = true');
-    tomlLines.push(`input_csv = "${testPath}"`);
-    tomlLines.push(`output_csv = "${outputPath}/submission.csv"`);
+    tomlLines.push(`input_csv = "${tomlStr(testPath)}"`);
+    tomlLines.push(`output_csv = "${tomlStr(outputPath)}/submission.csv"`);
     tomlLines.push('');
   }
 

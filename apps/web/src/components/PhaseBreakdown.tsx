@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api/client';
 import type { Phase } from '@/lib/api/client';
 import { getPhaseLabel } from '@/lib/phaseLabels';
+import { formatDuration } from '@/lib/format';
 
 interface PhaseBreakdownProps {
   runId: string;
@@ -26,14 +27,6 @@ const PHASE_DESCRIPTIONS: Record<string, string> = {
   PHASE4_SUBMISSION:   'Artifact generation and quality verification',
 };
 
-function formatDuration(ms: number | null | undefined): string {
-  if (ms === null || ms === undefined || isNaN(ms)) return '—';
-  if (ms < 1000) return `${Math.round(ms)} ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  const minutes = Math.floor(ms / 60_000);
-  const seconds = Math.round((ms % 60_000) / 1000);
-  return `${minutes}m ${seconds}s`;
-}
 
 export function PhaseBreakdown({ runId, runStatus, phases: externalPhases }: PhaseBreakdownProps) {
   const [phases, setPhases] = useState<Phase[]>(externalPhases ?? []);

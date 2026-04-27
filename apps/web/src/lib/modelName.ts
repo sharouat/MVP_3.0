@@ -17,6 +17,9 @@ export function normaliseModelKey(key: string): string {
   if (/xgb|xgboost/.test(k)) return 'XGBoost';
   if (/rf|randomforest/.test(k)) return 'Random Forest';
   if (/logistic|logreg/.test(k)) return 'Logistic Regression';
+  if (/lasso/.test(k)) return 'Lasso';
+  if (/ridge/.test(k)) return 'Ridge';
+  if (/elasticnet|elastic/.test(k)) return 'Elastic Net';
   if (/nn|neural|mlp/.test(k)) return 'Neural Network';
   if (/svm|svr/.test(k)) return 'SVM';
   if (/gbm|gradientboost/.test(k)) return 'Gradient Boosting';
@@ -40,6 +43,9 @@ export function extractModelName(
   if (/xgb|xgboost/.test(base)) return 'XGBoost';
   if (/rf|random.?forest/.test(base)) return 'Random Forest';
   if (/logistic|logreg|log.?reg/.test(base)) return 'Logistic Regression';
+  if (/lasso/.test(base)) return 'Lasso';
+  if (/ridge/.test(base)) return 'Ridge';
+  if (/elasticnet|elastic/.test(base)) return 'Elastic Net';
   if (/nn|neural|mlp/.test(base)) return 'Neural Network';
   if (/svm|svr/.test(base)) return 'SVM';
   if (/gbm|gradient.?boost/.test(base)) return 'Gradient Boosting';

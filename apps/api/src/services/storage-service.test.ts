@@ -87,4 +87,51 @@ describe('Storage Service', () => {
       }
     });
   });
+
+  describe('Path traversal protection', () => {
+    let testDir: string;
+    let backend: LocalStorageBackend;
+
+    beforeEach(async () => {
+      const { join } = await import('path');
+      const { tmpdir } = await import('os');
+      testDir = join(tmpdir(), `aramis-sec-test-${Date.now()}`);
+      await (await import('fs')).promises.mkdir(testDir, { recursive: true });
+      backend = new LocalStorageBackend(testDir);
+    });
+
+    afterEach(async () => {
+      try {
+        await (await import('fs')).promises.rm(testDir, { recursive: true, force: true });
+      } catch (_) {}
+    });
+
+    it('rejects keys with .. traversal in put()', async () => {
+      await expect(backend.put('../outside/secret.txt', Buffer.from('x'), 'text/plain')).rejects.toThrow();
+    });
+
+    it('rejects keys with .. traversal in getStream()', async () => {
+      await expect(backend.getStream('../etc/passwd')).rejects.toThrow();
+    });
+
+    it('rejects absolute paths in put()', async () => {
+      await expect(backend.put('/etc/passwd', Buffer.from('x'), 'text/plain')).rejects.toThrow();
+    });
+
+    it('rejects absolute paths in getStream()', async () => {
+      await expect(backend.getStream('/etc/passwd')).rejects.toThrow();
+    });
+
+    it('rejects keys containing null bytes in put()', async () => {
+      await expect(backend.put('file\0name.txt', Buffer.from('x'), 'text/plain')).rejects.toThrow();
+    });
+
+    it('rejects keys containing null bytes in getStream()', async () => {
+      await expect(backend.getStream('file\0name.txt')).rejects.toThrow();
+    });
+
+    it('accepts a normal relative key', async () => {
+      await expect(backend.put('runs/abc/result.csv', Buffer.from('data'), 'text/csv')).resolves.not.toThrow();
+    });
+  });
 });

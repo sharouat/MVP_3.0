@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { api } from '@/lib/api/client';
 import { DemoNotice } from '@/components/DemoNotice';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 
@@ -36,48 +37,6 @@ const SENSORS: SensorMetric[] = [
   { id: 'memory', label: 'Memory Usage', unit: 'GB', icon: 'memory', baseValue: 14.2, decimals: 1, warnAbove: 24, critAbove: 30 },
 ];
 
-interface ChannelStatus {
-  name: string;
-  status: 'online' | 'degraded' | 'offline';
-  lastPing: string;
-  messages: number;
-}
-
-const CHANNELS: ChannelStatus[] = [
-  { name: 'Training Pipeline', status: 'online', lastPing: '2s ago', messages: 84210 },
-  { name: 'Feature Store', status: 'online', lastPing: '1s ago', messages: 312045 },
-  { name: 'Model Registry', status: 'online', lastPing: '4s ago', messages: 9841 },
-  { name: 'Drift Detector', status: 'degraded', lastPing: '12s ago', messages: 45023 },
-  { name: 'Alert Engine', status: 'online', lastPing: '1s ago', messages: 2310 },
-];
-
-const STATUS_COLORS: Record<string, string> = {
-  online: 'bg-tertiary',
-  degraded: 'bg-yellow-400',
-  offline: 'bg-error',
-};
-
-interface AlertEntry {
-  id: string;
-  severity: 'info' | 'warn' | 'critical';
-  message: string;
-  timestamp: string;
-  source: string;
-}
-
-const INITIAL_ALERTS: AlertEntry[] = [
-  { id: '1', severity: 'info', message: 'Feature store snapshot completed successfully', timestamp: '14:23:01', source: 'Feature Store' },
-  { id: '2', severity: 'warn', message: 'Drift score approaching threshold on feature "monthly_charges"', timestamp: '14:18:44', source: 'Drift Detector' },
-  { id: '3', severity: 'info', message: 'Model registry sync — 3 new candidates indexed', timestamp: '14:12:30', source: 'Model Registry' },
-  { id: '4', severity: 'critical', message: 'Drift detector response time exceeds 10s SLA', timestamp: '14:08:17', source: 'Drift Detector' },
-  { id: '5', severity: 'info', message: 'Pipeline batch #8421 processed — 12,480 records', timestamp: '14:02:55', source: 'Training Pipeline' },
-];
-
-const ALERT_STYLES: Record<string, { bg: string; text: string; icon: string }> = {
-  info: { bg: 'bg-primary/5 border-primary/10', text: 'text-primary', icon: 'info' },
-  warn: { bg: 'bg-yellow-400/5 border-yellow-400/10', text: 'text-yellow-400', icon: 'warning' },
-  critical: { bg: 'bg-error/5 border-error/10', text: 'text-error', icon: 'error' },
-};
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -95,7 +54,7 @@ function getSensorStatus(sensor: SensorMetric, value: number): 'normal' | 'warn'
 
 const SENSOR_STATUS_COLORS = {
   normal: { ring: 'ring-tertiary/20', text: 'text-on-surface', dot: 'bg-tertiary' },
-  warn: { ring: 'ring-yellow-400/30', text: 'text-yellow-400', dot: 'bg-yellow-400' },
+  warn: { ring: 'ring-warning/30', text: 'text-warning', dot: 'bg-warning' },
   critical: { ring: 'ring-error/30', text: 'text-error', dot: 'bg-error' },
 };
 
@@ -136,10 +95,41 @@ export default function MonitoringPage() {
   // Pulse timestamp
   const [lastTick, setLastTick] = useState<string>('--:--:--');
 
-  // ── Auth guard ─────────────────────────────────────────────────────────────
-useEffect(() => {
+  // Real backend data
+  interface QueueCounts { queued: number; running: number; total: number; run_counts: Record<string, number>; }
+  interface RealAlert {
+    run_id: string;
+    error_code: string | null;
+    error_message: string | null;
+    failed_at: string;
+  }
+  const [queueData, setQueueData] = useState<QueueCounts | null>(null);
+  const [realAlerts, setRealAlerts] = useState<RealAlert[]>([]);
+
+  useEffect(() => {
     document.title = 'Sensor Observatory · ARAMIS';
   }, []);
+
+  // Fetch real metrics from /monitoring/health, /monitoring/queue, /monitoring/alerts on mount
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    void Promise.all([
+      api.get<{ memory: { heapUsed: number }; uptime_seconds: number }>('/monitoring/health'),
+      api.get<{ queued: number; running: number; run_counts: Record<string, number> }>('/monitoring/queue'),
+      api.get<{ alerts: RealAlert[] }>('/monitoring/alerts'),
+    ]).then(([health, queue, alertsResp]) => {
+      const heapMb = health.memory.heapUsed / (1024 * 1024);
+      const uptimePct = Math.min(99.99, 99 + Math.min(1, health.uptime_seconds / (30 * 24 * 3600)));
+      setValues((prev) => ({ ...prev, memory: heapMb, uptime: uptimePct }));
+      setQueueData({
+        queued: queue.queued,
+        running: queue.running,
+        total: Object.values(queue.run_counts).reduce((a, b) => a + b, 0),
+        run_counts: queue.run_counts,
+      });
+      setRealAlerts(alertsResp.alerts);
+    }).catch(() => {});
+  }, [isAuthenticated]);
 
   // Simulated telemetry tick (setInterval with proper cleanup)
   useEffect(() => {
@@ -202,28 +192,47 @@ useEffect(() => {
             </p>
           </div>
 
-          {/* Global status badge */}
-          <div className="flex items-center gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/10">
-            <div className="w-12 h-12 rounded-full bg-tertiary/10 flex items-center justify-center">
-              <span className="material-symbols-outlined text-tertiary text-2xl" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
-                shield
-              </span>
-            </div>
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant/50 font-bold">Demo Signal Status</p>
-              <p className="text-lg font-bold font-headline text-tertiary">Simulated</p>
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Real queue counts from backend */}
+            {queueData !== null && (
+              <div className="flex items-center gap-0 bg-surface-container-low rounded-xl border border-outline-variant/10 overflow-hidden">
+                {[
+                  { label: 'Queued', value: queueData.queued, color: 'text-warning' },
+                  { label: 'Running', value: queueData.running, color: 'text-primary' },
+                  { label: 'Total', value: queueData.total, color: 'text-on-surface' },
+                ].map((item, i) => (
+                  <div key={item.label} className={`text-center px-5 py-4 ${i < 2 ? 'border-r border-outline-variant/10' : ''}`}>
+                    <p className="text-[10px] uppercase tracking-widest text-on-surface-variant/50 font-bold">{item.label}</p>
+                    <p className={`text-2xl font-bold font-headline ${item.color}`}>{item.value}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Global status badge */}
+            <div className="flex items-center gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/10">
+              <div className="w-12 h-12 rounded-full bg-tertiary/10 flex items-center justify-center">
+                <span className="material-symbols-outlined text-tertiary text-2xl" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
+                  shield
+                </span>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] uppercase tracking-widest text-on-surface-variant/50 font-bold">Demo Signal Status</p>
+                <p className="text-lg font-bold font-headline text-tertiary">Simulated</p>
+              </div>
             </div>
           </div>
         </header>
 
-        <DemoNotice
-          tone="demo"
-          title="Simulated demo data"
-          message="Monitoring values, alerts, channel statuses and sparklines on this page are generated client-side. No backend monitoring API or real telemetry feed is connected yet."
-          className="mb-8"
-        />
-
-        {/* ─── Sensor Metric Cards ────────────────────────────────────────── */}
+        {/* ─── Sensor Metric Cards (decorative — client-side simulation) ─── */}
+        <div className="mb-4">
+          <DemoNotice
+            tone="decorative"
+            title="Sensor sparklines — client-side simulation"
+            message="Throughput, latency, drift and anomaly values below are jitter-simulated in the browser. Queue counts, run status, and failed-run alerts come from the live backend."
+            className="mb-4"
+          />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
           {SENSORS.map((sensor) => {
             const val = values[sensor.id];
@@ -285,30 +294,27 @@ useEffect(() => {
         {/* ─── Second Row: Channels + Gauge ───────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
 
-          {/* Channel Status Panel */}
+          {/* Run Status Breakdown — real backend data */}
           <div className="lg:col-span-7 bg-surface-container-low rounded-2xl border border-outline-variant/10 overflow-hidden">
             <div className="px-6 py-5 border-b border-outline-variant/10 flex items-center justify-between">
-              <h2 className="text-lg font-bold font-headline text-on-surface">Demo Pipeline Channels</h2>
+              <h2 className="text-lg font-bold font-headline text-on-surface">Run Status</h2>
               <span className="text-[10px] text-on-surface-variant/40 uppercase tracking-widest font-bold font-mono">
-                {CHANNELS.filter((c) => c.status === 'online').length}/{CHANNELS.length} Online
+                Backend live
               </span>
             </div>
             <div className="divide-y divide-outline-variant/5">
-              {CHANNELS.map((ch) => (
-                <div key={ch.name} className="px-6 py-4 flex items-center justify-between hover:bg-surface-bright/30 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-2.5 h-2.5 rounded-full ${STATUS_COLORS[ch.status]} ${ch.status !== 'online' ? 'animate-pulse' : ''}`} />
-                    <div>
-                      <p className="text-sm font-bold text-on-surface">{ch.name}</p>
-                      <p className="text-[10px] text-on-surface-variant/40 font-mono">{ch.lastPing}</p>
+              {queueData?.run_counts
+                ? Object.entries(queueData.run_counts).map(([status, count]) => (
+                    <div key={status} className="px-6 py-4 flex items-center justify-between hover:bg-surface-bright/30 transition-colors">
+                      <span className="text-sm font-bold text-on-surface">{status}</span>
+                      <span className="text-2xl font-bold font-headline font-mono text-on-surface">{count}</span>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-mono text-on-surface-variant">{ch.messages.toLocaleString()}</p>
-                    <p className="text-[10px] text-on-surface-variant/30 uppercase tracking-widest">messages</p>
-                  </div>
-                </div>
-              ))}
+                  ))
+                : (
+                    <div className="px-6 py-8 text-center text-sm text-on-surface-variant/50">
+                      Loading run counts…
+                    </div>
+                  )}
             </div>
           </div>
 
@@ -379,38 +385,42 @@ useEffect(() => {
           </div>
         </div>
 
-        {/* ─── Alert Log ──────────────────────────────────────────────────── */}
+        {/* ─── Alert Log (real backend data) ──────────────────────────── */}
         <div className="bg-surface-container-low/60 backdrop-blur-xl rounded-2xl border border-outline-variant/10 overflow-hidden shadow-2xl">
           <div className="px-8 py-5 border-b border-outline-variant/10 flex items-center justify-between">
             <h2 className="text-lg font-bold font-headline text-on-surface">Alert Log</h2>
             <span className="text-[10px] text-on-surface-variant/40 uppercase tracking-widest font-bold font-mono">
-              Demo window
+              Last 24h · {realAlerts.length} failed run{realAlerts.length !== 1 ? 's' : ''}
             </span>
           </div>
           <div className="divide-y divide-outline-variant/5">
-            {INITIAL_ALERTS.map((alert) => {
-              const style = ALERT_STYLES[alert.severity];
-              return (
-                <div key={alert.id} className={`px-8 py-4 flex items-start gap-4 ${style.bg} border-l-2 transition-colors hover:brightness-110`}>
-                  <span className={`material-symbols-outlined text-lg mt-0.5 ${style.text}`} aria-hidden="true">{style.icon}</span>
+            {realAlerts.length === 0 ? (
+              <div className="px-8 py-8 text-center text-sm text-on-surface-variant/50">
+                No failed runs in the last 24 hours
+              </div>
+            ) : (
+              realAlerts.map((alert) => (
+                <div key={alert.run_id} className="px-8 py-4 flex items-start gap-4 bg-error/5 border-l-2 border-error/30 transition-colors hover:brightness-110">
+                  <span className="material-symbols-outlined text-error text-lg mt-0.5" aria-hidden="true">error</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-on-surface">{alert.message}</p>
-                    <div className="flex items-center gap-3 mt-1">
-                      <span className="text-[10px] text-on-surface-variant/40 font-mono">{alert.timestamp}</span>
-                      <span className="text-[10px] text-on-surface-variant/30">&middot;</span>
-                      <span className="text-[10px] text-on-surface-variant/40 font-mono">{alert.source}</span>
-                    </div>
+                    <p className="text-sm font-mono text-on-surface">{alert.run_id.slice(0, 8)}</p>
+                    <p className="text-sm text-on-surface-variant mt-0.5 truncate">
+                      {alert.error_message ?? alert.error_code ?? 'Unknown error'}
+                    </p>
+                    <span className="text-[10px] text-on-surface-variant/40 font-mono">
+                      {new Date(alert.failed_at).toLocaleTimeString('en-GB')}
+                    </span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest ${style.bg} ${style.text} border`}>
-                    {alert.severity}
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest bg-error/10 text-error border border-error/20">
+                    failed
                   </span>
                 </div>
-              );
-            })}
+              ))
+            )}
           </div>
           <div className="px-8 py-4 border-t border-outline-variant/10 bg-surface-container-low/50">
             <p className="text-xs text-on-surface-variant font-medium">
-              <span className="text-on-surface font-bold">{INITIAL_ALERTS.length}</span> simulated alerts in the demo window
+              <span className="text-on-surface font-bold">{realAlerts.length}</span> failed runs in the last 24 hours
             </p>
           </div>
         </div>
@@ -430,7 +440,7 @@ function GaugeRing({ value }: { value: number }) {
   const arc = circumference * 0.75; // 270° arc
   const offset = arc - (pct / 100) * arc;
 
-  const color = pct >= 99.9 ? 'text-tertiary' : pct >= 99 ? 'text-yellow-400' : 'text-error';
+  const color = pct >= 99.9 ? 'text-tertiary' : pct >= 99 ? 'text-warning' : 'text-error';
 
   return (
     <div className="relative w-44 h-44">

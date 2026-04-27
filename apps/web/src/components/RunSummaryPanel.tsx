@@ -110,6 +110,7 @@ export function RunSummaryPanel({
                 type="button"
                 onClick={onLaunch}
                 disabled={!canLaunch || isLaunching}
+                aria-busy={isLaunching}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-4 py-2.5 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 active:scale-95"
               >
                 {isLaunching ? (
@@ -127,6 +128,7 @@ export function RunSummaryPanel({
                 type="button"
                 onClick={onBack}
                 disabled={isLaunching}
+                aria-busy={isLaunching}
                 className="w-full rounded-xl bg-surface-container-high px-4 py-2 text-sm text-on-surface-variant transition hover:bg-surface-container-highest disabled:opacity-40 active:scale-95"
               >
                 Modify

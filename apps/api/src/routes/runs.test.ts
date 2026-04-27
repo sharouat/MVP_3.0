@@ -36,6 +36,18 @@ vi.mock('../services/auth-service', () => ({
   getSessionUser: vi.fn(),
 }));
 
+vi.mock('../services/authz-service', () => ({
+  assertRunAccess: vi.fn().mockResolvedValue(undefined),
+  AccessDeniedError: class AccessDeniedError extends Error {
+    readonly statusCode = 404;
+    constructor(msg = 'Not found') { super(msg); this.name = 'AccessDeniedError'; }
+  },
+}));
+
+vi.mock('@aramis/config', () => ({
+  getApiEnv: vi.fn(() => ({ WORKER_API_TOKEN: 'test-token' })),
+}));
+
 vi.mock('../db/client', () => ({
   db: {
     query: vi.fn(),
@@ -60,10 +72,12 @@ import { getArtifacts, getArtifactsByType, registerArtifact } from '../services/
 import { getSessionUser } from '../services/auth-service';
 import { db } from '../db/client';
 import { readCsvHeaderFromStorage } from '../services/dataset-schema-service';
+import { getApiEnv } from '@aramis/config';
 
 describe('Run Routes', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    vi.mocked(getApiEnv).mockReturnValue({ WORKER_API_TOKEN: 'test-token' } as any);
   });
 
   describe('GET /', () => {
@@ -80,26 +94,29 @@ describe('Run Routes', () => {
     it('lists runs when the session is valid', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
-      (listAllRuns as any).mockResolvedValueOnce([
-        {
-          id: 'run-123',
-          projectId: 'proj-123',
-          trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
-          testDatasetId: null,
-          targetColumn: 'churn',
-          taskType: 'classification',
-          metric: 'auc',
-          cvStrategy: 'stratified_kfold',
-          modelFamilies: ['logistic_regression'],
-          status: 'CREATED',
-          best_score: null,
-          createdAt: new Date('2026-04-08T10:00:00Z'),
-          updatedAt: new Date('2026-04-08T10:00:00Z'),
-        },
-      ]);
+      (listAllRuns as any).mockResolvedValueOnce({
+        runs: [
+          {
+            id: 'run-123',
+            projectId: 'proj-123',
+            trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
+            testDatasetId: null,
+            targetColumn: 'churn',
+            taskType: 'classification',
+            metric: 'auc',
+            cvStrategy: 'automatic',
+            modelFamilies: ['aramis_standard'],
+            status: 'CREATED',
+            best_score: null,
+            createdAt: new Date('2026-04-08T10:00:00Z'),
+            updatedAt: new Date('2026-04-08T10:00:00Z'),
+          },
+        ],
+        total: 1,
+      });
 
       const res = await runsRouter.request('/', {
         method: 'GET',
@@ -110,9 +127,10 @@ describe('Run Routes', () => {
 
       expect(res.status).toBe(200);
       const data = await res.json() as any;
-      expect(Array.isArray(data)).toBe(true);
-      expect(data).toHaveLength(1);
-      expect(data[0].id).toBe('run-123');
+      expect(Array.isArray(data.runs)).toBe(true);
+      expect(data.runs).toHaveLength(1);
+      expect(data.runs[0].id).toBe('run-123');
+      expect(data.total).toBe(1);
       expect(getSessionUser).toHaveBeenCalledWith('valid-token');
     });
   });
@@ -121,15 +139,15 @@ describe('Run Routes', () => {
     it('rejects a target column that is not present in the training dataset', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       (db.query as any)
         .mockResolvedValueOnce({
-          rows: [{ id: 'proj-123' }],
+          rows: [{ id: '550e8400-e29b-41d4-a716-446655440000', storage_key: 'datasets/train.csv' }],
         })
         .mockResolvedValueOnce({
-          rows: [{ id: '550e8400-e29b-41d4-a716-446655440000', storage_key: 'datasets/train.csv' }],
+          rows: [{ id: 'proj-123' }],
         });
       (readCsvHeaderFromStorage as any).mockResolvedValueOnce(['actual_target', 'feature_a']);
 
@@ -145,8 +163,8 @@ describe('Run Routes', () => {
           targetColumn: 'missing_target',
           taskType: 'classification',
           metric: 'auc',
-          cvStrategy: 'stratified_kfold',
-          modelFamilies: ['logistic_regression'],
+          cv_strategy: 'automatic',
+          model_families: ['aramis_standard'],
         }),
       });
 
@@ -172,8 +190,8 @@ describe('Run Routes', () => {
         idColumn: undefined,
         taskType: 'classification' as const,
         metric: 'auc',
-        cvStrategy: 'stratified_kfold',
-        modelFamilies: ['logistic_regression', 'xgboost'],
+        cvStrategy: 'automatic',
+        modelFamilies: ['aramis_standard'],
         status: RunStatus.CREATED,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -189,15 +207,18 @@ describe('Run Routes', () => {
       (enqueueRun as any).mockResolvedValueOnce({ id: 'job-123' });
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
       (db.query as any)
         .mockResolvedValueOnce({
-          rows: [{ id: 'proj-123' }],
+          rows: [{ id: '550e8400-e29b-41d4-a716-446655440000', storage_key: 'datasets/train.csv' }],
         })
         .mockResolvedValueOnce({
-          rows: [{ id: '550e8400-e29b-41d4-a716-446655440000', storage_key: 'datasets/train.csv' }],
+          rows: [{ id: '550e8400-e29b-41d4-a716-446655440001' }],
+        })
+        .mockResolvedValueOnce({
+          rows: [{ id: 'proj-123' }],
         });
       (readCsvHeaderFromStorage as any).mockResolvedValueOnce(['churn', 'feature_a']);
 
@@ -210,8 +231,8 @@ describe('Run Routes', () => {
           targetColumn: 'churn',
           taskType: 'classification',
           metric: 'auc',
-          cvStrategy: 'stratified_kfold',
-          modelFamilies: ['logistic_regression', 'xgboost'],
+          cv_strategy: 'automatic',
+          model_families: ['aramis_standard'],
         }),
         headers: {
           'content-type': 'application/json',
@@ -230,8 +251,8 @@ describe('Run Routes', () => {
     it('validates all required fields', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
 
       const res = await runsRouter.request('/', {
@@ -254,8 +275,8 @@ describe('Run Routes', () => {
     it('rejects invalid UUID for train_dataset_id', async () => {
       (getSessionUser as any).mockResolvedValueOnce({
         id: 'user-123',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       });
 
       const res = await runsRouter.request('/', {
@@ -266,8 +287,8 @@ describe('Run Routes', () => {
           targetColumn: 'churn',
           taskType: 'classification',
           metric: 'auc',
-          cvStrategy: 'stratified_kfold',
-          modelFamilies: ['logistic_regression'],
+          cv_strategy: 'automatic',
+          model_families: ['aramis_standard'],
         }),
         headers: {
           'content-type': 'application/json',
@@ -293,18 +314,20 @@ describe('Run Routes', () => {
           idColumn: undefined,
           taskType: 'classification' as const,
           metric: 'auc',
-          cvStrategy: 'stratified_kfold',
-          modelFamilies: ['logistic_regression'],
+          cvStrategy: 'automatic',
+          modelFamilies: ['aramis_standard'],
           status: RunStatus.CREATED,
           createdAt: new Date(),
           updatedAt: new Date(),
         },
       ];
 
+      (getSessionUser as any).mockResolvedValueOnce({ id: 'user-123', email: 'user@example.com', role: 'admin' });
       (listRuns as any).mockResolvedValueOnce(mockRuns);
 
       const res = await runsRouter.request('/proj-123', {
         method: 'GET',
+        headers: { Cookie: 'session=valid-token' },
       });
 
       expect(res.status).toBe(200);
@@ -314,10 +337,12 @@ describe('Run Routes', () => {
     });
 
     it('returns empty list when no runs exist', async () => {
+      (getSessionUser as any).mockResolvedValueOnce({ id: 'user-123', email: 'user@example.com', role: 'admin' });
       (listRuns as any).mockResolvedValueOnce([]);
 
       const res = await runsRouter.request('/proj-empty', {
         method: 'GET',
+        headers: { Cookie: 'session=valid-token' },
       });
 
       expect(res.status).toBe(200);
@@ -328,26 +353,37 @@ describe('Run Routes', () => {
 
   describe('GET /detail/:id', () => {
     it('returns run details by ID', async () => {
-      const mockRun = {
-        id: 'run-123',
-        projectId: 'proj-123',
-        trainDatasetId: '550e8400-e29b-41d4-a716-446655440000',
-        testDatasetId: '550e8400-e29b-41d4-a716-446655440001',
-        targetColumn: 'churn',
-        idColumn: undefined,
-        taskType: 'classification' as const,
-        metric: 'auc',
-        cvStrategy: 'stratified_kfold',
-        modelFamilies: ['logistic_regression'],
-        status: RunStatus.CREATED,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      (getRun as any).mockResolvedValueOnce(mockRun);
+      const now = new Date().toISOString();
+      (db.query as any).mockResolvedValueOnce({
+        rows: [{
+          id: 'run-123',
+          project_id: 'proj-123',
+          train_dataset_id: '550e8400-e29b-41d4-a716-446655440000',
+          test_dataset_id: '550e8400-e29b-41d4-a716-446655440001',
+          target_column: 'churn',
+          id_column: null,
+          task_type: 'classification',
+          metric: 'auc',
+          cv_strategy: 'automatic',
+          model_families: ['aramis_standard'],
+          status: 'CREATED',
+          best_score: null,
+          progress_percent: null,
+          current_phase: null,
+          eta_total_seconds: null,
+          eta_remaining_seconds: null,
+          eta_confidence: null,
+          error_code: null,
+          error_message: null,
+          config_snapshot_json: {},
+          created_at: now,
+          updated_at: now,
+        }],
+      });
 
       const res = await runsRouter.request('/detail/run-123', {
         method: 'GET',
+        headers: { 'x-aramis-worker-token': 'test-token' },
       });
 
       expect(res.status).toBe(200);
@@ -357,10 +393,11 @@ describe('Run Routes', () => {
     });
 
     it('returns 404 for non-existent run', async () => {
-      (getRun as any).mockResolvedValueOnce(null);
+      (db.query as any).mockResolvedValueOnce({ rows: [] });
 
       const res = await runsRouter.request('/detail/run-nonexistent', {
         method: 'GET',
+        headers: { 'x-aramis-worker-token': 'test-token' },
       });
 
       expect(res.status).toBe(404);
@@ -390,6 +427,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -408,6 +446,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -440,6 +479,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -456,6 +496,7 @@ describe('Run Routes', () => {
         body: JSON.stringify({}),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -487,6 +528,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -504,6 +546,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -523,8 +566,8 @@ describe('Run Routes', () => {
         targetColumn: 'churn',
         taskType: 'classification' as const,
         metric: 'auc',
-        cvStrategy: 'stratified_kfold',
-        modelFamilies: ['logistic_regression'],
+        cvStrategy: 'automatic',
+        modelFamilies: ['aramis_standard'],
         status: RunStatus.COMPLETED,
         best_score: 0.95,
         createdAt: new Date(),
@@ -544,11 +587,13 @@ describe('Run Routes', () => {
         },
       ];
 
+      (getSessionUser as any).mockResolvedValueOnce({ id: 'user-123', email: 'user@example.com', role: 'admin' });
       (getRun as any).mockResolvedValueOnce(mockRun);
       (getArtifacts as any).mockResolvedValueOnce(mockArtifacts);
 
       const res = await runsRouter.request('/run-123/results', {
         method: 'GET',
+        headers: { Cookie: 'session=valid-token' },
       });
 
       expect(res.status).toBe(200);
@@ -561,10 +606,12 @@ describe('Run Routes', () => {
     });
 
     it('returns 404 for non-existent run', async () => {
+      (getSessionUser as any).mockResolvedValueOnce({ id: 'user-123', email: 'user@example.com', role: 'admin' });
       (getRun as any).mockResolvedValueOnce(null);
 
       const res = await runsRouter.request('/run-nonexistent/results', {
         method: 'GET',
+        headers: { Cookie: 'session=valid-token' },
       });
 
       expect(res.status).toBe(404);
@@ -581,19 +628,21 @@ describe('Run Routes', () => {
         targetColumn: 'churn',
         taskType: 'classification' as const,
         metric: 'auc',
-        cvStrategy: 'stratified_kfold',
-        modelFamilies: ['logistic_regression'],
+        cvStrategy: 'automatic',
+        modelFamilies: ['aramis_standard'],
         status: RunStatus.COMPLETED,
         best_score: 0,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
 
+      (getSessionUser as any).mockResolvedValueOnce({ id: 'user-123', email: 'user@example.com', role: 'admin' });
       (getRun as any).mockResolvedValueOnce(mockRun);
       (getArtifacts as any).mockResolvedValueOnce([]);
 
       const res = await runsRouter.request('/run-123/results', {
         method: 'GET',
+        headers: { Cookie: 'session=valid-token' },
       });
 
       expect(res.status).toBe(200);
@@ -612,8 +661,8 @@ describe('Run Routes', () => {
         targetColumn: 'churn',
         taskType: 'classification' as const,
         metric: 'auc',
-        cvStrategy: 'stratified_kfold',
-        modelFamilies: ['logistic_regression'],
+        cvStrategy: 'automatic',
+        modelFamilies: ['aramis_standard'],
         status: RunStatus.COMPLETED,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -631,11 +680,13 @@ describe('Run Routes', () => {
         },
       ];
 
+      (getSessionUser as any).mockResolvedValueOnce({ id: 'user-123', email: 'user@example.com', role: 'admin' });
       (getRun as any).mockResolvedValueOnce(mockRun);
       (getArtifactsByType as any).mockResolvedValueOnce(mockArtifacts);
 
       const res = await runsRouter.request('/run-123/artifacts/log', {
         method: 'GET',
+        headers: { Cookie: 'session=valid-token' },
       });
 
       expect(res.status).toBe(200);
@@ -672,6 +723,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 
@@ -691,6 +743,7 @@ describe('Run Routes', () => {
         }),
         headers: {
           'content-type': 'application/json',
+          'x-aramis-worker-token': 'test-token',
         },
       });
 

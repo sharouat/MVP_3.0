@@ -14,13 +14,14 @@ export interface QueuedJob {
   error_message: string | null;
 }
 
+import { getWorkerEnv } from '@aramis/config';
+
 const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:3001';
-const WORKER_API_TOKEN = process.env.WORKER_API_TOKEN || 'aramis-worker-dev-token';
 
 function workerHeaders(): Record<string, string> {
   return {
     'Content-Type': 'application/json',
-    'x-aramis-worker-token': WORKER_API_TOKEN,
+    'x-aramis-worker-token': getWorkerEnv().WORKER_API_TOKEN,
   };
 }
 

@@ -31,6 +31,14 @@ vi.mock('../services/auth-service', () => ({
   getSessionUser: vi.fn(),
 }));
 
+vi.mock('../services/authz-service', () => ({
+  assertRunAccess: vi.fn().mockResolvedValue(undefined),
+  AccessDeniedError: class AccessDeniedError extends Error {
+    readonly statusCode = 404;
+    constructor(msg = 'Not found') { super(msg); this.name = 'AccessDeniedError'; }
+  },
+}));
+
 vi.mock('../db/client', () => ({
   db: {
     query: vi.fn(),
@@ -63,8 +71,8 @@ describe('run results route contract', () => {
     vi.clearAllMocks();
     (getSessionUser as any).mockResolvedValue({
       id: 'user-123',
-      email: 'demo@aramis.ai',
-      role: 'demo_user',
+      email: 'user@example.com',
+      role: 'admin',
     });
   });
 

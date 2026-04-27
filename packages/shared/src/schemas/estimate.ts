@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ConfidenceLevelSchema } from './run.js';
+import { ConfidenceLevelSchema } from './run';
 
 /**
  * ETA estimation schemas

@@ -5,21 +5,20 @@
 
 import { execFile, spawn } from 'child_process';
 import { mkdir, writeFile, rm, stat as fsStat, readFile } from 'fs/promises';
-import { join, resolve, dirname } from 'path';
+import { join, resolve, dirname, relative } from 'path';
 import { promisify } from 'util';
 import { pipeline } from 'stream/promises';
 import { createWriteStream } from 'fs';
 import { getWorkerEnv } from '@aramis/config';
+import { isLowerBetterMetric } from '@aramis/shared';
 import { generateConfig, Run } from './config-generator';
 import { logRunEvent, registerArtifact, updateRunProgress, estimateRun, recordRunHistory, submitMetrics } from '../services/api-client';
 import { parseAramixOutput, scanOutputDir } from './output-parser';
 
 const execFileAsync = promisify(execFile);
-const WORKER_API_TOKEN = process.env.WORKER_API_TOKEN || 'aramis-worker-dev-token';
-
 function workerHeaders(includeContentType: boolean = false): Record<string, string> {
   const headers: Record<string, string> = {
-    'x-aramis-worker-token': WORKER_API_TOKEN,
+    'x-aramis-worker-token': getWorkerEnv().WORKER_API_TOKEN,
   };
   if (includeContentType) {
     headers['Content-Type'] = 'application/json';
@@ -227,6 +226,40 @@ async function countCsvRowsAndCols(csvPath: string): Promise<{ rows: number; col
 }
 
 /**
+ * Read the target column from the CSV and return its mean and std.
+ * Used by mock mode to generate metric values at the correct scale.
+ */
+async function readTargetColumnStats(
+  csvPath: string,
+  targetColumn: string
+): Promise<{ mean: number; std: number } | null> {
+  try {
+    const content = await readFile(csvPath, 'utf-8');
+    const lines = content.split('\n').filter((l) => l.trim());
+    if (lines.length < 2) return null;
+
+    const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
+    const colIdx = headers.indexOf(targetColumn);
+    if (colIdx === -1) return null;
+
+    const values: number[] = [];
+    for (let i = 1; i < Math.min(lines.length, 1001); i++) {
+      const parts = lines[i].split(',');
+      const raw = (parts[colIdx] ?? '').trim().replace(/^"|"$/g, '');
+      const v = parseFloat(raw);
+      if (!isNaN(v) && isFinite(v)) values.push(v);
+    }
+    if (values.length < 5) return null;
+
+    const mean = values.reduce((s, v) => s + v, 0) / values.length;
+    const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
+    return { mean, std: Math.sqrt(variance) };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Sentinel error thrown when an ARAMIS run is killed via cancellation.
  */
 export class RunCancelledError extends Error {
@@ -425,9 +458,35 @@ export async function executeRun(runId: string): Promise<ExecutionResult> {
       console.log('ARAMIS binary not found - running in mock mode');
       await logRunEvent(apiBaseUrl, runId, 'mock_mode', 'Binary not found — running in mock mode');
 
-      // Return mock output
+      const lowerIsBetter = isLowerBetterMetric(runConfig.metric);
+      const metricLower = runConfig.metric.toLowerCase();
+
+      // For RMSE/MAE, try to derive a score from the actual target distribution.
+      // This makes mock scores realistic in the target's unit (e.g. $25 000 for house prices).
+      let mockBestScore: number;
+      const targetStats = await readTargetColumnStats(trainCsvPath, runConfig.targetColumn);
+
+      if ((metricLower === 'rmse' || metricLower === 'mae') && targetStats) {
+        // Good model: error ~ 15–30% of std. MAE is typically 75–85% of RMSE.
+        const errorFraction = metricLower === 'mae'
+          ? 0.12 + Math.random() * 0.12   // 12–24% of std
+          : 0.16 + Math.random() * 0.14;  // 16–30% of std
+        mockBestScore = parseFloat((targetStats.std * errorFraction).toFixed(2));
+      } else if (metricLower === 'smape') {
+        // SMAPE is a percentage: realistic range 8–18%
+        mockBestScore = parseFloat((8 + Math.random() * 10).toFixed(4));
+      } else if (metricLower === 'rmsle') {
+        // Log-scale: realistic range 0.08–0.22
+        mockBestScore = parseFloat((0.08 + Math.random() * 0.14).toFixed(4));
+      } else if (lowerIsBetter) {
+        mockBestScore = parseFloat((0.08 + Math.random() * 0.14).toFixed(4));
+      } else {
+        // Higher-is-better (AUC, accuracy, F1, R²): 0.82–0.95
+        mockBestScore = parseFloat((0.82 + Math.random() * 0.13).toFixed(4));
+      }
+
       const mockOutput = {
-        best_score: 0.85 + Math.random() * 0.1,
+        best_score: mockBestScore,
         total_duration_ms: 5000,
         artifacts: [],
         phase_durations: {},
@@ -440,11 +499,74 @@ export async function executeRun(runId: string): Promise<ExecutionResult> {
       const duration = Date.now() - startTime;
       await logRunEvent(apiBaseUrl, runId, 'execution_completed', `Mock execution completed in ${duration}ms`);
 
-      // Persist mock best_score so the results page shows a value in dev/CI
+      const isRegression = runConfig.taskType === 'regression';
+
+      // Synthetic feature importance — task-type-aware model names
+      const mockFeatureNames = [
+        'age', 'income', 'credit_score', 'debt_ratio', 'num_accounts',
+        'payment_history', 'loan_amount', 'employment_years', 'monthly_balance', 'num_inquiries',
+        'utilization_rate', 'num_late_payments', 'total_assets', 'savings_rate', 'region_encoded',
+      ];
+      const classificationModels = ['lasso_classifier', 'lgbm_classifier', 'xgb_classifier', 'rf_classifier'];
+      const regressionModels = ['lasso', 'lgbm_regressor', 'xgb_regressor', 'rf_regressor'];
+      const mockModelNames = isRegression ? regressionModels : classificationModels;
+
+      const mockTopFeatures = mockFeatureNames.map((name, i) => {
+        const delta = parseFloat((0.09 * Math.exp(-i * 0.22) + Math.random() * 0.005).toFixed(4));
+        return {
+          rank: i + 1,
+          name,
+          scenario: i % 3 === 0 ? 'ADD' : i % 3 === 1 ? 'TRANSFORM' : 'INTERACT',
+          delta_cv: delta,
+          model: mockModelNames[i % 4],
+        };
+      });
+
+      // Synthetic training history — 20 iterations converging toward best_score.
+      // For lower-is-better: scores decrease from ~1.8× best toward best.
+      // For higher-is-better: scores increase from ~0.7× best toward best.
+      // std is scaled proportionally so it's meaningful relative to score magnitude.
+      const stdScale = mockOutput.best_score * 0.02; // 2% of best score as noise amplitude
+      const mockTrainingHistory = Array.from({ length: 20 }, (_, i) => {
+        const phase = i < 12 ? 'PHASE1_SCREENING' : 'PHASE2_CHAMPION';
+        const progress = i / 19;
+        const score = lowerIsBetter
+          ? parseFloat((mockOutput.best_score * (1.8 - 0.8 * progress) + (Math.random() - 0.5) * stdScale).toFixed(4))
+          : parseFloat((mockOutput.best_score * (0.7 + 0.3 * progress) + (Math.random() - 0.5) * stdScale).toFixed(4));
+        const std = parseFloat((stdScale * (1.5 - progress * 0.8) + Math.random() * stdScale * 0.3).toFixed(4));
+        return { iteration: i + 1, score, std, phase };
+      });
+
+      // Model scores: champion is best, others are worse.
+      // For lower-is-better, "worse" means higher values.
+      const sign = lowerIsBetter ? 1 : -1;
+      const mockModelScores = {
+        [mockModelNames[0]]: parseFloat((mockOutput.best_score + sign * Math.random() * 0.01).toFixed(4)),
+        [mockModelNames[1]]: parseFloat((mockOutput.best_score + sign * (0.01 + Math.random() * 0.02)).toFixed(4)),
+        [mockModelNames[2]]: parseFloat((mockOutput.best_score + sign * (0.03 + Math.random() * 0.02)).toFixed(4)),
+        [mockModelNames[3]]: parseFloat((mockOutput.best_score + sign * (0.05 + Math.random() * 0.02)).toFixed(4)),
+      };
+      // Baseline is a naive model (mean predictor) — always worse than the champion.
+      // For RMSE/MAE: baseline ≈ std of target (mean predictor error). For others: ratio of best.
+      let mockBaselineScore: number;
+      if ((metricLower === 'rmse' || metricLower === 'mae') && targetStats) {
+        const baselineFraction = metricLower === 'mae' ? 0.7 : 1.0; // MAE of mean predictor ≈ 0.7×std
+        mockBaselineScore = parseFloat((targetStats.std * baselineFraction * (1 + Math.random() * 0.05)).toFixed(2));
+      } else {
+        mockBaselineScore = lowerIsBetter
+          ? parseFloat((mockOutput.best_score * (1.3 + Math.random() * 0.2)).toFixed(4))
+          : parseFloat((mockOutput.best_score - 0.05 - Math.random() * 0.05).toFixed(4));
+      }
+
       await submitMetrics(apiBaseUrl, runId, {
         best_score: mockOutput.best_score,
-        baseline_score: null,
-        model_scores: null,
+        baseline_score: mockBaselineScore,
+        model_scores: mockModelScores,
+        n_train: 8000,
+        n_test: 2000,
+        repro_seed: 42,
+        top_features: mockTopFeatures,
+        training_history: mockTrainingHistory,
         total_duration_ms: mockOutput.total_duration_ms,
         phase_durations: mockOutput.phase_durations,
       });
@@ -639,28 +761,27 @@ export async function executeRun(runId: string): Promise<ExecutionResult> {
           : monitor.phaseDurations,
     });
 
-    // Register artifacts using absolute paths from the filesystem scan.
+    // Register artifacts with relative storage keys rooted at RUN_WORKDIR.
+    // Absolute paths as storage_key would bypass the API's path-traversal guard.
+    const runWorkdir = getWorkerEnv().RUN_WORKDIR;
     console.log(`Registering ${parsedOutput.artifacts.length} artifacts...`);
     for (const artifact of parsedOutput.artifacts) {
       try {
+        const storageKey = relative(runWorkdir, artifact.path);
         await registerArtifact(
           apiBaseUrl,
           runId,
           artifact.type,
-          artifact.path,
+          storageKey,
           artifact.contentType,
           artifact.size
         );
-        console.log(`Registered artifact: ${artifact.type} ${artifact.relPath} (${artifact.size} bytes)`);
+        console.log(`Registered artifact: ${artifact.type} ${storageKey} (${artifact.size} bytes)`);
       } catch (err) {
         console.warn(`Failed to register artifact ${artifact.type}:`, err);
       }
     }
 
-    // Intentionally DO NOT cleanup the work directory: storage_key points at
-    // absolute paths on disk, and the API has no upload step for artifacts
-    // yet. Deleting workDir would leave the UI with dangling references.
-    // TODO: re-enable cleanup once artifacts are uploaded to persistent storage.
     console.log(`Preserving work directory for artifact access: ${workDir}`);
 
     return {

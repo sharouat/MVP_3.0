@@ -91,28 +91,35 @@ export function ConfigureStep({
         )}
       </section>
 
-      <section>
-        <label className="mb-4 block text-sm font-bold uppercase tracking-wider text-primary">
-          Primary Optimization Metric
-        </label>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Metric">
-          {(METRICS[formData.taskType] ?? []).map((metric) => (
-            <button
-              key={metric}
-              type="button"
-              onClick={() => onMetricChange(metric)}
-              aria-pressed={formData.metric === metric}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
-                formData.metric === metric
-                  ? 'border border-transparent bg-primary-container text-on-primary-container shadow-lg shadow-primary-container/20'
-                  : 'border border-transparent bg-surface-container-high text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              {metric === 'f1' ? 'F1 Score (Weighted)' : metric.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </section>
+      {formData.targetColumn ? (
+        <section>
+          <label className="mb-4 block text-sm font-bold uppercase tracking-wider text-primary">
+            Primary Optimization Metric
+          </label>
+          <div className="flex flex-wrap gap-3" role="group" aria-label="Metric">
+            {(METRICS[formData.taskType] ?? []).map((metric) => (
+              <button
+                key={metric}
+                type="button"
+                onClick={() => onMetricChange(metric)}
+                aria-pressed={formData.metric === metric}
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
+                  formData.metric === metric
+                    ? 'border border-transparent bg-primary-container text-on-primary-container shadow-lg shadow-primary-container/20'
+                    : 'border border-transparent bg-surface-container-high text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {metric === 'f1' ? 'F1 Score (Weighted)' : metric.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-xl border border-dashed border-outline-variant/30 bg-surface-container-lowest/50 px-6 py-8 text-center">
+          <span className="material-symbols-outlined mb-2 text-3xl text-on-surface-variant/30" aria-hidden="true">ads_click</span>
+          <p className="text-sm text-on-surface-variant/50">Select a target column above to see available metrics.</p>
+        </section>
+      )}
 
       <section>
         <label className="mb-4 block text-sm font-bold uppercase tracking-wider text-primary">

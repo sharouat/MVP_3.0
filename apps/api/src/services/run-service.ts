@@ -46,6 +46,12 @@ export interface Run {
     delta_cv: number;
     model: string;
   }> | null;
+  training_history?: Array<{
+    iteration: number;
+    score: number;
+    std: number;
+    phase: string;
+  }> | null;
   holdout_score?: number | null;
   phase2_confirmed_count?: number | null;
   phase2_rejected_count?: number | null;
@@ -251,6 +257,7 @@ function rowToRun(row: any): Run {
     n_test: row.n_test ?? null,
     repro_seed: row.repro_seed ?? null,
     top_features: row.top_features ?? null,
+    training_history: row.training_history ?? null,
     holdout_score: row.holdout_score != null ? Number(row.holdout_score) : null,
     phase2_confirmed_count: row.phase2_confirmed_count ?? null,
     phase2_rejected_count: row.phase2_rejected_count ?? null,

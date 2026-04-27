@@ -7,50 +7,18 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { api, mapRun, type Run } from '@/lib/api/client';
+import { MODEL_ICONS } from '@/lib/modelIcons';
 import { DemoNotice } from '@/components/DemoNotice';
 import { StatusBadge } from '@/components/StatusBadge';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
-
-// ── Model icon mapping ──────────────────────────────────────────────────────
-const MODEL_ICONS: Record<string, string> = {
-  xgboost: 'forest',
-  lightgbm: 'energy_savings_leaf',
-  catboost: 'pets',
-  random_forest: 'park',
-  extra_trees: 'nature',
-  ridge: 'show_chart',
-  lasso: 'trending_down',
-  elastic_net: 'cable',
-  svm: 'scatter_plot',
-  knn: 'hub',
-  neural_net: 'psychology',
-  linear: 'timeline',
-};
+import { formatDuration, formatMetricName } from '@/lib/format';
 
 // ── CV strategy display ─────────────────────────────────────────────────────
 const CV_LABELS: Record<string, { label: string; icon: string }> = {
-  kfold: { label: 'K-Fold', icon: 'layers' },
-  stratified_kfold: { label: 'Stratified K-Fold', icon: 'shuffle' },
-  timeseries: { label: 'Time-Series Split', icon: 'schedule' },
-  holdout: { label: 'Hold-out', icon: 'vertical_split' },
+  automatic: { label: 'Automatic', icon: 'settings_suggest' },
 };
 
-function formatDuration(totalSeconds: number | null): string {
-  if (totalSeconds == null || totalSeconds <= 0) return '--';
-  const h = Math.floor(totalSeconds / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m ${s}s`;
-  return `${s}s`;
-}
-
-function formatMetricName(metric: string): string {
-  return metric
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
 
 export default function RunConfigPage() {
   const params = useParams<{ id: string }>();
@@ -233,7 +201,7 @@ const fetchRun = useCallback(async () => {
               <div className="bg-surface-container-high rounded-xl p-4">
                 <div className="text-[10px] uppercase tracking-widest text-on-surface-variant/50 font-headline mb-2">Estimated Duration</div>
                 <div className="text-on-surface font-mono font-bold">
-                  {formatDuration(run.etaTotalSeconds)}
+                  {formatDuration(run.etaTotalSeconds, 's')}
                 </div>
               </div>
             </div>
@@ -293,7 +261,7 @@ const fetchRun = useCallback(async () => {
                   </div>
                   <div>
                     <div className="text-[10px] uppercase tracking-widest opacity-60 font-headline mb-1">ETA Remaining</div>
-                    <div className="font-mono text-sm">{formatDuration(run.etaRemainingSeconds)}</div>
+                    <div className="font-mono text-sm">{formatDuration(run.etaRemainingSeconds, 's')}</div>
                   </div>
                 </div>
 

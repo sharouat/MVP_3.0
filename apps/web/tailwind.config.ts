@@ -50,6 +50,11 @@ const config: Config = {
         'on-error': '#690005',
         'on-error-container': '#ffdad6',
 
+        warning: '#ffb950',
+        'warning-container': '#7a4f00',
+        'on-warning': '#3d2700',
+        'on-warning-container': '#ffddb5',
+
         surface: '#111319',
         'surface-dim': '#111319',
         'surface-bright': '#373940',

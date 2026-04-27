@@ -366,7 +366,7 @@ export default function RunDetailPage() {
 
         {/* ── Tab Panels ─────────────────────────────────────────── */}
 
-        {visibleRunSurfaceLinks.length > 0 && (
+        {activeTab !== 'overview' && visibleRunSurfaceLinks.length > 0 && (
           <div className="flex flex-wrap gap-2" aria-label="Run surface links">
             {visibleRunSurfaceLinks.map((item) => (
               <Link

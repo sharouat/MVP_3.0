@@ -25,12 +25,6 @@ const NAV_ITEMS: NavItem[] = [
     icon: 'database',
   },
   {
-    label: 'AutoML Wizard',
-    href: '/runs/create',
-    icon: 'magic_button',
-    isActive: (p) => p.startsWith('/runs/create'),
-  },
-  {
     label: 'Monitoring',
     href: '/monitoring',
     icon: 'monitor_heart',

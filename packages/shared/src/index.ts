@@ -2,8 +2,8 @@
 // Note: types.ts defines TypeScript types; schemas/ defines Zod validators
 // Some types are mirrored from types.ts for type safety
 
-export * from './types.js';
-export * from './dataset-upload.js';
-export * from './metrics.js';
-export * from './run-form.js';
-export * as Schemas from './schemas/index.js';
+export * from './types';
+export * from './dataset-upload';
+export * from './metrics';
+export * from './run-form';
+export * as Schemas from './schemas/index';

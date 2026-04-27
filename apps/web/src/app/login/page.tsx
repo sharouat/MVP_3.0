@@ -6,6 +6,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { api } from '@/lib/api/client';
+import { useAuth } from '@/hooks/useAuth';
 import { PRODUCT_EDITION, PRODUCT_NAME, PRODUCT_VERSION } from '@/lib/product';
 
 const VALID_REDIRECT_PREFIXES = ['/runs', '/datasets', '/monitoring', '/settings'];
@@ -24,6 +25,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirectTo = sanitizeRedirect(searchParams?.get('redirect') ?? null);
 
+  const { checkAuth } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -38,6 +40,7 @@ function LoginForm() {
     setError(null);
     try {
       await api.post('/auth/login', { email: emailVal, password: passwordVal });
+      await checkAuth();
       router.push(redirectTo);
     } catch (err: unknown) {
       const msg = (err as { message?: string })?.message ?? 'Login failed';
@@ -114,7 +117,7 @@ function LoginForm() {
                     disabled={isLoading}
                     required
                     autoComplete="email"
-                    placeholder="architect@aramis.ai"
+                    placeholder="demo@aramis.ai"
                     className="w-full bg-surface-container-high border-0 focus:ring-2 focus:ring-primary-container rounded-xl pl-10 pr-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                 </div>
@@ -162,19 +165,6 @@ function LoginForm() {
                 </button>
               </div>
             </form>
-
-            <div className="mt-8 pt-8 border-t border-outline-variant/10 flex flex-col items-center gap-4">
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={isLoading}
-                aria-label="Sign in with demo credentials"
-                className="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <span className="material-symbols-outlined text-sm" aria-hidden="true">account_circle</span>
-                Use demo account
-              </button>
-            </div>
           </div>
 
           {/* Footer Metadata */}
@@ -216,6 +206,28 @@ function LoginForm() {
                 <div className="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-widest">Run Wizard</div>
               </div>
               <div>
+                <div className="text-2xl font-mono font-bold text-on-surface">CSV</div>
+                <div className="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-widest">Dataset Input</div>
+              </div>
+            </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-surface-container-highest border-t-primary-container rounded-full animate-spin" />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
+  );
+}
+             <div>
                 <div className="text-2xl font-mono font-bold text-on-surface">CSV</div>
                 <div className="text-[10px] font-bold text-on-surface-variant/60 uppercase tracking-widest">Dataset Input</div>
               </div>

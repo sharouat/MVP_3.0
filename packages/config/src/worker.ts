@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validateEnv } from './index.js';
+import { validateEnv } from './index';
 
 /**
  * Worker environment validation
@@ -9,7 +9,7 @@ export const WorkerEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   DATABASE_URL: z.string().url('Invalid database URL'),
   API_BASE_URL: z.string().url('Invalid API base URL').default('http://localhost:3001'),
-  WORKER_API_TOKEN: z.string().default('aramis-worker-dev-token'),
+  WORKER_API_TOKEN: z.string().min(1, 'WORKER_API_TOKEN must be set — no default allowed'),
   R2_ENDPOINT: z.string().url('Invalid R2 endpoint').optional(),
   R2_BUCKET: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),

@@ -153,6 +153,27 @@ export function computeQualitySignal(
   };
 }
 
+const REGRESSION_COLUMN_PATTERNS = [
+  /price/i, /amount/i, /revenue/i, /cost/i, /salary/i, /income/i, /wage/i,
+  /sales/i, /profit/i, /loss/i, /value/i, /rate/i, /score/i, /weight/i,
+  /height/i, /age/i, /distance/i, /duration/i, /size/i, /area/i, /length/i,
+  /count/i, /num_/i, /total/i, /temperature/i, /speed/i, /qty/i, /quantity/i,
+];
+
+const CLASSIFICATION_COLUMN_PATTERNS = [
+  /^class$/i, /^label$/i, /^target$/i, /^y$/i, /^output$/i,
+  /churn/i, /fraud/i, /survived/i, /category/i, /^type$/i, /status/i,
+  /result/i, /outcome/i, /flag/i, /gender/i, /species/i, /sentiment/i,
+  /grade/i, /tier/i, /segment/i, /^is_/i, /^has_/i, /^in_/i,
+];
+
+export function inferTaskTypeFromColumnName(column: string): RunTaskType {
+  const name = column.trim().toLowerCase();
+  if (CLASSIFICATION_COLUMN_PATTERNS.some((re) => re.test(name))) return 'classification';
+  if (REGRESSION_COLUMN_PATTERNS.some((re) => re.test(name))) return 'regression';
+  return 'classification';
+}
+
 export function inferTaskType(values: string[]): RunTaskType {
   const cleaned = values
     .map((value) => value.trim())

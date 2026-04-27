@@ -5,6 +5,7 @@
 import type { Run, Results, Phase } from './api/client';
 import { extractModelName, normaliseModelKey, LOWER_IS_BETTER } from './modelName';
 import { getPhaseLabel } from './phaseLabels';
+import { formatDuration } from '@/lib/format';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -16,13 +17,6 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleString();
 }
 
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${ms}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  const m = Math.floor(ms / 60_000);
-  const s = Math.round((ms % 60_000) / 1000);
-  return `${m}m ${s}s`;
-}
 
 export async function exportRunPdf(
   run: Run,

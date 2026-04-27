@@ -19,8 +19,8 @@ describe('shared auth contracts', () => {
       AuthMeResponseSchema.parse({
         user: {
           id: '550e8400-e29b-41d4-a716-446655440000',
-          email: 'demo@aramis.ai',
-          role: 'demo_user',
+          email: 'user@example.com',
+          role: 'admin',
         },
       })
     ).not.toThrow();

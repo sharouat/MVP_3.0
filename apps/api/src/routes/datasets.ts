@@ -15,9 +15,11 @@ import {
 import { getStorageBackend } from '../services/storage-service';
 import { db } from '../db/client';
 import { requireAuth, requireAuthOrWorker } from '../middleware/auth';
+import { assertDatasetAccess, AccessDeniedError } from '../services/authz-service';
+import type { User } from '../services/auth-service';
 import { readCsvHeaderFromStorage, readCsvPreviewFromStorage } from '../services/dataset-schema-service';
 
-const datasetsRouter = new Hono();
+const datasetsRouter = new Hono<{ Variables: { user: User } }>();
 const storage = getStorageBackend();
 
 /**
@@ -64,7 +66,15 @@ datasetsRouter.get('/', requireAuth, async (c) => {
  */
 datasetsRouter.get('/:id/schema', requireAuth, async (c) => {
   try {
-    const datasetId = c.req.param('id');
+    const datasetId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertDatasetAccess(user.id, datasetId); }
+    catch (e) {
+      if (e instanceof AccessDeniedError) {
+        return c.json({ error: { type: 'not_found', code: 'DATASET_NOT_FOUND', message: 'Dataset not found', timestamp: new Date().toISOString() } }, 404);
+      }
+      throw e;
+    }
     const result = await db.query(
       `SELECT id, name, storage_key
        FROM datasets
@@ -269,7 +279,17 @@ datasetsRouter.post('/upload', requireAuth, async (c) => {
  */
 datasetsRouter.get('/:id/download', requireAuthOrWorker, async (c) => {
   try {
-    const datasetId = c.req.param('id');
+    const datasetId = c.req.param('id')!;
+    const user = c.get('user') as User | undefined;
+    if (user) {
+      try { await assertDatasetAccess(user.id, datasetId); }
+      catch (e) {
+        if (e instanceof AccessDeniedError) {
+          return c.json({ error: { type: 'not_found', code: 'DATASET_NOT_FOUND', message: 'Dataset not found', timestamp: new Date().toISOString() } }, 404);
+        }
+        throw e;
+      }
+    }
 
     // Get dataset from database
     const result = await db.query(
@@ -338,13 +358,51 @@ datasetsRouter.get('/:id/download', requireAuthOrWorker, async (c) => {
 });
 
 /**
+ * DELETE /datasets/:id - Delete a dataset (storage + db row)
+ */
+datasetsRouter.delete('/:id', requireAuth, async (c) => {
+  try {
+    const datasetId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertDatasetAccess(user.id, datasetId); }
+    catch (e) {
+      if (e instanceof AccessDeniedError) {
+        return c.json({ error: { type: 'not_found', code: 'DATASET_NOT_FOUND', message: 'Dataset not found', timestamp: new Date().toISOString() } }, 404);
+      }
+      throw e;
+    }
+
+    const result = await db.query(
+      `SELECT storage_key FROM datasets WHERE id = $1 LIMIT 1`,
+      [datasetId]
+    );
+
+    if (result.rows.length === 0) {
+      return c.json({ error: { type: 'not_found', code: 'DATASET_NOT_FOUND', message: 'Dataset not found', timestamp: new Date().toISOString() } }, 404);
+    }
+
+    const { storage_key } = result.rows[0];
+
+    // Delete from storage before DB row (orphan-safe order)
+    try { await storage.delete(storage_key); } catch { /* file may already be gone */ }
+
+    await db.query(`DELETE FROM datasets WHERE id = $1`, [datasetId]);
+
+    return c.json({ deleted: true }, 200);
+  } catch (error) {
+    console.error('Error deleting dataset:', error);
+    return c.json({ error: { type: 'internal_server_error', code: 'DELETE_FAILED', message: 'Failed to delete dataset', timestamp: new Date().toISOString() } }, 500);
+  }
+});
+
+/**
  * GET /:id - Get a single dataset by ID
  */
 datasetsRouter.get('/:id', requireAuth, async (c) => {
   try {
     const datasetId = c.req.param('id');
     const result = await db.query(
-      `SELECT id, name, row_count_estimate, column_count_estimate, is_demo, created_at
+      `SELECT id, name, row_count_estimate, column_count_estimate, created_at
        FROM datasets
        WHERE id = $1
        LIMIT 1`,
@@ -372,7 +430,6 @@ datasetsRouter.get('/:id', requireAuth, async (c) => {
         name: row.name,
         rowCount: row.row_count_estimate,
         columnCount: row.column_count_estimate,
-        isDemo: row.is_demo === true,
         createdAt: row.created_at,
       },
       200

@@ -3,7 +3,10 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Sidebar } from '@/components/Sidebar';
+import { MobileNav } from '@/components/MobileNav';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { NotificationsProvider } from '@/contexts/NotificationsContext';
 import { getAuthGuardDecision } from '@/lib/auth-state';
 
 const PUBLIC_ROUTES = ['/', '/login'];
@@ -16,7 +19,7 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-export function AppShell({ children }: AppShellProps) {
+function AppShellInner({ children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { isLoading, isAuthenticated, authState } = useAuth();
@@ -54,9 +57,20 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
+      <MobileNav />
       <main id="main-content" className="flex flex-1 flex-col overflow-x-hidden bg-surface md:ml-64">
         {children}
       </main>
     </div>
+  );
+}
+
+export function AppShell({ children }: AppShellProps) {
+  return (
+    <AuthProvider>
+      <NotificationsProvider>
+        <AppShellInner>{children}</AppShellInner>
+      </NotificationsProvider>
+    </AuthProvider>
   );
 }

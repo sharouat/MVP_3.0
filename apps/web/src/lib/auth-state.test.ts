@@ -11,14 +11,14 @@ describe('auth-state decision helpers', () => {
       ok: true,
       user: {
         id: '550e8400-e29b-41d4-a716-446655440000',
-        email: 'demo@aramis.ai',
-        role: 'demo_user',
+        email: 'user@example.com',
+        role: 'admin',
       },
       previousUser: null,
     });
 
     expect(state.authState).toBe('authenticated');
-    expect(state.user?.email).toBe('demo@aramis.ai');
+    expect(state.user?.email).toBe('user@example.com');
   });
 
   it('classifies 401 session errors as anonymous', () => {
@@ -29,8 +29,8 @@ describe('auth-state decision helpers', () => {
         code,
         previousUser: {
           id: '550e8400-e29b-41d4-a716-446655440000',
-          email: 'demo@aramis.ai',
-          role: 'demo_user',
+          email: 'user@example.com',
+          role: 'admin',
         },
       });
 
@@ -42,8 +42,8 @@ describe('auth-state decision helpers', () => {
   it('classifies 5xx or network errors as degraded without dropping a known user', () => {
     const previousUser = {
       id: '550e8400-e29b-41d4-a716-446655440000',
-      email: 'demo@aramis.ai',
-      role: 'demo_user' as const,
+      email: 'user@example.com',
+      role: 'admin' as const,
     };
 
     expect(

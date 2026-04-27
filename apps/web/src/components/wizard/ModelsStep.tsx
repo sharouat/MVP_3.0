@@ -8,7 +8,9 @@ import {
   RUN_PROFILE_OPTIONS,
   RUN_PROFILE_PRESETS,
   type RunFormDraftData,
+  type ExpertDraftFields,
 } from './run-form-contract';
+import { ExpertPanel } from './ExpertPanel';
 
 export type Preset = keyof typeof RUN_PROFILE_PRESETS | null;
 
@@ -22,6 +24,7 @@ export interface ModelsStepProps {
   isLoading: boolean;
   onApplyPreset: (preset: Exclude<Preset, null>) => void;
   onSelectProfile: (profile: AramisRunProfile) => void;
+  onExpertChange: (patch: Partial<ExpertDraftFields>) => void;
   onBack: () => void;
   onNext: () => void;
 }
@@ -34,6 +37,7 @@ export function ModelsStep({
   isLoading,
   onApplyPreset,
   onSelectProfile,
+  onExpertChange,
   onBack,
   onNext,
 }: ModelsStepProps) {
@@ -186,6 +190,8 @@ export function ModelsStep({
           The worker keeps their TOML flags disabled until ARAMIS exposes a real supported mapping.
         </p>
       </div>
+
+      <ExpertPanel values={formData} onChange={onExpertChange} />
 
       <div className="flex items-center gap-6 pt-4">
         <button

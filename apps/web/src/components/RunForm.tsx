@@ -7,7 +7,7 @@ import { RunFormDataSchema, type RunFormData as SharedRunFormData } from '@arami
 import { WizardStepper, type WizardStep } from './WizardStepper';
 import { RunSummaryPanel } from './RunSummaryPanel';
 import { api } from '@/lib/api/client';
-import { inferTaskType, readCsvPreviewFromFile } from './run-form-utils';
+import { inferTaskType, inferTaskTypeFromColumnName, readCsvPreviewFromFile } from './run-form-utils';
 import { pickDemoDatasets, validateDatasetUploadFile } from '@/lib/datasetUploadPolicy';
 import { DatasetStep, type Dataset } from './wizard/DatasetStep';
 import { ConfigureStep } from './wizard/ConfigureStep';
@@ -17,13 +17,14 @@ import {
   RUN_PROFILE_OPTIONS,
   createInitialRunFormData,
   type RunFormDraftData,
+  type ExpertDraftFields,
 } from './wizard/run-form-contract';
 import { StepTransition, type TransitionDirection } from './wizard/StepTransition';
 
-export type RunFormData = SharedRunFormData;
+export type RunFormData = SharedRunFormData & ExpertDraftFields;
 
 interface RunFormProps {
-  onSubmit: (data: SharedRunFormData) => Promise<void>;
+  onSubmit: (data: RunFormData) => Promise<void>;
   isLoading?: boolean;
   error?: string;
   onDirtyChange?: (isDirty: boolean) => void;
@@ -361,7 +362,13 @@ export default function RunForm({
       return;
     }
 
-    setFormData((prev) => ({ ...prev, targetColumn: column }));
+    const fallbackTaskType = inferTaskTypeFromColumnName(column);
+    setFormData((prev) => ({
+      ...prev,
+      targetColumn: column,
+      taskType: fallbackTaskType,
+      metric: METRICS[fallbackTaskType][0],
+    }));
   };
 
   const validateConfigure = (): boolean => {
@@ -410,17 +417,23 @@ export default function RunForm({
     return true;
   };
 
-  const buildSubmitPayload = (): SharedRunFormData | null => {
+  const buildSubmitPayload = (): (SharedRunFormData & ExpertDraftFields) | null => {
     const result = RunFormDataSchema.safeParse(formData);
-    if (result.success) {
-      return result.data;
+    if (!result.success) {
+      setValidationErrors((prev) => ({
+        ...prev,
+        ...firstErrorMessage(result),
+      }));
+      return null;
     }
 
-    setValidationErrors((prev) => ({
-      ...prev,
-      ...firstErrorMessage(result),
-    }));
-    return null;
+    const expert: ExpertDraftFields = {};
+    if (formData.seed != null) expert.seed = formData.seed;
+    if (formData.time_budget_minutes != null) expert.time_budget_minutes = formData.time_budget_minutes;
+    if (formData.n_folds != null) expert.n_folds = formData.n_folds;
+    if (formData.enable_ensemble != null) expert.enable_ensemble = formData.enable_ensemble;
+
+    return { ...result.data, ...expert };
   };
 
   const handleLaunch = async () => {
@@ -536,6 +549,7 @@ export default function RunForm({
                   isLoading={isLoading}
                   onApplyPreset={applyPreset}
                   onSelectProfile={selectProfile}
+                  onExpertChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
                   onBack={() => navigateToStep('configure')}
                   onNext={handleModelsNext}
                 />

@@ -20,6 +20,12 @@ export interface RunMetrics {
     delta_cv: number;
     model: string;
   }> | null;
+  training_history?: Array<{
+    iteration: number;
+    score: number;
+    std: number;
+    phase: string;
+  }> | null;
   holdout_score?: number | null;
   phase2_confirmed_count?: number | null;
   phase2_rejected_count?: number | null;
@@ -63,11 +69,12 @@ export async function storeMetrics(
         n_test = COALESCE($7, n_test),
         repro_seed = COALESCE($8, repro_seed),
         top_features = COALESCE($9, top_features),
-        holdout_score = COALESCE($10, holdout_score),
-        phase2_confirmed_count = COALESCE($11, phase2_confirmed_count),
-        phase2_rejected_count = COALESCE($12, phase2_rejected_count),
-        failed_candidates_count = COALESCE($13, failed_candidates_count),
-        diagnostics = COALESCE($14, diagnostics),
+        training_history = COALESCE($10, training_history),
+        holdout_score = COALESCE($11, holdout_score),
+        phase2_confirmed_count = COALESCE($12, phase2_confirmed_count),
+        phase2_rejected_count = COALESCE($13, phase2_rejected_count),
+        failed_candidates_count = COALESCE($14, failed_candidates_count),
+        diagnostics = COALESCE($15, diagnostics),
         updated_at = NOW()
     WHERE id = $1
   `;
@@ -82,6 +89,7 @@ export async function storeMetrics(
     metrics.n_test ?? null,
     metrics.repro_seed ?? null,
     metrics.top_features ? JSON.stringify(metrics.top_features) : null,
+    metrics.training_history ? JSON.stringify(metrics.training_history) : null,
     metrics.holdout_score ?? null,
     metrics.phase2_confirmed_count ?? null,
     metrics.phase2_rejected_count ?? null,

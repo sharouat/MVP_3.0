@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validateEnv } from './index.js';
+import { validateEnv } from './index';
 
 /**
  * API server environment validation
@@ -14,7 +14,7 @@ export const ApiEnvSchema = z.object({
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
-  WORKER_API_TOKEN: z.string().default('aramis-worker-dev-token'),
+  WORKER_API_TOKEN: z.string().min(1, 'WORKER_API_TOKEN must be set — no default allowed'),
   APP_BASE_URL: z.string().url('Invalid app base URL'),
   WORKER_HEARTBEAT_TTL_SECONDS: z.string().default('300').transform(Number).pipe(z.number().int().positive()),
   MAX_UPLOAD_MB: z.string().default('500').transform(Number).pipe(z.number().int().positive()),

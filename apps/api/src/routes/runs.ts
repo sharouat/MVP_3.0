@@ -17,6 +17,8 @@ import { db } from '../db/client';
 import { createRunStep, updateStepStatus, logRunEvent } from '../services/run-step-service';
 import { getArtifacts, getArtifactsByType, registerArtifact, storeMetrics } from '../services/results-service';
 import { requireAuth, requireAuthOrWorker, requireWorkerAuth } from '../middleware/auth';
+import { assertRunAccess, AccessDeniedError } from '../services/authz-service';
+import type { User } from '../services/auth-service';
 import { getStorageBackend } from '../services/storage-service';
 import { readCsvHeaderFromStorage } from '../services/dataset-schema-service';
 import { RunStatus } from '@aramis/shared';
@@ -35,12 +37,23 @@ import {
 } from '../services/eta-service';
 import { broadcastRunUpdate } from './updates';
 
+function notFoundResponse() {
+  return {
+    error: {
+      type: 'not_found',
+      code: 'NOT_FOUND',
+      message: 'Not found',
+      timestamp: new Date().toISOString(),
+    },
+  } as const;
+}
+
 // In-memory cache of run estimates keyed by run_id.
 // Cleared when a run completes or fails. Falls back to DB on cache miss (e.g. after restart).
 const runEstimates = new Map<string, RunEstimate>();
 const storage = getStorageBackend();
 
-const runsRouter = new Hono();
+const runsRouter = new Hono<{ Variables: { user: User } }>();
 
 // GET / - List all recent runs
 runsRouter.get('/', requireAuth, async (c) => {
@@ -108,9 +121,6 @@ runsRouter.post('/', requireAuth, async (c) => {
       n_folds: (body as any).n_folds,
       enable_pseudo_labeling: (body as any).enable_pseudo_labeling,
       enable_ensemble: (body as any).enable_ensemble,
-      enable_residual_stacking: (body as any).enable_residual_stacking,
-      enable_target_encoding: (body as any).enable_target_encoding,
-      max_models_per_family: (body as any).max_models_per_family,
       time_budget_minutes: (body as any).time_budget_minutes,
     };
 
@@ -139,7 +149,6 @@ runsRouter.post('/', requireAuth, async (c) => {
     // Collect expert params into configSnapshot (stored in config_snapshot_json)
     const configSnapshot: Record<string, unknown> = {};
     for (const key of ['seed', 'n_folds', 'enable_pseudo_labeling', 'enable_ensemble',
-      'enable_residual_stacking', 'enable_target_encoding', 'max_models_per_family',
       'time_budget_minutes']) {
       if ((data as any)[key] !== undefined) {
         configSnapshot[key] = (data as any)[key];
@@ -341,6 +350,11 @@ runsRouter.get('/:projectId', requireAuth, async (c) => {
 runsRouter.get('/detail/:id', requireAuthOrWorker, async (c) => {
   try {
     const runId = c.req.param('id')!;
+    const user = c.get('user') as User | undefined;
+    if (user) {
+      try { await assertRunAccess(user.id, runId); }
+      catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
+    };
 
     const result = await db.query(`SELECT * FROM runs WHERE id = $1`, [runId]);
     if (result.rows.length === 0) {
@@ -574,6 +588,7 @@ runsRouter.post('/:id/metrics', requireWorkerAuth, async (c) => {
       n_test: body.n_test ?? null,
       repro_seed: body.repro_seed ?? null,
       top_features: body.top_features ?? null,
+      training_history: body.training_history ?? null,
       holdout_score: body.holdout_score ?? null,
       phase2_confirmed_count: body.phase2_confirmed_count ?? null,
       phase2_rejected_count: body.phase2_rejected_count ?? null,
@@ -596,6 +611,9 @@ runsRouter.post('/:id/metrics', requireWorkerAuth, async (c) => {
 runsRouter.get('/:id/results', requireAuth, async (c) => {
   try {
     const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
 
     const run = await getRun(runId);
     if (!run) {
@@ -668,6 +686,9 @@ runsRouter.get('/:id/results', requireAuth, async (c) => {
 runsRouter.get('/:id/view/accuracy', requireAuth, async (c) => {
   try {
     const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
     const run = await getRun(runId);
 
     if (!run) {
@@ -705,6 +726,9 @@ runsRouter.get('/:id/view/accuracy', requireAuth, async (c) => {
 runsRouter.get('/:id/view/champion', requireAuth, async (c) => {
   try {
     const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
     const run = await getRun(runId);
 
     if (!run) {
@@ -742,6 +766,9 @@ runsRouter.get('/:id/view/champion', requireAuth, async (c) => {
 runsRouter.get('/:id/view/performance', requireAuth, async (c) => {
   try {
     const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
     const run = await getRun(runId);
 
     if (!run) {
@@ -780,6 +807,9 @@ runsRouter.get('/:id/artifacts/:type', requireAuth, async (c) => {
   try {
     const runId = c.req.param('id')!;
     const artifactType = c.req.param('type')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
 
     const run = await getRun(runId);
     if (!run) {
@@ -833,6 +863,9 @@ runsRouter.get('/:id/artifacts/:artifactId/download', requireAuth, async (c) => 
   try {
     const runId = c.req.param('id')!;
     const artifactId = c.req.param('artifactId')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
 
     const artifacts = await getArtifacts(runId);
     const artifact = artifacts.find((a) => a.id === artifactId);
@@ -1313,6 +1346,9 @@ runsRouter.patch('/:id/cancel', requireAuth, async (c) => {
 runsRouter.delete('/:id', requireAuth, async (c) => {
   try {
     const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    try { await assertRunAccess(user.id, runId); }
+    catch (e) { if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404); throw e; }
 
     await deleteRun(runId);
 
@@ -1360,6 +1396,95 @@ runsRouter.delete('/:id', requireAuth, async (c) => {
       },
       500
     );
+  }
+});
+
+// GET /:id/preprocessing_summary — sprint 3
+runsRouter.get('/:id/preprocessing_summary', requireAuth, async (c) => {
+  try {
+    const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    await assertRunAccess(user.id, runId);
+
+    const result = await db.query<{
+      preprocessing_summary: { missing_values: Record<string, number>; encoded_columns: string[]; scaling_params: Record<string, unknown> } | null;
+    }>(
+      `SELECT preprocessing_summary
+       FROM runs
+       WHERE id = $1`,
+      [runId]
+    );
+
+    const row = result.rows[0];
+    const summary = row?.preprocessing_summary ?? null;
+
+    return c.json({
+      run_id: runId,
+      missing_values: summary?.missing_values ?? {},
+      encoded_columns: summary?.encoded_columns ?? [],
+      scaling_params: summary?.scaling_params ?? {},
+    });
+  } catch (e) {
+    if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404);
+    throw e;
+  }
+});
+
+// GET /:id/training_history — sprint 3
+runsRouter.get('/:id/training_history', requireAuth, async (c) => {
+  try {
+    const runId = c.req.param('id')!;
+    const user = c.get('user') as User;
+    await assertRunAccess(user.id, runId);
+
+    const result = await db.query<{
+      training_history: Array<{ iteration: number; score: number; std: number; phase: string }> | null;
+    }>(
+      `SELECT training_history
+       FROM runs
+       WHERE id = $1`,
+      [runId]
+    );
+
+    const row = result.rows[0];
+    const training_history: Array<unknown> = row?.training_history ?? [];
+
+    return c.json({ run_id: runId, training_history });
+  } catch (e) {
+    if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404);
+    throw e;
+  }
+});
+
+// GET /:id/models/:modelKey/curves — sprint 3
+runsRouter.get('/:id/models/:modelKey/curves', requireAuth, async (c) => {
+  try {
+    const runId = c.req.param('id')!;
+    const modelKey = c.req.param('modelKey')!;
+    const user = c.get('user') as User;
+    await assertRunAccess(user.id, runId);
+
+    const result = await db.query<{
+      model_curves: Record<string, { roc_curve: { fpr: number[]; tpr: number[] }; pr_curve: { precision: number[]; recall: number[] } }> | null;
+    }>(
+      `SELECT model_curves
+       FROM runs
+       WHERE id = $1`,
+      [runId]
+    );
+
+    const row = result.rows[0];
+    const curves = row?.model_curves?.[modelKey] ?? null;
+
+    return c.json({
+      run_id: runId,
+      model_key: modelKey,
+      roc_curve: curves?.roc_curve ?? null,
+      pr_curve: curves?.pr_curve ?? null,
+    });
+  } catch (e) {
+    if (e instanceof AccessDeniedError) return c.json(notFoundResponse(), 404);
+    throw e;
   }
 });
 

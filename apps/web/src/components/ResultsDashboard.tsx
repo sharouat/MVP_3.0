@@ -6,18 +6,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Run, Results, Artifact, Phase } from '@/lib/api/client';
 import { normaliseModelKey, LOWER_IS_BETTER } from '@/lib/modelName';
+import { CHART } from '@/lib/design-tokens';
 import { getPhaseLabel } from '@/lib/phaseLabels';
 import { getChampionFromResults } from '@/lib/champion';
+import { formatDuration } from '@/lib/format';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${ms}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  const m = Math.floor(ms / 60_000);
-  const s = Math.round((ms % 60_000) / 1000);
-  return `${m}m ${s}s`;
-}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -186,7 +180,7 @@ function ModelRankingChart({
   const ticks: number[] = [];
   for (let i = 0; i <= tickCount; i++) ticks.push(axMin + tickStep * i);
 
-  const barColors = ['#00c853', '#4fc3f7', '#7986cb', '#90a4ae', '#78909c'];
+  const barColors = [CHART.success, '#4fc3f7', '#7986cb', '#90a4ae', '#78909c'];
 
   return (
     <svg
@@ -211,12 +205,12 @@ function ModelRankingChart({
           <line
             x1={xScale(baseline)} y1={0}
             x2={xScale(baseline)} y2={totalH - axisH}
-            stroke="#ff6d00" strokeWidth={1.5} strokeDasharray="4,4"
+            stroke={CHART.warning} strokeWidth={1.5} strokeDasharray="4,4"
             opacity={0.7}
           />
           <text
             x={xScale(baseline)} y={totalH - axisH - 4}
-            fill="#ff6d00" fontSize={9} textAnchor="middle" opacity={0.8}
+            fill={CHART.warning} fontSize={9} textAnchor="middle" opacity={0.8}
           >
             baseline
           </text>
@@ -243,7 +237,7 @@ function ModelRankingChart({
               textAnchor="end"
               className="select-none"
             >
-              {isChampion ? '★ ' : ''}{entry.name}
+              {entry.name}
             </text>
 
             {/* Bar */}
@@ -378,14 +372,14 @@ function WarningsBanner({ warnings, visible }: { warnings: string[]; visible: bo
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
       }`}
       style={{
-        borderColor: '#ff6d0040',
-        background: 'linear-gradient(135deg, #ff6d0010, #ff6d0005)',
+        borderColor: `${CHART.warning}40`,
+        background: `linear-gradient(135deg, ${CHART.warning}10, ${CHART.warning}05)`,
       }}
       role="alert"
     >
       <div className="flex items-start gap-2 mb-1">
-        <span className="text-sm" aria-hidden="true" style={{ color: '#ff6d00' }}>⚠</span>
-        <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#ff6d00' }}>
+        <span className="material-symbols-outlined text-sm" aria-hidden="true" style={{ color: CHART.warning, fontSize: '1rem' }}>warning</span>
+        <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: CHART.warning }}>
           Points d&apos;attention ({warnings.length})
         </p>
       </div>
@@ -406,7 +400,7 @@ function PhaseBar({ phase, totalMs, visible }: { phase: Phase; totalMs: number; 
   const dur = phase.duration_ms ?? 0;
   const pct = totalMs > 0 ? (dur / totalMs) * 100 : 0;
   const isCompleted = phase.status === 'completed';
-  const color = isCompleted ? '#00c853' : phase.status === 'failed' ? '#d50000' : '#ff6d00';
+  const color = isCompleted ? CHART.success : phase.status === 'failed' ? CHART.error : CHART.warning;
 
   return (
     <div className={`flex items-center gap-3 transition-all duration-500 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
@@ -459,7 +453,7 @@ function FeatureImportanceChart({
       {top.map((feat, i) => {
         const pct = (Math.abs(feat.delta_cv) / maxDelta) * 100;
         const positive = feat.delta_cv >= 0;
-        const color = positive ? '#00c853' : '#ff6d00';
+        const color = positive ? CHART.success : CHART.warning;
         const isTop = i === 0;
         return (
           <div
@@ -637,6 +631,12 @@ export function ResultsDashboard({ run, results, phases }: ResultsDashboardProps
   // ── Status verdict ───────────────────────────────────────────────────────
   const isSuccess = champion != null;
   const gainIsPositive = gainPct !== null && gainPct > 0;
+  // Arrow shows direction the metric VALUE moved, not the direction of "improvement".
+  // For lower-is-better: improvement = score went down → arrow_drop_down.
+  // For higher-is-better: improvement = score went up → arrow_drop_up.
+  const gainArrowIcon = lowerIsBetter
+    ? (gainIsPositive ? 'arrow_drop_down' : 'arrow_drop_up')
+    : (gainIsPositive ? 'arrow_drop_up' : 'arrow_drop_down');
 
   // ── Correction 7: warnings ──────────────────────────────────────────────
   const warnings = computeWarnings(
@@ -651,8 +651,8 @@ export function ResultsDashboard({ run, results, phases }: ResultsDashboardProps
           <div
             className="w-2.5 h-2.5 rounded-full"
             style={{
-              backgroundColor: isSuccess ? '#00c853' : '#d50000',
-              boxShadow: isSuccess ? '0 0 8px #00c85360' : '0 0 8px #d5000060',
+              backgroundColor: isSuccess ? CHART.success : CHART.error,
+              boxShadow: isSuccess ? `0 0 8px ${CHART.success}60` : `0 0 8px ${CHART.error}60`,
             }}
           />
           <h2 className="text-lg font-semibold text-white tracking-tight">
@@ -675,7 +675,7 @@ export function ResultsDashboard({ run, results, phases }: ResultsDashboardProps
             <ScoreDonut
               score={champion?.score ?? 0}
               maxScore={scoreMaxRef}
-              color={isSuccess ? '#00c853' : '#ff6d00'}
+              color={isSuccess ? CHART.success : CHART.warning}
             />
             <div>
               <p className="text-xs uppercase tracking-wider text-on-surface-variant/60 mb-1">Champion</p>
@@ -684,7 +684,7 @@ export function ResultsDashboard({ run, results, phases }: ResultsDashboardProps
                 <span
                   aria-live="polite"
                   className="text-3xl font-bold tabular-nums"
-                  style={{ color: '#00c853' }}
+                  style={{ color: CHART.success }}
                 >
                   {displayScore}
                 </span>
@@ -699,11 +699,11 @@ export function ResultsDashboard({ run, results, phases }: ResultsDashboardProps
                 <span
                   className="inline-flex items-center gap-1 mt-1 text-xs font-semibold px-2 py-0.5 rounded-full"
                   style={{
-                    color: gainIsPositive ? '#00c853' : '#ff6d00',
-                    backgroundColor: gainIsPositive ? '#00c85315' : '#ff6d0015',
+                    color: gainIsPositive ? CHART.success : CHART.warning,
+                    backgroundColor: gainIsPositive ? `${CHART.success}15` : `${CHART.warning}15`,
                   }}
                 >
-                  <span aria-hidden="true">{gainIsPositive ? '▲' : '▼'}</span>
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true" style={{ fontSize: '1rem' }}>{gainArrowIcon}</span>
                   {Math.abs(gainPct).toFixed(1)}% vs baseline
                 </span>
               )}
@@ -741,7 +741,7 @@ export function ResultsDashboard({ run, results, phases }: ResultsDashboardProps
             <KpiCard
               label="Duration"
               value={durationMs ? formatDuration(durationMs) : '—'}
-              accentColor="#ff6d00"
+              accentColor={CHART.warning}
               visible={sectionVis[1]}
             />
             <KpiCard

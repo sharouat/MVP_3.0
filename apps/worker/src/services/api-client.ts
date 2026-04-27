@@ -3,12 +3,12 @@
  * HTTP client for communicating with ARAMIS API
  */
 
-const WORKER_API_TOKEN = process.env.WORKER_API_TOKEN || 'aramis-worker-dev-token';
+import { getWorkerEnv } from '@aramis/config';
 
 function workerJsonHeaders(): Record<string, string> {
   return {
     'Content-Type': 'application/json',
-    'x-aramis-worker-token': WORKER_API_TOKEN,
+    'x-aramis-worker-token': getWorkerEnv().WORKER_API_TOKEN,
   };
 }
 
@@ -196,6 +196,12 @@ export async function submitMetrics(
       scenario: string;
       delta_cv: number;
       model: string;
+    }> | null;
+    training_history?: Array<{
+      iteration: number;
+      score: number;
+      std: number;
+      phase: string;
     }> | null;
     holdout_score?: number | null;
     phase2_confirmed_count?: number | null;

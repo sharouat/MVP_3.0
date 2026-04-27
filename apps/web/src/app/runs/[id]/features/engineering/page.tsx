@@ -3,49 +3,22 @@
 // before/after performance comparison, and transformation audit.
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { api, mapRun, type Run, type Results } from '@/lib/api/client';
+import { useRunData } from '@/hooks/useRunData';
 import { LOWER_IS_BETTER } from '@/lib/modelName';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
-
-function formatMetricName(metric: string): string {
-  return metric.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
+import { formatMetricName } from '@/lib/format';
 
 export default function FeatureEngineeringPage() {
   const params = useParams<{ id: string }>();
   const runId = params.id;
   const router = useRouter();
-  const { isLoading: isAuthLoading, isAuthenticated, authState } = useAuth();
-
-  const [run, setRun] = useState<Run | null>(null);
-  const [results, setResults] = useState<Results | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-const fetchData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [rawRun, res] = await Promise.all([
-        api.get<Record<string, unknown>>(`/runs/detail/${runId}`),
-        api.get<Results>(`/runs/${runId}/results`),
-      ]);
-      setRun(mapRun(rawRun));
-      setResults(res);
-    } catch (err: unknown) {
-      setError((err as { message?: string })?.message ?? 'Failed to load engineering data');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [runId]);
-
-  useEffect(() => {
-    if (!isAuthLoading && isAuthenticated) fetchData();
-  }, [isAuthLoading, isAuthenticated, fetchData]);
+  const { authState } = useAuth();
+  const { run, results, isLoading, error, refetch } = useRunData(runId);
 
   useEffect(() => {
     document.title = run
@@ -53,7 +26,7 @@ const fetchData = useCallback(async () => {
       : 'Feature Engineering · ARAMIS';
   }, [run]);
 
-  if (isAuthLoading || isLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-surface-container-lowest">
         <div className="max-w-7xl mx-auto px-8 py-10 space-y-6">
@@ -76,7 +49,7 @@ const fetchData = useCallback(async () => {
     return (
       <div className="min-h-screen bg-surface-container-lowest flex items-center justify-center p-8">
         <div className="max-w-md w-full">
-          <ErrorAlert title="Engineering Data Unavailable" message={error} onRetry={fetchData} />
+          <ErrorAlert title="Engineering Data Unavailable" message={error} onRetry={refetch} />
         </div>
       </div>
     );
@@ -134,6 +107,7 @@ const fetchData = useCallback(async () => {
               </span>
             </div>
             <h2 className="text-5xl font-extrabold font-headline tracking-tighter text-on-surface">Feature Engineering Impact</h2>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant/40 font-bold">Aggregate view · derived from /results</span>
           </div>
         </div>
 

@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { api, mapRun, type Run, type Results } from '@/lib/api/client';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
+import { DemoNotice } from '@/components/DemoNotice';
 
 // ── Pipeline node definitions ───────────────────────────────────────────────
 
@@ -171,6 +172,12 @@ const fetchData = useCallback(async () => {
             </p>
           </div>
         </div>
+        <DemoNotice
+          tone="proxy"
+          title="Schematic representation"
+          message="Node statuses reflect the run's final outcome. Real-time per-step phase tracking is not yet wired — all preprocessing steps completed successfully for this run."
+          className="mt-4"
+        />
       </div>
 
       {/* Info Popover (right side) */}

@@ -20,6 +20,6 @@ export const validateEnv = (schema: z.ZodSchema, env: Record<string, string | un
   return result.data;
 };
 
-export * from './api.js';
-export * from './worker.js';
-export * from './web.js';
+export * from './api';
+export * from './worker';
+export * from './web';

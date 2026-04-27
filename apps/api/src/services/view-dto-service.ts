@@ -112,9 +112,16 @@ export function buildAccuracyViewDto(run: Run): AccuracyViewDto {
       block(
         'trajectory',
         'Training trajectory',
-        'unavailable',
-        'The backend does not emit per-iteration or per-epoch training history for ARAMIS runs.',
-        []
+        run.training_history && run.training_history.length > 0 ? 'backend' : 'unavailable',
+        run.training_history && run.training_history.length > 0
+          ? `${run.training_history.length} iterations recorded across phases. Scores are presented under Convention P3 (negated regression metrics) to ensure higher values always indicate improvement.`
+          : 'Training history is populated by ARAMIS v4+ workers and not available for this run.',
+        run.training_history
+          ? run.training_history.slice(-5).map((e) => ({
+              label: `#${e.iteration} ${e.phase.replace('PHASE1_SCREENING', 'Screening').replace('PHASE2_CHAMPION', 'Champion').replace(/_/g, ' ')}`,
+              value: `${e.score.toFixed(4)} ±${e.std.toFixed(4)}`,
+            }))
+          : []
       ),
       block(
         'dataset_sizes',
@@ -220,16 +227,18 @@ export function buildPerformanceViewDto(run: Run): PerformanceViewDto {
       ),
       block(
         'roc_curve',
-        'ROC curve',
+        run.taskType === 'regression' ? 'Residual analysis' : 'ROC curve',
         'unavailable',
-        'Backend payloads do not expose serialized ROC coordinates.',
+        run.taskType === 'regression'
+          ? 'Backend payloads do not expose serialized residual or prediction-vs-actual coordinates.'
+          : 'Backend payloads do not expose serialized ROC coordinates.',
         []
       ),
       block(
         'feature_proxy',
-        'Feature proxy',
+        'Feature importance (proxy)',
         'proxy',
-        'Top feature rankings come from delta-CV screening output rather than backend explanation artefacts.',
+        'Top feature rankings are estimated via Phase 1 delta-CV screening impact rather than global SHAP explanations for the final champion model.',
         (run.top_features ?? []).slice(0, 3).map((feature) => ({
           label: feature.name,
           value: formatScore(feature.delta_cv),

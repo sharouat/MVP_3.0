@@ -9,12 +9,21 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { api, mapRun, type Run, type Results } from '@/lib/api/client';
 import { DemoNotice } from '@/components/DemoNotice';
+import { COLORS } from '@/lib/design-tokens';
 import { LOWER_IS_BETTER } from '@/lib/modelName';
 import { SkeletonBlock } from '@/components/SkeletonCard';
 import { ErrorAlert } from '@/components/ErrorAlert';
+import { formatMetricName } from '@/lib/format';
 
-function formatMetricName(metric: string): string {
-  return metric.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+function toSparkHeights(values: number[], lowerIsBetter: boolean): number[] {
+  if (values.length === 0) return [40, 55, 50, 70, 80, 85, 100];
+  const sorted = [...values].sort((a, b) => lowerIsBetter ? b - a : a - b);
+  const min = sorted[0];
+  const max = sorted[sorted.length - 1];
+  const range = max - min || 1;
+  const normalized = sorted.map((v) => Math.round(((v - min) / range) * 70) + 30);
+  const step = normalized.length / 7;
+  return Array.from({ length: 7 }, (_, i) => normalized[Math.min(Math.floor(i * step), normalized.length - 1)]);
 }
 
 export default function AnalyticsPage() {
@@ -23,20 +32,28 @@ export default function AnalyticsPage() {
   const router = useRouter();
   const { isLoading: isAuthLoading, isAuthenticated, authState } = useAuth();
 
+  interface TrainingHistoryEntry { iteration: number; score: number; std: number; phase: string; }
+
   const [run, setRun] = useState<Run | null>(null);
   const [results, setResults] = useState<Results | null>(null);
+  const [trainingHistory, setTrainingHistory] = useState<TrainingHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-const fetchData = useCallback(async () => {
+
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [rawRun, res] = await Promise.all([
+      const [rawRun, res, histResp] = await Promise.all([
         api.get<Record<string, unknown>>(`/runs/detail/${runId}`),
         api.get<Results>(`/runs/${runId}/results`),
+        api.get<{ run_id: string; training_history: TrainingHistoryEntry[] }>(
+          `/runs/${runId}/training_history`
+        ).catch(() => ({ run_id: runId, training_history: [] })),
       ]);
       setRun(mapRun(rawRun));
       setResults(res);
+      setTrainingHistory(histResp.training_history);
     } catch (err: unknown) {
       setError((err as { message?: string })?.message ?? 'Failed to load analytics');
     } finally {
@@ -103,13 +120,13 @@ const fetchData = useCallback(async () => {
   const lowerIsBetter = LOWER_IS_BETTER.includes(run.metric.toLowerCase());
 
   // Build metric cards data
-  const metricCards: { label: string; value: string; std: string; sparkHeights: number[]; color: string; note: string }[] = [
+  const metricCards: { label: string; value: string; std: string; sparkHeights: number[]; hex: string; note: string }[] = [
     {
       label: formatMetricName(run.metric),
       value: bestScore?.toFixed(4) ?? '--',
       std: meanStd != null ? `\u00b1${meanStd.toFixed(4)}` : '',
-      sparkHeights: [40, 60, 50, 75, 85, 80, 100],
-      color: 'primary-container',
+      sparkHeights: toSparkHeights(scores, lowerIsBetter),
+      hex: COLORS.primary.container,
       note: 'Best score across all models',
     },
     {
@@ -117,7 +134,7 @@ const fetchData = useCallback(async () => {
       value: results.holdout_score?.toFixed(4) ?? '--',
       std: '',
       sparkHeights: [30, 45, 40, 65, 80, 100, 95],
-      color: 'tertiary',
+      hex: COLORS.tertiary.base,
       note: results.holdout_score != null ? 'External leaderboard score available' : 'No external score',
     },
     {
@@ -125,15 +142,15 @@ const fetchData = useCallback(async () => {
       value: results.baseline_score?.toFixed(4) ?? '--',
       std: '',
       sparkHeights: [60, 55, 65, 70, 85, 100, 90],
-      color: 'primary-container',
+      hex: COLORS.primary.container,
       note: 'Reference baseline metric',
     },
     {
       label: 'Mean CV Score',
       value: meanScore?.toFixed(4) ?? '--',
       std: meanStd != null ? `\u00b1${meanStd.toFixed(4)}` : '',
-      sparkHeights: [80, 70, 60, 50, 45, 40, 35],
-      color: 'error',
+      sparkHeights: toSparkHeights([...scores].reverse(), lowerIsBetter),
+      hex: COLORS.error.base,
       note: `Average across ${scores.length} models`,
     },
   ];
@@ -159,6 +176,7 @@ const fetchData = useCallback(async () => {
               </div>
             </div>
             <h1 className="text-5xl font-extrabold font-headline tracking-tighter text-on-surface">Advanced Performance Analytics</h1>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant/40 font-bold">Aggregate view · derived from /results</span>
           </div>
           <div className="flex gap-4 mt-4 lg:mt-0">
             <div className="bg-surface-container-low px-4 py-2 rounded-xl flex items-center gap-3 border border-outline-variant/10">
@@ -171,7 +189,7 @@ const fetchData = useCallback(async () => {
         <DemoNotice
           tone="decorative"
           title="Mixed real and illustrative analytics"
-          message="Metric values on this page come from the backend results payload. Sparklines and the longitudinal chart below are illustrative visual aids, not traces emitted by the backend."
+          message="Metric scores and the Training Trajectory table come from the backend. Sparkline bars inside metric cards are illustrative visual aids derived from model score distributions — not time-series traces emitted by the backend."
           className="mb-8"
         />
 
@@ -190,7 +208,15 @@ const fetchData = useCallback(async () => {
               {/* Sparkline */}
               <div className="h-12 w-full flex items-end gap-[2px] mb-4 overflow-hidden">
                 {card.sparkHeights.map((h, i) => (
-                  <div key={i} className={`bg-${card.color}/${Math.round(40 + (i / card.sparkHeights.length) * 60)} h-[${h}%] w-full rounded-t-sm`} style={{ height: `${h}%`, opacity: 0.4 + (i / card.sparkHeights.length) * 0.6 }} />
+                  <div
+                    key={i}
+                    className="w-full rounded-t-sm"
+                    style={{
+                      height: `${h}%`,
+                      opacity: 0.4 + (i / card.sparkHeights.length) * 0.6,
+                      backgroundColor: card.hex,
+                    }}
+                  />
                 ))}
               </div>
               <p className="text-xs text-on-surface-variant/80 font-medium">{card.note}</p>
@@ -198,58 +224,31 @@ const fetchData = useCallback(async () => {
           ))}
         </div>
 
-        {/* Longitudinal Correlation Analysis */}
-        <section className="bg-surface-container-low/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-outline-variant/10 shadow-2xl mb-10">
-          <div className="p-8 border-b border-outline-variant/10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-surface-container-low/50">
-            <div>
-              <h2 className="text-xl font-bold font-headline text-on-surface">Longitudinal Correlation Analysis</h2>
-              <p className="text-sm text-on-surface-variant">Multi-metric drift and alignment over training epochs</p>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-primary-container" />
-                <span className="text-xs font-headline uppercase tracking-wider text-on-surface-variant">{formatMetricName(run.metric)}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-tertiary" />
-                <span className="text-xs font-headline uppercase tracking-wider text-on-surface-variant">Public score</span>
-              </div>
-            </div>
+        {/* Training History */}
+        <div className="mb-12 bg-surface-container-low rounded-2xl border border-outline-variant/10 overflow-hidden">
+          <div className="px-6 py-5 border-b border-outline-variant/10 flex items-center justify-between">
+            <h2 className="text-lg font-bold font-headline text-on-surface">Training Trajectory</h2>
+            <span className="text-[10px] text-on-surface-variant/40 uppercase tracking-widest font-bold font-mono">
+              {trainingHistory.length > 0 ? `${trainingHistory.length} iterations` : 'unavailable'}
+            </span>
           </div>
-          {/* Chart */}
-          <div className="p-8 aspect-[21/9] relative flex items-end justify-between gap-4 bg-surface-container-lowest">
-            <div className="absolute inset-x-8 inset-y-12 flex items-end">
-              <svg className="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 1000 400">
-                <defs>
-                  <linearGradient id="gradAcc" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#4361ee" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#4361ee" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d="M0,320 Q100,280 200,300 T400,220 T600,180 T800,120 T1000,80" fill="none" stroke="#4361ee" strokeLinecap="round" strokeWidth="3" />
-                <path d="M0,320 Q100,280 200,300 T400,220 T600,180 T800,120 T1000,80 L1000,400 L0,400 Z" fill="url(#gradAcc)" />
-                <path d="M0,350 Q120,330 240,310 T480,260 T720,200 T960,150" fill="none" stroke="#4edea3" strokeDasharray="8,4" strokeLinecap="round" strokeWidth="2" />
-                <circle cx="800" cy="120" fill="#4361ee" r="4" />
-                <circle cx="960" cy="150" fill="#4edea3" r="4" />
-              </svg>
+          {trainingHistory.length > 0 ? (
+            <div className="divide-y divide-outline-variant/5">
+              {trainingHistory.slice(-15).map((entry, i) => (
+                <div key={i} className="px-6 py-3 flex items-center gap-4 text-sm font-mono hover:bg-surface-bright/20 transition-colors">
+                  <span className="text-on-surface-variant/40 w-14 shrink-0">#{entry.iteration}</span>
+                  <span className="text-on-surface font-bold w-24 shrink-0">{entry.score.toFixed(4)}</span>
+                  <span className="text-on-surface-variant/50 text-xs w-20 shrink-0">±{entry.std.toFixed(4)}</span>
+                  <span className="text-[10px] uppercase text-primary/60 tracking-widest ml-auto">{entry.phase}</span>
+                </div>
+              ))}
             </div>
-            {/* Y-Axis Labels */}
-            <div className="absolute left-4 h-full flex flex-col justify-between text-[10px] font-mono text-on-surface-variant/40 py-12">
-              <span>1.00</span><span>0.75</span><span>0.50</span><span>0.25</span><span>0.00</span>
+          ) : (
+            <div className="px-6 py-6 text-sm text-on-surface-variant/50 text-center">
+              Training history is populated by ARAMIS v4+ workers and not available for this run.
             </div>
-            {/* X-Axis Labels */}
-            <div className="w-full flex justify-between pt-4 border-t border-outline-variant/10 font-mono text-[10px] text-on-surface-variant/40">
-              <span>Epoch 0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
-            </div>
-          </div>
-
-          {/* Insights Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border-t border-outline-variant/10">
-            <InsightCell icon="trending_up" iconColor="text-primary-container" title="Performance Delta" description={bestScore != null && results.baseline_score != null ? `${lowerIsBetter ? '' : '+'}${(bestScore - results.baseline_score).toFixed(4)} improvement over baseline.` : 'Baseline comparison not available.'} />
-            <InsightCell icon="speed" iconColor="text-tertiary" title="Candidates Evaluated" description={`${results.candidates_evaluated ?? '--'} model candidates evaluated during the run.`} border />
-            <InsightCell icon="warning" iconColor="text-error" title="Diagnostics" description={results.diagnostics ? `${results.diagnostics.excluded_count} candidates excluded.` : 'No diagnostic data available.'} border />
-          </div>
-        </section>
+          )}
+        </div>
 
         {/* Footer */}
         <div className="flex items-center gap-4 border-t border-outline-variant/10 pt-8">
@@ -262,20 +261,6 @@ const fetchData = useCallback(async () => {
           </Link>
         </div>
       </div>
-    </div>
-  );
-}
-
-function InsightCell({ icon, iconColor, title, description, border }: {
-  icon: string; iconColor: string; title: string; description: string; border?: boolean;
-}) {
-  return (
-    <div className={`p-6 ${border ? 'border-l border-outline-variant/10' : ''} hover:bg-surface-container-high transition-all`}>
-      <div className="flex items-center gap-2 mb-3">
-        <span className={`material-symbols-outlined ${iconColor} text-lg`} aria-hidden="true">{icon}</span>
-        <h4 className="text-sm font-bold font-headline uppercase tracking-wider text-on-surface">{title}</h4>
-      </div>
-      <p className="text-xs text-on-surface-variant leading-relaxed">{description}</p>
     </div>
   );
 }

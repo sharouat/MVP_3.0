@@ -1,4 +1,4 @@
-import type { AramisRunProfile, TaskType } from './schemas/index.js';
+import type { AramisRunProfile, TaskType } from './schemas/index';
 
 export const READ_ONLY_CV_STRATEGY = 'automatic' as const;
 
